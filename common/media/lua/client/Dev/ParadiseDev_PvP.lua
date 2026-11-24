@@ -65,6 +65,7 @@ function ParadiseDev.PvP.injure(pl)
 end
 
 function ParadiseDev.PvP.applyDamage(targ, char, wpn, bonus)
+    if ParadiseSpecialEvents and ParadiseSpecialEvents.isParticipant and ParadiseSpecialEvents.isParticipant(targ) then return end
     if ParadiseDev.PvP.isHitProtected(char, targ) then return end
     if not ParadiseDev.PvP.isEnabled() then return end
     local pvp = SandboxVars and SandboxVars.ParadiseZpvp or {}
@@ -90,6 +91,11 @@ end
 
 function ParadiseDev.PvP.onWeaponHit(char, targ, wpn)
     if not char or not targ then return end
+    if ParadiseSpecialEvents and ParadiseSpecialEvents.isParticipant and ParadiseSpecialEvents.isParticipant(targ) then
+        targ:setAvoidDamage(true)
+        ParadiseDev.PvP.cancelHitReaction(targ)
+        return
+    end
     if instanceof(char, "IsoZombie") or instanceof(targ, "IsoZombie") then
         targ:setAvoidDamage(false)
         return

@@ -11,6 +11,10 @@ function recovery.getUsername(pl)
 end
 
 function recovery.isShouldReincarnate()
+    if isClient and isClient() then
+        local pl = getPlayer and getPlayer()
+        if ParadiseSpecialEvents and ParadiseSpecialEvents.isParticipant and ParadiseSpecialEvents.isParticipant(pl) then return false end
+    end
     local sand = SandboxVars and SandboxVars.ParadiseZ
     return not sand or sand.isShouldReincarnate ~= false
 end

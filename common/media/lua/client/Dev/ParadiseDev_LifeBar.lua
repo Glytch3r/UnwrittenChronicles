@@ -17,6 +17,11 @@ function ParadiseDev.LifeBar.isPvEZone(pl)
     return ParadiseDev.PvEPolicy.isPvEZone(pl or getPlayer())
 end
 
+function ParadiseDev.LifeBar.isEventActive()
+    local healthBar = ParadiseSpecialEvents and ParadiseSpecialEvents.HealthBar
+    return healthBar and healthBar.isParticipating and healthBar.isParticipating() or false
+end
+
 function ParadiseDev.LifeBar.getConditionRGB(condition)
     local value = condition / ParadiseDev.LifeBar.maxValue
     return 1 - value, 0, value
@@ -27,6 +32,7 @@ function ParadiseDev.LifeBar.UI:initialise()
 end
 
 function ParadiseDev.LifeBar.UI:render()
+    if ParadiseDev.LifeBar.isEventActive() then return end
     if ParadiseDev.PvP and ParadiseDev.PvP.isEnabled and not ParadiseDev.PvP.isEnabled() then return end
     local pl = getPlayer()
     if not pl then return end
@@ -66,6 +72,10 @@ end
 
 function ParadiseDev.LifeBar.show()
     if not ParadiseDev.LifeBar.panel then ParadiseDev.LifeBar.create() end
+    if ParadiseDev.LifeBar.isEventActive() then
+        ParadiseDev.LifeBar.panel:setVisible(false)
+        return
+    end
     ParadiseDev.LifeBar.visible = true
     ParadiseDev.LifeBar.panel:setVisible(true)
 end
@@ -77,7 +87,7 @@ function ParadiseDev.LifeBar.hide()
 end
 
 function ParadiseDev.LifeBar.placeInZoneHUD(pl, x, y, visible)
-    if not visible or not pl or (ParadiseDev.PvP and ParadiseDev.PvP.isEnabled and not ParadiseDev.PvP.isEnabled()) or ParadiseDev.LifeBar.isPvE(pl) or ParadiseDev.LifeBar.isPvEZone(pl) or pl:isDead() then
+    if not visible or not pl or ParadiseDev.LifeBar.isEventActive() or (ParadiseDev.PvP and ParadiseDev.PvP.isEnabled and not ParadiseDev.PvP.isEnabled()) or ParadiseDev.LifeBar.isPvE(pl) or ParadiseDev.LifeBar.isPvEZone(pl) or pl:isDead() then
         ParadiseDev.LifeBar.hide()
         return
     end
@@ -91,7 +101,7 @@ function ParadiseDev.LifeBar.updateVisibility(pl)
     if not isIngameState() then return end
     pl = pl or getPlayer()
     if not pl then return end
-    if (ParadiseDev.PvP and ParadiseDev.PvP.isEnabled and not ParadiseDev.PvP.isEnabled()) or ParadiseDev.LifeBar.isPvE(pl) or ParadiseDev.LifeBar.isPvEZone(pl) or pl:isDead() then
+    if ParadiseDev.LifeBar.isEventActive() or (ParadiseDev.PvP and ParadiseDev.PvP.isEnabled and not ParadiseDev.PvP.isEnabled()) or ParadiseDev.LifeBar.isPvE(pl) or ParadiseDev.LifeBar.isPvEZone(pl) or pl:isDead() then
         ParadiseDev.LifeBar.hide()
     else
         ParadiseDev.LifeBar.show()

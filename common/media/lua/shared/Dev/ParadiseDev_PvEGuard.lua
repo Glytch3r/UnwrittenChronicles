@@ -4,6 +4,10 @@ ParadiseDev = ParadiseDev or {}
 ParadiseDev.PvE = ParadiseDev.PvE or {}
 function ParadiseDev.PvE.onWeaponHit(atkr, targ, wpn, dmg)
     if not atkr or not targ then return end
+    if ParadiseSpecialEvents and ParadiseSpecialEvents.isParticipant and ParadiseSpecialEvents.isParticipant(targ) then
+        targ:setAvoidDamage(true)
+        return
+    end
     if not instanceof(atkr, "IsoPlayer") or not instanceof(targ, "IsoPlayer") then return end
     if ParadiseDev.PvEPolicy.isHitProtected(atkr,targ) then
         targ:setAvoidDamage(true)

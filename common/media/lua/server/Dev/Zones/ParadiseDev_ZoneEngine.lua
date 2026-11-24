@@ -45,12 +45,19 @@ function Engine.boundarySignature(pl)
     local profile = Engine.profiles[Engine.userName(pl)]
     local context=ParadiseDev.SafePlacement.fromPlayer(pl)
     local pve = ParadiseDev.getTrait and ParadiseDev.getTrait("ParadiseDev:PvE") or "ParadiseDev:PvE"
+    local events=ParadiseSpecialEvents
+    local eventStore=events and events.Server and events.Server.getStore and events.Server.getStore()
+    local eventState=eventStore and eventStore.state
+    local eventEntry=context.eventParticipant
     local signature = tostring(Engine.zoneRevision) .. "|" .. tostring(profile) .. "|" ..
         tostring(ParadiseDev.hasTrait and ParadiseDev.hasTrait(pl, pve) or false) .. "|" ..
         tostring(ParadiseRestore.isAdm(pl)) .. "|" .. tostring(Engine.adminBypassEnabled()) .. "|" ..
         tostring(Engine.cageAssignments[Engine.playerSteamId(pl)]) .. "|" ..
         tostring(ParadiseDev.Cage and ParadiseDev.Cage.isCaged(pl) or false) .. "|" ..
-        tostring(context.contextId) .. "|" .. tostring(context.pveRevision) .. "|" .. tostring(context.ready)
+        tostring(context.contextId) .. "|" .. tostring(context.pveRevision) .. "|" .. tostring(context.ready) .. "|" ..
+        "event:" .. tostring(eventState and eventState.phase) .. ":" .. tostring(eventEntry) .. ":" ..
+        tostring(eventEntry and eventEntry.rallyId) .. ":" .. tostring(eventEntry and eventEntry.alive) .. ":" ..
+        tostring(eventEntry and eventEntry.eliminated) .. ":" .. tostring(context.eventRequiredZoneId)
     local vehicle = pl:getVehicle()
     local driver = vehicle and vehicle:getCharacter(0) or nil
     if driver and driver ~= pl then
@@ -313,9 +320,55 @@ function ParadiseDev.Zones.Engine.copyFeatures(features)
     return result
 end
 
+function ParadiseDev.Zones.Engine.copyTable(value)
+    if type(value) ~= "table" then return value end
+    local result = {}
+    for key, entry in pairs(value) do
+        result[key] = ParadiseDev.Zones.Engine.copyTable(entry)
+    end
+    return result
+end
+
+function ParadiseDev.Zones.Engine.copyZones(zones)
+    return ParadiseDev.Zones.Engine.copyTable(zones or {})
+end
+
+function ParadiseDev.Zones.Engine.eventZoneLocked(zone)
+    local events = ParadiseSpecialEvents and ParadiseSpecialEvents.Zones
+    return events and events.isActive and events.isActive() == true and zone and zone.features
+        and (zone.features.isSpecial == true or zone.features.isRally == true) or false
+end
+
+function ParadiseDev.Zones.Engine.validateZoneProposal(zones)
+    local events = ParadiseSpecialEvents and ParadiseSpecialEvents.Zones
+    if not events or not events.validateProposal then return true end
+    if events.isActive and events.isActive() then
+        local live = ParadiseDev.Zones.Engine.zones or {}
+        for id, proposed in pairs(zones or {}) do
+            local current = live[id]
+            local proposedFeatures = proposed.features or {}
+            local currentFeatures = current and current.features or {}
+            if (proposedFeatures.isSpecial == true) ~= (currentFeatures.isSpecial == true)
+                or (proposedFeatures.isRally == true) ~= (currentFeatures.isRally == true) then
+                return false, "Special event geometry and features are locked during an active event"
+            end
+        end
+        for id, current in pairs(live) do
+            local features = current.features or {}
+            if zones[id] == nil and (features.isSpecial == true or features.isRally == true) then
+                return false, "Special event geometry and features are locked during an active event"
+            end
+        end
+    end
+    return events.validateProposal(zones)
+end
+
 function ParadiseDev.Zones.Engine.setZoneFeature(id, key, enabled)
     local zone = ParadiseDev.Zones.Engine.zones[id]
     if not zone then return false, "zone not found" end
+    if ParadiseDev.Zones.Engine.eventZoneLocked(zone) then
+        return false, "Special event geometry and features are locked during an active event"
+    end
     if not ParadiseDev.Zones.Engine.featureKeySet[key] then return false, "unknown zone feature" end
     local proposed=Engine.copyFeatures(zone.features)
     proposed[key]=enabled==true
@@ -324,12 +377,12 @@ function ParadiseDev.Zones.Engine.setZoneFeature(id, key, enabled)
     if proposed.isCage and (proposed.isKos or proposed.isBlocked) then
         return false,"Cage zones cannot also be KoS or Blocked. Keep a safe confinement destination for every profile."
     end
-    zone.features = zone.features or ParadiseDev.Zones.Engine.copyFeatures(nil)
-    zone.features[key] = enabled == true
-    if enabled == true then
-        if key == "isPvE" then zone.features.isKos = false end
-        if key == "isKos" then zone.features.isPvE = false end
-    end
+    local zones=ParadiseDev.Zones.Engine.copyZones(ParadiseDev.Zones.Engine.zones)
+    zones[id].features=proposed
+    local valid,reason=ParadiseDev.Zones.Engine.validateZoneProposal(zones)
+    if not valid then return false,reason end
+    ParadiseDev.Zones.Engine.zones=zones
+    zone=zones[id]
     if key == "isCage" and enabled ~= true then
         for steamId, cageId in pairs(ParadiseDev.Zones.Engine.cageAssignments) do
             if cageId == id then ParadiseDev.Zones.Engine.cageAssignments[steamId] = nil end
@@ -358,12 +411,17 @@ function ParadiseDev.Zones.Engine.log(kind, pl, zone, detail)
 end
 
 function ParadiseDev.Zones.Engine.clear()
+    local events=ParadiseSpecialEvents and ParadiseSpecialEvents.Zones
+    if events and events.isActive and events.isActive() then
+        return false,"Special event geometry and features are locked during an active event"
+    end
     ParadiseDev.Zones.Engine.zones = {}
     ParadiseDev.Zones.Engine.cellIndex = {}
     ParadiseDev.Zones.Engine.lastValid = {}
     ParadiseDev.Zones.Engine.eventLog = {}
     ParadiseDev.Zones.Engine.cageAssignments = {}
     ParadiseDev.Zones.Engine.save()
+    return true
 end
 
 function ParadiseDev.Zones.Engine.rebuildIndex()
@@ -395,8 +453,13 @@ function ParadiseDev.Zones.Engine.addRegion(id, x1, y1, x2, y2, options)
     local xMin, xMax = math.min(x1, x2), math.max(x1, x2)
     local yMin, yMax = math.min(y1, y2), math.max(y1, y2)
     if xMin == xMax or yMin == yMax then return nil, "region has no area" end
+    local current=ParadiseDev.Zones.Engine.zones[id]
+    if ParadiseDev.Zones.Engine.eventZoneLocked(current) then
+        return nil,"Special event geometry and features are locked during an active event"
+    end
 
-    local zone = ParadiseDev.Zones.Engine.zones[id]
+    local zones=ParadiseDev.Zones.Engine.copyZones(ParadiseDev.Zones.Engine.zones)
+    local zone=zones[id]
     if not zone then
         zone = {
             id = id,
@@ -409,7 +472,7 @@ function ParadiseDev.Zones.Engine.addRegion(id, x1, y1, x2, y2, options)
             features = ParadiseDev.Zones.Engine.copyFeatures(options.features),
             regions = {},
         }
-        ParadiseDev.Zones.Engine.zones[id] = zone
+        zones[id] = zone
     end
 
     zone.regions[#zone.regions + 1] = {
@@ -418,6 +481,9 @@ function ParadiseDev.Zones.Engine.addRegion(id, x1, y1, x2, y2, options)
         xMax = xMax + 1,
         yMax = yMax + 1,
     }
+    local valid,reason=ParadiseDev.Zones.Engine.validateZoneProposal(zones)
+    if not valid then return nil,reason end
+    ParadiseDev.Zones.Engine.zones=zones
     ParadiseDev.Zones.Engine.rebuildIndex()
     ParadiseDev.Zones.Engine.save()
     if ParadiseEconomy and ParadiseEconomy.onZoneChanged then ParadiseEconomy.onZoneChanged(zone) end
@@ -425,12 +491,17 @@ function ParadiseDev.Zones.Engine.addRegion(id, x1, y1, x2, y2, options)
 end
 
 function ParadiseDev.Zones.Engine.updateZone(id, options)
-    local zone = ParadiseDev.Zones.Engine.zones[id]
-    if not zone then return false, "zone not found" end
+    local current = ParadiseDev.Zones.Engine.zones[id]
+    if not current then return false, "zone not found" end
+    if ParadiseDev.Zones.Engine.eventZoneLocked(current) then
+        return false,"Special event geometry and features are locked during an active event"
+    end
     options = options or {}
     if options.features and options.features.isCage and (options.features.isKos or options.features.isBlocked) then
         return false,"Cage zones cannot also be KoS or Blocked. Keep a safe confinement destination for every profile."
     end
+    local zones=ParadiseDev.Zones.Engine.copyZones(ParadiseDev.Zones.Engine.zones)
+    local zone=zones[id]
     if options.name ~= nil then zone.name = tostring(options.name) end
     if options.priority ~= nil then zone.priority = tonumber(options.priority) or zone.priority end
     if options.zMode ~= nil then zone.zMode = options.zMode == "floor" and "floor" or "all" end
@@ -438,39 +509,61 @@ function ParadiseDev.Zones.Engine.updateZone(id, options)
     if options.zMaxExclusive ~= nil then
         zone.zMaxExclusive = tonumber(options.zMaxExclusive) or zone.zMaxExclusive
     end
-    if options.policy ~= nil then zone.policy = options.policy end
+    if options.policy ~= nil then zone.policy = ParadiseDev.Zones.Engine.copyTable(options.policy) end
     if options.features ~= nil then zone.features = ParadiseDev.Zones.Engine.copyFeatures(options.features) end
+    local valid,reason=ParadiseDev.Zones.Engine.validateZoneProposal(zones)
+    if not valid then return false,reason end
+    ParadiseDev.Zones.Engine.zones=zones
+    ParadiseDev.Zones.Engine.rebuildIndex()
     ParadiseDev.Zones.Engine.save()
     if ParadiseEconomy and ParadiseEconomy.onZoneChanged then ParadiseEconomy.onZoneChanged(zone) end
     return true
 end
 
 function ParadiseDev.Zones.Engine.updateRegion(id, regionIndex, x1, y1, x2, y2)
-    local zone = ParadiseDev.Zones.Engine.zones[id]
+    local current = ParadiseDev.Zones.Engine.zones[id]
+    if ParadiseDev.Zones.Engine.eventZoneLocked(current) then
+        return false,"Special event geometry and features are locked during an active event"
+    end
     regionIndex = tonumber(regionIndex)
-    local region = zone and zone.regions[regionIndex] or nil
+    local region = current and current.regions[regionIndex] or nil
     x1, y1, x2, y2 = tonumber(x1), tonumber(y1), tonumber(x2), tonumber(y2)
     if not region then return false, "segment not found" end
     if not x1 or not y1 or not x2 or not y2 then return false, "invalid segment coordinates" end
     local xMin, xMax = math.min(x1, x2), math.max(x1, x2)
     local yMin, yMax = math.min(y1, y2), math.max(y1, y2)
     if xMin == xMax or yMin == yMax then return false, "segment has no area" end
-    region.xMin, region.yMin = xMin, yMin
-    region.xMax, region.yMax = xMax + 1, yMax + 1
+    local zones=ParadiseDev.Zones.Engine.copyZones(ParadiseDev.Zones.Engine.zones)
+    local proposed=zones[id].regions[regionIndex]
+    proposed.xMin, proposed.yMin = xMin, yMin
+    proposed.xMax, proposed.yMax = xMax + 1, yMax + 1
+    local valid,reason=ParadiseDev.Zones.Engine.validateZoneProposal(zones)
+    if not valid then return false,reason end
+    ParadiseDev.Zones.Engine.zones=zones
     ParadiseDev.Zones.Engine.rebuildIndex()
     ParadiseDev.Zones.Engine.save()
     return true
 end
 function ParadiseDev.Zones.Engine.removeRegion(id, regionIndex)
-    local zone = ParadiseDev.Zones.Engine.zones[id]
+    local current = ParadiseDev.Zones.Engine.zones[id]
+    if ParadiseDev.Zones.Engine.eventZoneLocked(current) then
+        return false,"Special event geometry and features are locked during an active event"
+    end
     regionIndex = tonumber(regionIndex)
-    if not zone or not regionIndex or not zone.regions[regionIndex] then
+    if not current or not regionIndex or not current.regions[regionIndex] then
         return false, "segment not found"
     end
-    table.remove(zone.regions, regionIndex)
-    local zoneRemoved = #zone.regions == 0
+    if current.features and current.features.isRally == true and #current.regions == 1 then
+        return false,"A Rally zone must retain at least one segment"
+    end
+    local zones=ParadiseDev.Zones.Engine.copyZones(ParadiseDev.Zones.Engine.zones)
+    table.remove(zones[id].regions, regionIndex)
+    local zoneRemoved = #zones[id].regions == 0
+    if zoneRemoved then zones[id] = nil end
+    local valid,reason=ParadiseDev.Zones.Engine.validateZoneProposal(zones)
+    if not valid then return false,reason end
+    ParadiseDev.Zones.Engine.zones=zones
     if zoneRemoved then
-        ParadiseDev.Zones.Engine.zones[id] = nil
         for steamId, cageId in pairs(ParadiseDev.Zones.Engine.cageAssignments) do
             if cageId == id then ParadiseDev.Zones.Engine.cageAssignments[steamId] = nil end
         end
@@ -484,8 +577,16 @@ function ParadiseDev.Zones.Engine.removeRegion(id, regionIndex)
 end
 
 function ParadiseDev.Zones.Engine.removeZone(id)
-    if not ParadiseDev.Zones.Engine.zones[id] then return false, "zone not found" end
-    ParadiseDev.Zones.Engine.zones[id] = nil
+    local current = ParadiseDev.Zones.Engine.zones[id]
+    if not current then return false, "zone not found" end
+    if ParadiseDev.Zones.Engine.eventZoneLocked(current) then
+        return false,"Special event geometry and features are locked during an active event"
+    end
+    local zones=ParadiseDev.Zones.Engine.copyZones(ParadiseDev.Zones.Engine.zones)
+    zones[id]=nil
+    local valid,reason=ParadiseDev.Zones.Engine.validateZoneProposal(zones)
+    if not valid then return false,reason end
+    ParadiseDev.Zones.Engine.zones=zones
     for steamId, cageId in pairs(ParadiseDev.Zones.Engine.cageAssignments) do
         if cageId == id then ParadiseDev.Zones.Engine.cageAssignments[steamId] = nil end
     end
@@ -540,26 +641,36 @@ function ParadiseDev.Zones.Engine.getCandidateZones(x, y, padding)
     return result
 end
 
-function ParadiseDev.Zones.Engine.getDeniedReason(zone, pl)
+local function destinationPosition(zone, pl)
+    local position={x=pl:getX(),y=pl:getY(),z=pl:getZ()}
+    local region=zone.regions and zone.regions[1]
+    if not region then return position end
+    local x,y=ParadiseDev.Zones.Engine.regionCenter(region)
+    return {x=x,y=y,z=zone.zMode=="floor" and zone.zMin or position.z}
+end
+
+function ParadiseDev.Zones.Engine.getDeniedReason(zone, pl, position)
     local context=ParadiseDev.SafePlacement.fromPlayer(pl)
     if not context.ready then return context.reason or "Character permissions are not ready" end
     -- Diagnostics retain the rule reason even when an administrator may bypass.
     context.admin=false
-    return ParadiseDev.SafePlacement.deniedReason(zone,context)
+    position=position or {x=pl:getX(),y=pl:getY(),z=pl:getZ()}
+    return ParadiseDev.SafePlacement.deniedReason(zone,context,position)
 end
 
-function ParadiseDev.Zones.Engine.isCanEnterZone(zone, pl)
+function ParadiseDev.Zones.Engine.isCanEnterZone(zone, pl, position)
     if not zone or not pl then return true end
     local context=ParadiseDev.SafePlacement.fromPlayer(pl)
-    return context.ready==true and ParadiseDev.SafePlacement.deniedReason(zone,context)==nil
+    position=position or {x=pl:getX(),y=pl:getY(),z=pl:getZ()}
+    return context.ready==true and ParadiseDev.SafePlacement.deniedReason(zone,context,position)==nil
 end
 
 function ParadiseDev.Zones.Engine.adminBypassEnabled()
     return SandboxVars and SandboxVars.ParadiseZ and SandboxVars.ParadiseZ.AdminBypassZoneRestrictions == true
 end
 
-function ParadiseDev.Zones.Engine.isAllowed(zone, pl)
-    return ParadiseDev.Zones.Engine.isCanEnterZone(zone, pl)
+function ParadiseDev.Zones.Engine.isAllowed(zone, pl, position)
+    return ParadiseDev.Zones.Engine.isCanEnterZone(zone, pl, position)
 end
 
 function ParadiseDev.Zones.Engine.syncBoundaryState(pl)
@@ -581,7 +692,8 @@ function ParadiseDev.Zones.Engine.syncBoundaryState(pl)
                 xMax = region.xMax, yMax = region.yMax,
             }
         end
-        local deniedReason = ParadiseDev.Zones.Engine.getDeniedReason(zone, pl)
+        local position=destinationPosition(zone,pl)
+        local deniedReason = ParadiseDev.Zones.Engine.getDeniedReason(zone, pl, position)
         zones[#zones + 1] = {
             id = zone.id,
             name = zone.name,
@@ -589,8 +701,9 @@ function ParadiseDev.Zones.Engine.syncBoundaryState(pl)
             zMode = zone.zMode,
             zMin = zone.zMin,
             zMaxExclusive = zone.zMaxExclusive,
-            allowed = ParadiseDev.Zones.Engine.isAllowed(zone, pl),
-            driverAllowed = ride ~= nil and not driverCaged and Engine.isAllowed(zone, ride.driver) == true,
+            allowed = ParadiseDev.Zones.Engine.isAllowed(zone, pl, position),
+            driverAllowed = ride ~= nil and not driverCaged
+                and Engine.isAllowed(zone, ride.driver, destinationPosition(zone,ride.driver)) == true,
             restricted = deniedReason ~= nil,
             deniedReason = deniedReason,
             features = ParadiseDev.Zones.Engine.copyFeatures(zone.features),

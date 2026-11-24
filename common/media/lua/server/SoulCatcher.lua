@@ -130,7 +130,16 @@ function SoulCatcher.writeLog(pl, soul, reportMsg)
     return true
 end
 
+function SoulCatcher.isEventLife(pl)
+    local C = ParadiseSpecialEvents
+    if not C then return false end
+    if C.isParticipant and C.isParticipant(pl) then return true end
+    local zones = C.Zones
+    return zones and zones.returning and zones.returning(pl) ~= nil or false
+end
+
 function SoulCatcher.recordSpawn(pl)
+    if SoulCatcher.isEventLife(pl) then return false end
     if ParadiseDev and ParadiseDev.LifeProfilesServer and ParadiseDev.Reincarnate.isShouldReincarnate() then return false end
     local reincarnating = SoulCatcher.isReincarnating(pl)
     local soul = reincarnating and SoulCatcher.getCurrentSoul(pl) or nil
@@ -143,6 +152,7 @@ function SoulCatcher.recordSpawn(pl)
 end
 
 function SoulCatcher.recordDeath(pl)
+    if SoulCatcher.isEventLife(pl) then return false end
     if ParadiseDev and ParadiseDev.LifeProfilesServer and ParadiseDev.Reincarnate.isShouldReincarnate() then return false end
     local soul = SoulCatcher.getCurrentSoul(pl) or SoulCatcher.createSoul(pl)
     if not soul then return false end

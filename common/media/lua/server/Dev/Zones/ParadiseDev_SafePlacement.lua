@@ -32,7 +32,11 @@ end
 -- Trusted contexts are built from authenticated server actors/account profiles by
 -- the caller. Explicit per-profile PvE replaces the old account-wide pve tag;
 -- all other access tags and the existing zone priority/overlap rules are retained.
-function S.deniedReason(zone,context)
+function S.deniedReason(zone,context,position)
+    if context and context.actor and ParadiseSpecialEvents and ParadiseSpecialEvents.Zones then
+        local eventReason=ParadiseSpecialEvents.Zones.deniedReason(context.actor,zone,position,context)
+        if eventReason then return eventReason end
+    end
     if not zone then return nil end
     local tags=context.tags or {}
     local features,policy=zone.features or {},zone.policy or {}
@@ -73,6 +77,10 @@ function S.fromPlayer(pl,profileContext)
     local store=cage and cage.getStore and cage.getStore()
     local usernameKey=cage and cage.getUsernameKey and cage.getUsernameKey(pl:getUsername())
     if store and usernameKey and store.released and store.released[usernameKey] then caged=false end
+    context.eventParticipant=ParadiseSpecialEvents and ParadiseSpecialEvents.Zones
+        and ParadiseSpecialEvents.Zones.participant(pl) or nil
+    context.eventRequiredZoneId=ParadiseSpecialEvents and ParadiseSpecialEvents.Zones
+        and ParadiseSpecialEvents.Zones.requiredZoneId(pl) or nil
     context.caged=caged==true
     if context.caged then
         local key=e and e.playerSteamId(pl)
@@ -104,8 +112,14 @@ local function evaluatePolicy(p,context,unchangedSaved)
             return decision("denied","Destination must remain inside the assigned cage",p,cage)
         end
     end
+    if context.eventRequiredZoneId and context.eventReturnAllowed~=true and context.eventReturnOutside~=true then
+        local eventZone=e.zones[context.eventRequiredZoneId]
+        if not eventZone or not e.zoneContains(eventZone,p.x,p.y,p.z,0) then
+            return decision("denied","Destination must remain inside the assigned event zone",p,eventZone)
+        end
+    end
     local zone=e.getAuthority(p.x,p.y,p.z,0)
-    local reason=S.deniedReason(zone,context)
+    local reason=S.deniedReason(zone,context,p)
     return decision(reason and "denied" or "safe",reason,p,zone)
 end
 
@@ -154,6 +168,40 @@ function S.findCage(pl,zone,origin,previous)
         if tested>=128 then break end
     end
     return pending or decision("denied","No verified safe ground exists inside the assigned cage",nil,zone)
+end
+
+function S.findRally(pl,zone,origin,previous)
+    local e=engine()
+    if not pl or not zone or not zone.features or zone.features.isRally~=true then
+        return decision("denied","A valid assigned rally zone is required",nil)
+    end
+    local context=S.fromPlayer(pl)
+    context.eventRequiredZoneId=zone.id
+    local points={}
+    if valid(previous) then points[#points+1]=previous end
+    if valid(origin) and e.zoneContains(zone,origin.x,origin.y,origin.z,0) then points[#points+1]=origin end
+    local z=zone.zMode=="floor" and zone.zMin or origin and origin.z
+    for index,region in ipairs(zone.regions or {}) do
+        if index>4 then break end
+        local x,y=e.nearestInside(region,origin and origin.x or region.xMin,origin and origin.y or region.yMin,1)
+        points[#points+1]={x=x,y=y,z=z}
+        local cx,cy=e.regionCenter(region)
+        points[#points+1]={x=cx,y=cy,z=z}
+    end
+    local pending,tested=nil,0
+    for _,point in ipairs(points) do
+        local result=S.evaluate(point,context)
+        tested=tested+1
+        if result.status=="safe" then return result end
+        if result.status=="pending" and not pending then pending=result end
+        if result.phase=="terrain" and tested<128 then
+            local nearby=S.find(point,context,{radius=3,budget=math.min(25,128-tested),allowFallback=false})
+            tested=tested+(nearby.tested or 0)
+            if nearby.status=="safe" then return nearby end
+        end
+        if tested>=128 then break end
+    end
+    return pending or decision("denied","No verified safe ground exists inside the assigned rally zone",nil,zone)
 end
 
 function S.evaluate(p,context)

@@ -24,6 +24,12 @@ local function slots() return math.floor(math.max(1,math.min(M.MAX_SLOTS,tonumbe
 local function interval() return math.max(10,math.min(300,tonumber(settings().LifeProfileSaveSeconds) or 30))*1000 end
 local CHECKPOINT_RETRY_MS = 5000
 local function dead(pl) return pl and pl:isDead() end
+function S.isEventLife(pl)
+    local C = ParadiseSpecialEvents
+    if C and C.isParticipant and C.isParticipant(pl) then return true end
+    local zones = C and C.Zones
+    return zones and zones.returning and zones.returning(pl) ~= nil or false
+end
 local function text(value) return type(value)=="string" and #value>0 and #value<=256 end
 local function uid(prefix)
     S.sequence=S.sequence+1
@@ -453,6 +459,7 @@ local function freezeDeath(pl,entry,state,slot)
 end
 
 function S.recordDeath(pl,entry,force)
+    if S.isEventLife(pl) then return true end
     if not dead(pl) then return nil,"Death has not been confirmed by the server" end
     entry=entry or account(pl)
     if not entry then return nil,"Profile storage unavailable" end
@@ -990,6 +997,7 @@ end
 -- allowlist, bound to this authenticated body; XP and identity remain native.
 -- Acknowledgement means the resulting full checkpoint/death is durable.
 function S.receiveAmbitions(pl,entry,args,atDeath)
+    if S.isEventLife(pl) then return true end
     local ok,err=S.authorizeLifecycle(pl,entry)
     if not ok then return nil,err end
     local st=session(pl,entry)
@@ -1040,6 +1048,7 @@ end
 
 function S.onClientCommand(module,command,pl,args)
     if module~=M.module or not enabled() or not pl or type(args)~="table" then return end
+    if S.isEventLife(pl) then return end
     if command~="list" and command~="select" and command~="resume" and command~="chooseSpawn" and command~="ready" and command~="cancel" and command~="death" and command~="observed" and command~="ambitions" and command~="deleteProfile" then return end
     if S.unsupportedReason then failure(pl,S.unsupportedReason,args.requestId);return end
     local index=args.playerIndex
@@ -1120,8 +1129,10 @@ local function pollPlayer(pl,seen)
     end
     local ok=true
     if dead(pl) and not st.deathHandled then
-        ok,err=S.recordDeath(pl,entry)
-        if ok and st.deathHandled then S.list(pl,entry) end
+        if not S.isEventLife(pl) then
+            ok,err=S.recordDeath(pl,entry)
+            if ok and st.deathHandled then S.list(pl,entry) end
+        end
     elseif now()-st.lastSave>=interval() then
         ok,err=S.checkpoint(pl,entry)
         if not ok then st.checkpointRetryAt=now()+CHECKPOINT_RETRY_MS end
@@ -1142,7 +1153,8 @@ function S.onTick()
         if not seen[pl] and st.wasOnline and not st.superseded and st.entry.owner==pl then
             -- Retain the native object briefly: death can remove it from the online
             -- list before the next poll. Never replace a sealed death with a checkpoint.
-            if dead(pl) and not st.deathHandled then S.recordDeath(pl,st.entry,true)
+            if dead(pl) and not st.deathHandled then
+                if not S.isEventLife(pl) then S.recordDeath(pl,st.entry,true) end
             elseif not st.disconnected then S.checkpoint(pl,st.entry) end
             st.disconnected=true
         end
@@ -1154,7 +1166,9 @@ function S.onSave()
     if not enabled() or S.unsupportedReason then return end
     for pl,st in pairs(S.sessions) do
         if st.wasOnline and not st.superseded and st.entry.owner==pl then
-            if dead(pl) then S.recordDeath(pl,st.entry,true) elseif not st.disconnected then S.checkpoint(pl,st.entry) end
+            if dead(pl) then
+                if not S.isEventLife(pl) then S.recordDeath(pl,st.entry,true) end
+            elseif not st.disconnected then S.checkpoint(pl,st.entry) end
         end
     end
 end

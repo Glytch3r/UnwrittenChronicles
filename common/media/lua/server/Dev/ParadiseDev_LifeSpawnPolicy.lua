@@ -114,6 +114,17 @@ local function forced(pl,context)
         if not point then return nil,"No valid authoritative cage spawn is available" end
         return {id="cage",name="Cage",location=point}
     end
+    local events=ParadiseSpecialEvents and ParadiseSpecialEvents.Zones
+    local eventEntry=events and events.participant and events.participant(pl)
+    if eventEntry and eventEntry.returnRequested==true then
+        if eventEntry.returnPoint then
+            return {id="event-return",name="Event return",location=copyLocation(eventEntry.returnPoint)}
+        end
+        return nil
+    end
+    if eventEntry and eventEntry.eliminated==true and eventEntry.respawnToken and eventEntry.respawnPoint then
+        return {id="event-respawn",name="Event respawn",location=copyLocation(eventEntry.respawnPoint)}
+    end
     local x,y,z=R.getSafehouseRespawnLoc(username)
     local point=location(x,y,z)
     if point then return {id="safehouse",name="Safehouse",location=point} end
@@ -180,6 +191,16 @@ local function evaluate(point,ctx)
     if ctx.ready==false then return {status=ctx.confinementError and "denied" or "pending",phase="policy",reason=ctx.reason or "Profile permissions need review"} end
     return placement().evaluate(point,ctx)
 end
+local function evaluatePreferred(point,ctx,preferred)
+    if preferred and (preferred.id=="event-return" or preferred.id=="event-respawn") then
+        local returnCtx={}
+        for key,value in pairs(ctx) do returnCtx[key]=value end
+        returnCtx.eventRequiredZoneId=nil
+        if preferred.id=="event-return" then returnCtx.eventReturnAllowed=true end
+        ctx=returnCtx
+    end
+    return evaluate(point,ctx)
+end
 local function requestGround(point)
     -- Bounded native preparation is not a safety verdict. A subsequent fresh
     -- evaluation must confirm the floor before any location is returned.
@@ -215,7 +236,7 @@ local function optionsFor(pl,pending,account,ctx,login)
     local preferred,err=forced(pl,ctx)
     if err then return nil,err end
     if preferred then
-        local decision=evaluate(preferred.location,ctx)
+        local decision=evaluatePreferred(preferred.location,ctx,preferred)
         if decision.status~="denied" then
             preferred,err=withNativeRegion(preferred,pl,pending,login==true)
             if not preferred then return nil,err end
@@ -263,9 +284,9 @@ local function resolveFor(pl,pending,account,spawnId,actualBirth,ctx,login,pinne
     if ctx.ready~=true then return refusal(ctx.reason or "Profile permissions need review",ctx.confinementError and "denied" or "pending") end
     if type(spawnId)~="string" or #spawnId==0 or #spawnId>256 then return refusal("Choose a valid server spawn location") end
     if not P.regionsLoaded then return refusal("Server spawn regions are not loaded","pending") end
-    local function chosen(choice)
+    local function chosen(choice,preferred)
         if pinned and not samePoint(pinned,choice.location) then return refusal("The approved arrival point changed. Refresh the choices.") end
-        local decision=evaluate(choice.location,ctx)
+        local decision=evaluatePreferred(choice.location,ctx,preferred)
         if decision.status=="pending" then
             if not pure and decision.phase=="terrain" then requestGround(choice.location) end
             return refusal(decision.reason or "Loading and checking safe ground. Retry this destination shortly.","pending",decision.phase,choice.location)
@@ -279,12 +300,12 @@ local function resolveFor(pl,pending,account,spawnId,actualBirth,ctx,login,pinne
     local preferred,err=forced(pl,ctx)
     if err then return refusal(err) end
     if preferred then
-        local decision=evaluate(preferred.location,ctx)
+        local decision=evaluatePreferred(preferred.location,ctx,preferred)
         if preferred.id=="cage" or decision.status~="denied" then
             -- Never quietly move to a newly forced destination the owner did
             -- not choose. The fresh menu will show the new cage/safehouse policy.
             if spawnId~=preferred.id then return refusal("Spawn policy changed. Refresh and choose the current destination.") end
-            return chosen(preferred)
+            return chosen(preferred,preferred)
         end
     end
     if spawnId=="body" and not login then
@@ -410,7 +431,7 @@ function P.checkBirthPlacement(pl,pending,account,profileContext,point)
     if not context then return err end
     local preferred,why=forced(pl,context)
     if why then return {status="denied",phase="policy",reason=why} end
-    if preferred and (preferred.id=="cage" or evaluate(preferred.location,context).status~="denied")
+    if preferred and (preferred.id=="cage" or evaluatePreferred(preferred.location,context,preferred).status~="denied")
         and not samePoint(point,preferred.location) then
         return {status="denied",phase="policy",reason="Required spawn destination changed. Choose the current destination again."}
     end
@@ -424,7 +445,7 @@ function P.preBirthPlacement(pl,pending,account,profileContext,preparedPoint)
     if not context then return notReady end
     local preferred,err=forced(pl,context)
     if err then return {status="denied",phase="policy",reason=err} end
-    local usePreferred=preferred and (preferred.id=="cage" or evaluate(preferred.location,context).status~="denied")
+    local usePreferred=preferred and (preferred.id=="cage" or evaluatePreferred(preferred.location,context,preferred).status~="denied")
     if preparedPoint then
         if usePreferred and not samePoint(preparedPoint,preferred.location) then
             return {status="denied",phase="policy",reason="Required spawn destination changed. Choose the current destination again."}
@@ -471,7 +492,7 @@ function P.previewBirth(pl,pending,account,regionName,professionHint,pveHint,pro
     local preferred,err=forced(pl,context)
     if err then return {status="denied",phase="policy",reason=err} end
     local id
-    if preferred and (preferred.id=="cage" or evaluate(preferred.location,context).status~="denied") then id=preferred.id
+    if preferred and (preferred.id=="cage" or evaluatePreferred(preferred.location,context,preferred).status~="denied") then id=preferred.id
     elseif pending and pending.spawnSelection then id=pending.spawnSelection.id
     else
         -- A retained first-creation journal can outlive the native menu's

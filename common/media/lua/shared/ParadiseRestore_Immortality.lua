@@ -5,7 +5,7 @@ local Immortality = ParadiseRestore.Immortality
 
 Immortality.MODULE = "ParadiseRestoreImmortality"
 Immortality.StoreName = "ParadiseRestore_IsImmortal"
-Immortality.ZoneFeature = "isSpecial"
+Immortality.ZoneFeatures = { isSafe = true, isRally = true }
 
 function Immortality.isSteamMode()
     return getSteamModeActive and getSteamModeActive() or false
@@ -65,10 +65,35 @@ function Immortality.getZoneAt(x, y, z)
     return engine.getAuthority(x, y, z, 0)
 end
 
+local function zoneContains(zone, x, y, z)
+    if zone.zMode == "floor" and (z < zone.zMin or z >= zone.zMaxExclusive) then return false end
+    for _, region in ipairs(zone.regions or {}) do
+        if x >= region.xMin and x < region.xMax and y >= region.yMin and y < region.yMax then
+            return true
+        end
+    end
+    return false
+end
+
 function Immortality.isInEventZone(pl)
     if not pl then return false end
-    local zone = Immortality.getZoneAt(pl:getX(), pl:getY(), pl:getZ())
-    return zone ~= nil and zone.features ~= nil and zone.features[Immortality.ZoneFeature] == true
+    local zones
+    if isClient and isClient() then
+        zones = ParadiseDev and ParadiseDev.Zones and ParadiseDev.Zones.Border
+            and ParadiseDev.Zones.Border.zones or nil
+    else
+        zones = ParadiseDev and ParadiseDev.Zones and ParadiseDev.Zones.Engine
+            and ParadiseDev.Zones.Engine.zones or nil
+    end
+    local x, y, z = pl:getX(), pl:getY(), pl:getZ()
+    for _, zone in pairs(zones or {}) do
+        local features = zone.features
+        if features and (features.isSafe == true or features.isRally == true)
+            and zoneContains(zone, x, y, z) then
+            return true
+        end
+    end
+    return false
 end
 
 function Immortality.isAllowed(pl)

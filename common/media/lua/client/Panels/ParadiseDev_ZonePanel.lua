@@ -411,18 +411,31 @@ end
 function ParadiseDev.Zones.Panel:updateSelection()
     local zone = self:selectedZone()
     local hasZone = zone ~= nil
-    self.point1Button.enable = hasZone
-    self.point2Button.enable = hasZone
-    self.deleteButton.enable = hasZone
+    local eligibility = hasZone and zone.eventEligibility or nil
+    local locked = eligibility and eligibility.locked == true or false
+    local featuresLocked = eligibility and eligibility.featuresLocked == true or false
+    self.point1Button.enable = hasZone and not locked
+    self.point2Button.enable = hasZone and not locked
+    self.deleteButton.enable = hasZone and not locked
     self.teleportButton.enable = hasZone
     self.deleteButton:setImage(hasZone and PANEL_TEXTURES.delete or PANEL_TEXTURES.deleteOff)
     self.teleportButton:setImage(hasZone and PANEL_TEXTURES.teleport or PANEL_TEXTURES.teleportOff)
     for key, button in pairs(self.featureButtons) do
-        button.enable = hasZone
         local def = FEATURE_BY_KEY[key]
+        local enabled = hasZone and not featuresLocked
+        if key == "isSpecial" and eligibility then enabled = enabled and eligibility.canSpecial == true end
+        if key == "isRally" and eligibility then enabled = enabled and eligibility.canRally == true end
+        button.enable = enabled
         local active = hasZone and zone.features and zone.features[key] == true
         button:setImage(active and def.onTexture or def.offTexture)
         applyFeatureButtonColor(button, key, active)
+        local reason = eligibility and eligibility.reason or ""
+        if (key == "isSpecial" and eligibility and eligibility.canSpecial ~= true)
+            or (key == "isRally" and eligibility and eligibility.canRally ~= true) then
+            button.tooltip = def.tooltip .. (reason ~= "" and ("\n" .. reason) or "")
+        else
+            button.tooltip = def.tooltip
+        end
     end
 end
 
@@ -551,6 +564,7 @@ function ParadiseDev.Zones.Panel:setServerState(args)
     ParadiseDev.Zones.adminZones = args.zones or {}
     ParadiseDev.Zones.serverVehicleMode = args.vehicleMode or "observe"
     self:populateZones(selectedId)
+    self:updateSelection()
     ParadiseDev.Zones.setLabel(self.statusLabel, "Server: " .. tostring(#ParadiseDev.Zones.adminZones) .. " zones; border " ..
         tostring(args.borderWidth or 2) .. " tiles.")
     if self.syncRequested then
@@ -736,6 +750,37 @@ function ParadiseDev.Zones.Editor:selectedSegment()
     return item and item.item or nil
 end
 
+function ParadiseDev.Zones.Editor:eventEligibility()
+    local zone = ParadiseDev.Zones.zoneById(self.zoneId)
+    return zone and zone.eventEligibility or nil
+end
+
+function ParadiseDev.Zones.Editor:applyEventLock()
+    local eligibility = self:eventEligibility()
+    local locked = eligibility and eligibility.locked == true or false
+    local hasSegment = self:selectedSegment() ~= nil
+    self.saveButton.enable = not locked
+    self.addSegmentButton.enable = not locked
+    self.saveSegmentButton.enable = hasSegment and not locked
+    self.removeSegmentButton.enable = hasSegment and not locked
+    self.point1Button.enable = not locked
+    self.point2Button.enable = not locked
+    self.nameEntry:setEditable(not locked)
+    self.priorityEntry:setEditable(not locked)
+    self.zMinEntry:setEditable(not locked)
+    self.zMaxEntry:setEditable(not locked)
+    self.denyEntry:setEditable(not locked)
+    self.x1Entry:setEditable(not locked)
+    self.y1Entry:setEditable(not locked)
+    self.x2Entry:setEditable(not locked)
+    self.y2Entry:setEditable(not locked)
+    self.zModeCombo:setEnabled(not locked)
+    self.adminBypass.enable = not locked
+    if locked then
+        ParadiseDev.Zones.setLabel(self.statusLabel, eligibility.reason or "Special event zone is locked")
+    end
+end
+
 function ParadiseDev.Zones.Editor:loadZone(zone)
     if not zone then
         ParadiseDev.Zones.setLabel(self.statusLabel, "Zone no longer exists.")
@@ -779,6 +824,7 @@ function ParadiseDev.Zones.Editor:loadZone(zone)
     if self.segmentList.selected == 0 and #self.segmentList.items > 0 then self.segmentList.selected = 1 end
     self._lastSegmentSelection = -1
     self.saveButton.enable = true
+    self:applyEventLock()
 end
 
 function ParadiseDev.Zones.Editor:refreshFromState()
@@ -804,9 +850,7 @@ function ParadiseDev.Zones.Editor:prerender()
             self.y2Entry:setText(tostring(segment.y2))
         end
     end
-    local hasSegment = self:selectedSegment() ~= nil
-    self.saveSegmentButton.enable = hasSegment
-    self.removeSegmentButton.enable = hasSegment
+    self:applyEventLock()
 end
 function ParadiseDev.Zones.Editor:zoneArgs(includeRegion)
     local args = {

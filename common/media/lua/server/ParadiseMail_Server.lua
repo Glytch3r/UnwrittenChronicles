@@ -102,20 +102,30 @@ local function deliverItems(pl, msg)
 end
 
 -- every mail is queued in the mailbox; online players get a notify and claim it from the panel themselves
-local function deliverOrQueue(user, msg)
+function ParadiseMail.queue(user, msg)
     local box = ParadiseMail.getBox(user)
-    if not box then return nil end
-    local pl = findOnline(user)
+    if not box or type(msg) ~= "table" then return nil end
+    local deliveryId = type(msg.deliveryId) == "string" and msg.deliveryId ~= "" and msg.deliveryId or nil
+    if deliveryId then
+        for _, existing in ipairs(box) do
+            if existing.deliveryId == deliveryId then return existing end
+        end
+    end
     local store = ParadiseMail.getStore()
     local queued = copyDeep(msg)
     queued.id = store.nextMailId
     store.nextMailId = store.nextMailId + 1
     queued.sentAt = os.time()
     box[#box + 1] = queued
+    local pl = findOnline(user)
     if pl then
         sendServerCommand(pl, ParadiseMail.module, "notify", { count = #box })
     end
-    return "queued"
+    return queued
+end
+
+local function deliverOrQueue(user, msg)
+    return ParadiseMail.queue(user, msg) and "queued" or nil
 end
 
 local function onlineUsers()

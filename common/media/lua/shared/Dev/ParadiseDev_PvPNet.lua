@@ -87,6 +87,18 @@ function N.onClientCommand(module, command, sender, args)
     if not N.allowRate(N.user(sender)) then return end
     local dist = N.distance(sender, victim)
     if dist > N.maxDistance then return end
+    if ParadiseSpecialEvents and ParadiseSpecialEvents.isParticipant and ParadiseSpecialEvents.isParticipant(victim) then
+        local shot = tonumber(args.shot) or 0
+        local user = N.user(sender)
+        if N.handled[user] and shot <= N.handled[user] then return end
+        if not ParadiseSpecialEvents.Damage or not ParadiseSpecialEvents.Damage.onValidatedHit then return end
+        local pvp = SandboxVars and SandboxVars.ParadiseZpvp or {}
+        local bonus = args.critical == true and ZombRand(0, (tonumber(pvp.pvpDmgMult) or 0) + 1) or 0
+        if ParadiseSpecialEvents.Damage.onValidatedHit(sender, victim, sender:getPrimaryHandItem(), bonus) then
+            N.handled[user] = shot
+        end
+        return
+    end
     sendServerCommand(victim, N.module, N.aimHit, {
         attacker = N.user(sender),
         target = N.user(victim),
@@ -100,6 +112,7 @@ function N.onServerCommand(module, command, args)
     if module ~= N.module or command ~= N.aimHit or type(args) ~= "table" then return end
     local pl = getPlayer()
     if not pl or tostring(args.target or "") ~= N.user(pl) then return end
+    if ParadiseSpecialEvents and ParadiseSpecialEvents.isParticipant and ParadiseSpecialEvents.isParticipant(pl) then return end
     if not ParadiseDev.PvP or not ParadiseDev.PvP.applyDamage then return end
     local attacker = getPlayerFromUsername(tostring(args.attacker or ""))
     if not attacker or not N.canAttack(attacker, pl) then return end

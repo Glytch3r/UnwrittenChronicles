@@ -18,6 +18,8 @@ ParadiseNotesAuditPanel = ParadiseNotesAuditPanel or {}
 ParadisePOIBuilder = ParadisePOIBuilder or {}
 SquadManager = SquadManager or {}
 SquadManager.Panel = SquadManager.Panel or {}
+ParadiseSpecialEventsPanel = ParadiseSpecialEventsPanel or {}
+ParadiseSpecialEventsOrganizer = ParadiseSpecialEventsOrganizer or {}
 
 local function initialise(panel, instantiate)
     if not panel then return nil end
@@ -868,6 +870,28 @@ ParadisePanels.table = {
                 width, height, getPlayer()))
         end,
         onOpen = function() scoreboardUpdate() end,
+    },
+    {
+        key = "specialEventsPlayer",
+        isAdmOnly = false,
+        getModule = function() return ParadiseSpecialEventsPanel end,
+        getInstance = function() return ParadiseSpecialEventsPanel and ParadiseSpecialEventsPanel.instance or nil end,
+        setInstance = function(instance) ParadiseSpecialEventsPanel.instance = instance end,
+        create = function(plNum, character, preview)
+            return ParadiseSpecialEventsPanel.create(plNum, character, preview)
+        end,
+        onOpen = function() ParadiseSpecialEvents.Client.request("request", {}) end,
+    },
+    {
+        key = "specialEventsOrganizer",
+        isAdmOnly = true,
+        getModule = function() return ParadiseSpecialEventsOrganizer end,
+        getInstance = function() return ParadiseSpecialEventsOrganizer and ParadiseSpecialEventsOrganizer.instance or nil end,
+        setInstance = function(instance) ParadiseSpecialEventsOrganizer.instance = instance end,
+        create = function(plNum, character)
+            return ParadiseSpecialEventsOrganizer.create(plNum, character)
+        end,
+        onOpen = function() ParadiseSpecialEvents.Client.request("request", {}) end,
     },
     {
         key = "squadManager",

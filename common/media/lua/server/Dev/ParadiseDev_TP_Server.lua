@@ -117,12 +117,18 @@ local function prepareTransfer(pl,point)
         point.requiredZoneId=assigned
     end
     context.requiredZoneId=point.requiredZoneId or context.requiredZoneId
+    context.eventRequiredZoneId=point.eventRequiredZoneId or context.eventRequiredZoneId
+    context.eventReturnOutside=point.eventReturnOutside==true or context.eventReturnOutside==true
     local result=safe.evaluate(point,context)
     if result.status=="denied" then
         if point.requiredZoneId then
             local engine=ParadiseDev.Zones and ParadiseDev.Zones.Engine
             local zone=engine and engine.zones[point.requiredZoneId]
             result=safe.findCage(pl,zone,point.origin)
+        elseif point.eventRequiredZoneId then
+            local engine=ParadiseDev.Zones and ParadiseDev.Zones.Engine
+            local zone=engine and engine.zones[point.eventRequiredZoneId]
+            result=safe.findRally(pl,zone,point.origin)
         else
             result=safe.find(point.origin,context)
         end
@@ -149,6 +155,8 @@ local function verifiedArrival(pl,point)
     local safe=ParadiseDev.SafePlacement
     local context=safe.fromPlayer(pl)
     context.requiredZoneId=point.requiredZoneId
+    context.eventRequiredZoneId=point.eventRequiredZoneId or context.eventRequiredZoneId
+    context.eventReturnOutside=point.eventReturnOutside==true
     -- Native synchronization has a small positional tolerance. Do not mistake
     -- an adjacent water/blocked tile for a successfully reached safe endpoint.
     return safe.evaluate({x=pl:getX(),y=pl:getY(),z=math.floor(pl:getZ())},context).status=="safe"
@@ -175,6 +183,8 @@ function ParadiseDev.TP.teleportPlayer(pl, x, y, z, onArrive, intent)
     if type(intent)=="table" and intent.recovery==true then
         point.recovery=true
         point.requiredZoneId=intent.requiredZoneId
+        point.eventRequiredZoneId=intent.eventRequiredZoneId
+        point.eventReturnOutside=intent.eventReturnOutside==true
         point.origin={x=point.x,y=point.y,z=point.z}
         local safe=ParadiseDev.SafePlacement
         local context=safe and safe.fromPlayer(pl)
@@ -200,15 +210,24 @@ function ParadiseDev.TP.teleportPlayer(pl, x, y, z, onArrive, intent)
     if pending then
         if pending.sent==false and sameDestination(pending.current,point)
             and pending.current.contextId==point.contextId and pending.current.requiredZoneId==point.requiredZoneId
+            and pending.current.eventRequiredZoneId==point.eventRequiredZoneId
+            and pending.current.eventReturnOutside==point.eventReturnOutside
             and pending.current.recovery==point.recovery then
             if onArrive then pending.current.onArrive=onArrive end
         elseif pending.sent==false then
             pending.current,pending.next,pending.started,pending.retryAt=point,nil,getTimestampMs(),nil
         elseif sameDestination(pending.current, point) and pending.current.contextId==point.contextId
-            and pending.current.requiredZoneId==point.requiredZoneId and pending.current.recovery==point.recovery then
+            and pending.current.requiredZoneId==point.requiredZoneId
+            and pending.current.eventRequiredZoneId==point.eventRequiredZoneId
+            and pending.current.eventReturnOutside==point.eventReturnOutside
+            and pending.current.recovery==point.recovery then
             if onArrive then pending.current.onArrive = onArrive end
             pending.next = nil
-        elseif pending.next and sameDestination(pending.next, point) then
+        elseif pending.next and sameDestination(pending.next, point)
+            and pending.next.contextId==point.contextId and pending.next.requiredZoneId==point.requiredZoneId
+            and pending.next.eventRequiredZoneId==point.eventRequiredZoneId
+            and pending.next.eventReturnOutside==point.eventReturnOutside
+            and pending.next.recovery==point.recovery then
             if onArrive then pending.next.onArrive = onArrive end
         else
             pending.next = point

@@ -147,6 +147,8 @@ function ParadiseDev.Zones.Harness.adminState(engine, pl)
             denyTags = ParadiseDev.Zones.Harness.tagsText(zone.policy.denyTags),
             requireTags = ParadiseDev.Zones.Harness.tagsText(zone.policy.requireAnyTags),
             features = ParadiseDev.Zones.Engine.copyFeatures(zone.features),
+            eventEligibility = ParadiseSpecialEvents and ParadiseSpecialEvents.Zones
+                and ParadiseSpecialEvents.Zones.editorEligibility(zone) or nil,
             segments = segments,
         }
     end
@@ -235,7 +237,8 @@ function ParadiseDev.Zones.Harness.onClientCommand(module, command, pl, args)
         local ok, message = ParadiseDev.Zones.Harness.createDemo(pl)
         if ok then ParadiseDev.Zones.Harness.publish(engine, pl, message) else ParadiseDev.Zones.Harness.reply(pl, message) end
     elseif command == "clear" then
-        ParadiseDev.Zones.Engine.clear()
+        local ok, clearError = ParadiseDev.Zones.Engine.clear()
+        if not ok then ParadiseDev.Zones.Harness.reply(pl, tostring(clearError)); return end
         ParadiseDev.Zones.Harness.publish(engine, pl, "All test zones and movement state cleared.")
     elseif command == "profile" then
         local target = args and args.username or pl:getUsername()
@@ -348,7 +351,15 @@ function ParadiseDev.Zones.Harness.onClientCommand(module, command, pl, args)
         ParadiseDev.Zones.Harness.reply(pl, "Zone backup captured in server memory.")
     elseif command == "restoreZones" then
         if not zoneBackup then ParadiseDev.Zones.Harness.reply(pl, "No in-memory zone backup exists yet.") return end
-        ParadiseDev.Zones.Engine.zones = ParadiseDev.Zones.Harness.copyTable(zoneBackup)
+        local events=ParadiseSpecialEvents and ParadiseSpecialEvents.Zones
+        if events and events.isActive and events.isActive() then
+            ParadiseDev.Zones.Harness.reply(pl,"Special event geometry and features are locked during an active event")
+            return
+        end
+        local proposed=ParadiseDev.Zones.Harness.copyTable(zoneBackup)
+        local valid,restoreError=ParadiseDev.Zones.Engine.validateZoneProposal(proposed)
+        if not valid then ParadiseDev.Zones.Harness.reply(pl,tostring(restoreError)); return end
+        ParadiseDev.Zones.Engine.zones = proposed
         ParadiseDev.Zones.Engine.lastValid = {}
         ParadiseDev.Zones.Engine.cageAssignments = {}
         ParadiseDev.Zones.Engine.rebuildIndex()
