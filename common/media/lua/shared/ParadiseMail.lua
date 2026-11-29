@@ -31,7 +31,7 @@ function ParadiseMail.normalizeTemplateName(name)
     return name
 end
 
-function ParadiseMail.normalizeMessage(message)
+function ParadiseMail.normalizeText(message)
     message = tostring(message or ""):gsub("[%c]", " "):match("^%s*(.-)%s*$")
     if message == "" then return nil end
     if #message > ParadiseMail.maxMessageLength then message = message:sub(1, ParadiseMail.maxMessageLength) end
@@ -66,9 +66,29 @@ function ParadiseMail.describeSet(set)
     return table.concat(parts, ", ")
 end
 
+function ParadiseMail.hasItems(set)
+    for _, entry in ipairs(type(set) == "table" and set.items or {}) do
+        if type(entry) == "table" and (tonumber(entry.qty) or 0) > 0 then return true end
+    end
+    return false
+end
+
+function ParadiseMail.hasMoney(set)
+    local money = type(set) == "table" and set.money or nil
+    return type(money) == "table" and ((tonumber(money.jimoleon) or 0) + (tonumber(money.paradisium) or 0)) > 0
+end
+
+function ParadiseMail.validVehicle(vehicle)
+    if type(vehicle) ~= "table" or type(vehicle.name) ~= "string" or type(vehicle.script) ~= "string" or vehicle.script == "" or type(vehicle.state) ~= "table" then
+        return false
+    end
+    if ParadiseWhips and ParadiseWhips.validate then return ParadiseWhips.validate(vehicle) == true end
+    return true
+end
+
 function ParadiseMail.validateSet(set)
     if type(set) ~= "table" then return false, "No item set" end
-    local items = set.items
+    local items = set.items or {}
     if type(items) ~= "table" then return false, "No item set" end
     if #items > ParadiseMail.maxRows then return false, "Too many lines in the set" end
     local copies = 0
@@ -89,16 +109,57 @@ function ParadiseMail.validateSet(set)
             return false, "Invalid money amount"
         end
     end
-    if #items == 0 and (type(money) ~= "table" or ((tonumber(money.jimoleon) or 0) + (tonumber(money.paradisium) or 0)) == 0) then
-        return false, "Set has no items or money"
+    if set.vehicle ~= nil and not ParadiseMail.validVehicle(set.vehicle) then return false, "Invalid vehicle attachment" end
+    if not ParadiseMail.hasItems(set) and not ParadiseMail.hasMoney(set) and set.vehicle == nil then
+        return false, "Set has no items, money, or vehicle"
     end
     return true
+end
+
+function ParadiseMail.componentPresent(msg, component)
+    if type(msg) ~= "table" then return false end
+    if component == "items" then return ParadiseMail.hasItems(msg) end
+    if component == "money" then return ParadiseMail.hasMoney(msg) end
+    if component == "vehicle" then return type(msg.vehicle) == "table" end
+    return false
+end
+
+function ParadiseMail.normalizeMessage(msg)
+    if type(msg) ~= "table" then return nil end
+    msg.items = type(msg.items) == "table" and msg.items or {}
+    msg.money = type(msg.money) == "table" and msg.money or {}
+    msg.claims = type(msg.claims) == "table" and msg.claims or {}
+    for _, component in ipairs({ "items", "money", "vehicle" }) do
+        if msg.claims[component] == nil then msg.claims[component] = not ParadiseMail.componentPresent(msg, component) end
+    end
+    return msg
+end
+
+function ParadiseMail.hasComponent(msg, component)
+    ParadiseMail.normalizeMessage(msg)
+    return ParadiseMail.componentPresent(msg, component) and msg.claims[component] ~= true
+end
+
+function ParadiseMail.isPending(msg)
+    ParadiseMail.normalizeMessage(msg)
+    return ParadiseMail.hasComponent(msg, "items") or ParadiseMail.hasComponent(msg, "money") or ParadiseMail.hasComponent(msg, "vehicle")
+end
+
+function ParadiseMail.countPending(box)
+    local count = 0
+    for _, msg in ipairs(box or {}) do
+        if ParadiseMail.isPending(msg) then count = count + 1 end
+    end
+    return count
 end
 
 -- client only below
 
 ParadiseMail.working = nil
 ParadiseMail.workingMoney = nil
+ParadiseMail.workingSourceAccountId = ParadiseEconomy and ParadiseEconomy.serverAccountId or "server"
+ParadiseMail.workingWhip = nil
+ParadiseMail.workingVehicleTemplate = nil
 ParadiseMail.adminData = nil
 ParadiseMail.mailData = nil
 ParadiseMail.pendingCount = 0
@@ -108,6 +169,9 @@ ParadiseMail.PlayerPanel = ParadiseMail.PlayerPanel or {}
 function ParadiseMail.resetWorking()
     ParadiseMail.working = {}
     ParadiseMail.workingMoney = { jimoleon = 0, paradisium = 0 }
+    ParadiseMail.workingSourceAccountId = ParadiseEconomy and ParadiseEconomy.serverAccountId or "server"
+    ParadiseMail.workingWhip = nil
+    ParadiseMail.workingVehicleTemplate = nil
 end
 ParadiseMail.resetWorking()
 
@@ -144,7 +208,18 @@ function ParadiseMail.captureFromInventoryContext(items)
 end
 
 function ParadiseMail.buildSet()
-    return { items = ParadiseMail.working, money = ParadiseMail.workingMoney }
+    return {
+        items = ParadiseMail.working,
+        money = ParadiseMail.workingMoney,
+        sourceAccountId = ParadiseMail.workingSourceAccountId,
+        vehicle = ParadiseMail.workingWhip,
+    }
+end
+
+function ParadiseMail.buildWorkingArgs()
+    local args = { set = ParadiseMail.buildSet() }
+    if ParadiseMail.workingVehicleTemplate then args.vehicleTemplate = ParadiseMail.workingVehicleTemplate end
+    return args
 end
 
 function ParadiseMail.send(command, args)
@@ -214,7 +289,7 @@ function ParadiseMail.onServerCommand(module, command, args)
 
     elseif command == "mailbox" then
         ParadiseMail.mailData = args.messages or {}
-        ParadiseMail.pendingCount = #ParadiseMail.mailData
+        ParadiseMail.pendingCount = ParadiseMail.countPending(ParadiseMail.mailData)
         local panel = ParadiseMail.playerInstance
         if panel and panel.refreshFromData then panel:refreshFromData() end
 

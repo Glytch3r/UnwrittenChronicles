@@ -131,7 +131,7 @@ end
 function ParadiseDev.Scoreboard.HUD:render()
     local fontHgt = getTextManager():getFontHeight(UIFont.Small)
     local total, adm = ParadiseDev.Scoreboard.getCounts(ParadiseDev.Scoreboard.data)
-    getTextManager():DrawString(UIFont.Small, 0, 0, "Paradise Scoreboard", 1, 0.9, 0.4, 0.9)
+    getTextManager():DrawString(UIFont.Small, 0, 0, "Online Player List", 1, 0.9, 0.4, 0.9)
     getTextManager():DrawString(UIFont.Small, 0, fontHgt + 2, "Players online: " .. total, 1, 1, 1, 0.8)
     getTextManager():DrawString(UIFont.Small, 0, (fontHgt + 2) * 2, "Admins Online: " .. adm, 1, 1, 1, 0.8)
 end

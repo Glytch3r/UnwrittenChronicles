@@ -43,7 +43,7 @@ function ParadisePromo_Admin_Manager:createChildren()
     self.code = ISTextEntryBox:new("", 16, th + 55, 232, 25)
     self.code:initialise()
     self.code:instantiate()
-    self.code.onTextChange = ParadisePromo_Admin_Manager.onEntryChanged
+    self.code.onTextChangeFunction = ParadisePromo_Admin_Manager.onEntryChanged
     self.code.target = self
     self:addChild(self.code)
 
@@ -89,13 +89,52 @@ function ParadisePromo_Admin_Manager:createChildren()
     self.itemsLabel:initialise()
     self:addChild(self.itemsLabel)
 
-     self.itemsBox = ISTextEntryBox:new("", 16, th + 288, 232, 110)
+    self.itemsBox = ISTextEntryBox:new("", 16, th + 288, 232, 50)
     self.itemsBox:initialise()
     self.itemsBox:instantiate()
     self.itemsBox:setMultipleLine(true)
-    self.itemsBox.onTextChange = ParadisePromo_Admin_Manager.onEntryChanged
+    self.itemsBox.onTextChangeFunction = ParadisePromo_Admin_Manager.onEntryChanged
     self.itemsBox.target = self
     self:addChild(self.itemsBox)
+
+    self.jimoleonLabel = ISLabel:new(16, th + 345, 18, "Jimoleon", 1, 1, 1, 1, UIFont.Small, true)
+    self.jimoleonLabel:initialise()
+    self:addChild(self.jimoleonLabel)
+
+    self.paradisiumLabel = ISLabel:new(132, th + 345, 18, "Paradisium", 1, 1, 1, 1, UIFont.Small, true)
+    self.paradisiumLabel:initialise()
+    self:addChild(self.paradisiumLabel)
+
+    self.jimoleonEntry = ISTextEntryBox:new("0", 16, th + 365, 108, 25)
+    self.jimoleonEntry:initialise()
+    self.jimoleonEntry:instantiate()
+    self.jimoleonEntry.onTextChangeFunction = ParadisePromo_Admin_Manager.onEntryChanged
+    self.jimoleonEntry.target = self
+    self:addChild(self.jimoleonEntry)
+
+    self.paradisiumEntry = ISTextEntryBox:new("0", 132, th + 365, 116, 25)
+    self.paradisiumEntry:initialise()
+    self.paradisiumEntry:instantiate()
+    self.paradisiumEntry.onTextChangeFunction = ParadisePromo_Admin_Manager.onEntryChanged
+    self.paradisiumEntry.target = self
+    self:addChild(self.paradisiumEntry)
+
+    self.sourceLabel = ISLabel:new(16, th + 400, 18, "Routing source", 1, 1, 1, 1, UIFont.Small, true)
+    self.sourceLabel:initialise()
+    self:addChild(self.sourceLabel)
+
+    self.sourceCombo = ISComboBox:new(16, th + 420, 232, 22, self, function() self:onSourceChange() end)
+    self.sourceCombo:initialise()
+    ParadiseEconomy.populateSourceAccounts(self.sourceCombo, ParadiseEconomy.serverAccountId)
+    self:addChild(self.sourceCombo)
+
+    self.sourceBalanceLabel = ISLabel:new(16, th + 448, 20, "Account unavailable", 1, 1, 1, 1, UIFont.Small, true)
+    self.sourceBalanceLabel:initialise()
+    self:addChild(self.sourceBalanceLabel)
+
+    self.statusLabel = ISLabel:new(16, th + 472, 20, "", 1, 1, 1, 1, UIFont.Small, true)
+    self.statusLabel:initialise()
+    self:addChild(self.statusLabel)
 
     self.listHeaders = {
         { text = "Code", x = 270 },
@@ -122,7 +161,7 @@ function ParadisePromo_Admin_Manager:createChildren()
     self.codeList.borderColor = { r = 0.35, g = 1, b = 0.45, a = 0.9 }
     self:addChild(self.codeList)
 
-    self.btnAdd = ISButton:new(16, th + 415, 232, 25, "Add / Update", self, self.onButtonClick)
+    self.btnAdd = ISButton:new(16, th + 506, 232, 25, "Add / Update", self, self.onButtonClick)
     self.btnAdd.internal = "ADD"
     self.btnAdd:initialise()
     self.btnAdd:instantiate()
@@ -158,13 +197,31 @@ function ParadisePromo_Admin_Manager:onEntryChanged()
     if target.updateButtonStates then target:updateButtonStates() end
 end
 
+function ParadisePromo_Admin_Manager:getWorkingMoney()
+    local jimoleon = tostring(self.jimoleonEntry:getText() or ""):match("^%s*(.-)%s*$")
+    local paradisium = tostring(self.paradisiumEntry:getText() or ""):match("^%s*(.-)%s*$")
+    return ParadiseEconomy.normalizeMoney({ jimoleon = jimoleon, paradisium = paradisium })
+end
+
+function ParadisePromo_Admin_Manager:onSourceChange()
+    self:updateButtonStates()
+end
+
 function ParadisePromo_Admin_Manager:updateButtonStates()
-    if not self.btnAdd then return end
-    local code = tostring(self.code:getText() or ""):gsub("^%s*(.-)%s*$", "%1")
-    local items = tostring(self.itemsBox:getText() or ""):gsub("^%s*(.-)%s*$", "%1")
+    if not self.btnAdd or not self.jimoleonEntry or not self.paradisiumEntry or not self.sourceCombo then return end
+    local code = ParadisePromo.normalizeCode(self.code:getText())
+    local items = tostring(self.itemsBox:getText() or ""):match("^%s*(.-)%s*$")
+    local money = self:getWorkingMoney()
     local selected = self.codeList.selected and self.codeList.selected > 0 and self.codeList.items[self.codeList.selected]
-    self.btnAdd.enable = code ~= "" and items ~= ""
-    self.btnDelete.enable = selected ~= nil
+    local hasMoney = money and (money.jimoleon > 0 or money.paradisium > 0)
+    local funded = money ~= nil and ParadiseEconomy.comboCanFund(self.sourceCombo, money) == true
+    local canAdd = code ~= nil and (#ParadisePromo.parseItems(items) > 0 or hasMoney == true) and funded
+    self.btnAdd:setEnable(canAdd)
+    self.btnDelete:setEnable(selected ~= nil)
+    if self.sourceBalanceLabel then
+        local source = ParadiseEconomy.getSelectedSourceAccount(self.sourceCombo)
+        self.sourceBalanceLabel:setName(source and ParadiseEconomy.formatAccountBalances(source) or "Account unavailable")
+    end
 end
 
 function ParadisePromo_Admin_Manager:getSelectedMode()
@@ -236,7 +293,11 @@ function ParadisePromo_Admin_Manager:onSelectCode(x, y)
     list.target.randomTick:setSelected(1, data.randomized == true)
     list.target:setSelectedMode(data.mode or 1)
     list.target.itemsBox:setText(data.items or "")
-    list.target:updateButtonStates()
+    local money = ParadiseEconomy.normalizeMoney(data.money) or { jimoleon = 0, paradisium = 0 }
+    list.target.jimoleonEntry:setText(tostring(money.jimoleon))
+    list.target.paradisiumEntry:setText(tostring(money.paradisium))
+    ParadiseEconomy.populateSourceAccounts(list.target.sourceCombo, data.sourceAccountId)
+    list.target:onSourceChange()
 end
 
 function ParadisePromo_Admin_Manager:onButtonClick(button)
@@ -244,15 +305,20 @@ function ParadisePromo_Admin_Manager:onButtonClick(button)
     if not player then return end
 
     if button.internal == "ADD" then
-        local code = tostring(self.code:getText() or ""):gsub("^%s*(.-)%s*$", "%1")
-        local items = tostring(self.itemsBox:getText() or ""):gsub("^%s*(.-)%s*$", "%1")
-        if code == "" or items == "" then return end
+        if self.btnAdd:isEnabled() == false then return end
+        local code = ParadisePromo.normalizeCode(self.code:getText())
+        local items = tostring(self.itemsBox:getText() or ""):match("^%s*(.-)%s*$")
+        local money = self:getWorkingMoney()
+        local sourceAccountId = ParadiseEconomy.normalizeSourceAccountId(self.sourceCombo:getSelectedData())
+        if not code or not money or not sourceAccountId then return end
         local args = {
             code = code,
             active = self.activeTick:isSelected(1) == true,
             randomized = self.randomTick:isSelected(1) == true,
             mode = self:getSelectedMode(),
-            items = items
+            items = items,
+            money = money,
+            sourceAccountId = sourceAccountId,
         }
         sendClientCommand(player, "ParadisePromo", "save", args)
 
@@ -273,5 +339,6 @@ function ParadisePromo_Admin_Manager:onButtonClick(button)
 end
 
 function ParadisePromo_Admin_Manager:render()
+    self:updateButtonStates()
     ISCollapsableWindow.render(self)
 end

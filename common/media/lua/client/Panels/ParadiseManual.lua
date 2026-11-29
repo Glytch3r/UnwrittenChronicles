@@ -9,8 +9,8 @@ local SIDE_MARGIN = 12
 local BOTTOM_BAR = 44
 
 local SETS = {
-    player = { dir = "media/textures/ParadiseManual/Player/", count = 13, label = "Player Guide" },
-    admin  = { dir = "media/textures/ParadiseManual/Admin/",  count = 33, label = "Admin Guide" },
+    player = { dir = "media/textures/ParadiseManual/Player/", count = 14, label = "Player Guide" },
+    admin  = { dir = "media/textures/ParadiseManual/Admin/",  count = 37, label = "Admin Guide" },
 }
 
 ParadiseManual.PAGE_BY_KEY = {
@@ -25,6 +25,7 @@ ParadiseManual.PAGE_BY_KEY = {
     squadManager = { section = "player", num = 10 },
     paradiseManual = { section = "player", num = 11 },
     chatCommands = { section = "player", num = 13 },
+    specialEventsPlayer = { section = "player", num = 14 },
     adminHub = { section = "admin", num = 1 },
     economyAccountBrowser = { section = "admin", num = 2 },
     economyAdmin = { section = "admin", num = 3 },
@@ -58,6 +59,10 @@ ParadiseManual.PAGE_BY_KEY = {
     playerCleanup = { section = "admin", num = 31 },
     notesAdmin = { section = "admin", num = 32 },
     chatCommandsAdmin = { section = "admin", num = 33 },
+    clearPanel = { section = "admin", num = 34 },
+    scriptDB = { section = "admin", num = 35 },
+    scoreboard = { section = "admin", num = 36 },
+    specialEventsOrganizer = { section = "admin", num = 37 },
 }
 
 local TITLE_OVERRIDES = {

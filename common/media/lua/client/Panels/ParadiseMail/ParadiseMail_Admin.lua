@@ -60,6 +60,30 @@ local function addList(panel, x, y, w, h, onSelect)
     return list
 end
 
+local function uniqueRecipientCount(recipients)
+    local seen, count = {}, 0
+    for _, user in ipairs(recipients or {}) do
+        local key = ParadiseMail.userKey(user)
+        if key and not seen[key] then
+            seen[key] = true
+            count = count + 1
+        end
+    end
+    return count
+end
+
+local function batchLiability(money, count)
+    local normalized = ParadiseEconomy.normalizeMoney(money)
+    if not normalized then return nil end
+    local totals = {}
+    for _, currency in ipairs({ "jimoleon", "paradisium" }) do
+        local amount = normalized[currency] * count
+        if amount > ParadiseEconomy.maxBalance then return nil end
+        totals[currency] = amount
+    end
+    return totals
+end
+
 function ParadiseMail_Admin_Panel:new(x, y, width, height)
     local o = ISCollapsableWindow.new(self, x, y, width, height)
     o.title = "Paradise Mail - Admin"
@@ -103,6 +127,7 @@ function ParadiseMail_Admin_Panel:createChildren()
     addButton(self, "Clear set", 258, th + 278, 130, 22, "CLEAR_SET")
     addButton(self, "Capture inventory", 258, th + 304, 130, 24, "CAPTURE_INV")
 
+    self.vehicleLabel = addLabel(self, "Vehicle: none", 12, th + 350, 380)
     self.moneyAmt = ISTextEntryBox:new("", 12, th + 370, 110, 24)
     self.moneyAmt:initialise()
     self.moneyAmt:instantiate()
@@ -115,6 +140,10 @@ function ParadiseMail_Admin_Panel:createChildren()
     self.moneyCur:setSelected(1)
     addButton(self, "Add money", 258, th + 370, 130, 24, "ADD_MONEY")
     self.moneyLabel = addLabel(self, "Money: -", 12, th + 398, 240)
+    self.sourceCombo = ISComboBox:new(12, th + 418, 240, 22, self, function() self:onSourceChange() end)
+    self.sourceCombo:initialise()
+    self:addChild(self.sourceCombo)
+    self.sourceBalanceLabel = addLabel(self, "Account unavailable", 12, th + 442, 376)
 
     local rightX = math.min(420, self.width - 400)
     addLabel(self, "Recipients", rightX, th + 32, 100)
@@ -136,21 +165,25 @@ function ParadiseMail_Admin_Panel:createChildren()
     self.subject:initialise()
     self.subject:instantiate()
     self:addChild(self.subject)
-    addLabel(self, "Message", rightX, th + 340, 100)
-    self.message = ISTextEntryBox:new("", rightX, th + 358, 306, 24)
+    addLabel(self, "Vehicle", rightX, th + 308, 100)
+    self.vehicleCombo = ISComboBox:new(rightX, th + 326, 306, 24, self, function() self:onVehicleSelect() end)
+    self.vehicleCombo:initialise()
+    self:addChild(self.vehicleCombo)
+    addLabel(self, "Message", rightX, th + 358, 100)
+    self.message = ISTextEntryBox:new("", rightX, th + 376, 306, 24)
     self.message:initialise()
     self.message:instantiate()
     self:addChild(self.message)
-    addButton(self, "Send working set", rightX, th + 392, 150, 26, "SEND_SET")
-    addButton(self, "Send template", rightX + 158, th + 392, 148, 26, "SEND_TEMPLATE")
+    self.sendSetButton = addButton(self, "Send working set", rightX, th + 402, 150, 26, "SEND_SET")
+    self.sendTemplateButton = addButton(self, "Send template", rightX + 158, th + 402, 148, 26, "SEND_TEMPLATE")
 
-    addLabel(self, "Mailboxes", 12, th + 430, 100)
-    self.boxList = addList(self, 12, th + 450, 240, 150 - th)
-    addLabel(self, "Messages", 258, th + 430, 100)
-    self.msgList = addList(self, 258, th + 450, 400, 150 - th)
-    addButton(self, "Delete mail", 664, th + 450, 110, 22, "DELETE_MAIL")
-    addButton(self, "Clear box", 664, th + 476, 110, 22, "CLEAR_BOX")
-    addButton(self, "Refresh", 664, th + 502, 110, 22, "REFRESH")
+    addLabel(self, "Mailboxes", 12, th + 470, 100)
+    self.boxList = addList(self, 12, th + 490, 240, self.height - th - 532)
+    addLabel(self, "Messages", 258, th + 470, 100)
+    self.msgList = addList(self, 258, th + 490, 400, self.height - th - 532)
+    addButton(self, "Delete mail", 664, th + 490, 110, 22, "DELETE_MAIL")
+    addButton(self, "Clear box", 664, th + 516, 110, 22, "CLEAR_BOX")
+    addButton(self, "Refresh", 664, th + 542, 110, 22, "REFRESH")
 
     self.statusLabel = addLabel(self, "", 12, self.height - 30, math.max(400, self.width - 110))
     self.statusLabel:setColor(0.6, 0.9, 0.6, 1)
@@ -164,7 +197,14 @@ function ParadiseMail_Admin_Panel:onListSelect(list, row)
         self:refreshMessages()
     elseif list == self.workList then
         -- selection kept for qty buttons
+    elseif list == self.tmplList then
+        self:updateFunding()
     end
+end
+
+function ParadiseMail_Admin_Panel:render()
+    self:updateFunding()
+    ISCollapsableWindow.render(self)
 end
 
 function ParadiseMail_Admin_Panel:setStatus(message)
@@ -182,6 +222,9 @@ function ParadiseMail_Admin_Panel:refreshFromData()
     self.usersCombo:clear()
     for _, user in ipairs(data.users or {}) do self.usersCombo:addOption(user) end
 
+    ParadiseEconomy.populateSourceAccounts(self.sourceCombo, ParadiseMail.workingSourceAccountId, "Server")
+    self:refreshVehicleOptions()
+
     self.boxList:clear()
     for _, box in ipairs(data.boxes or {}) do
         self.boxList:addItem(box.user .. " (" .. tostring(box.count) .. ")", box)
@@ -189,6 +232,56 @@ function ParadiseMail_Admin_Panel:refreshFromData()
     if self.boxList.selected > #self.boxList.items then self.boxList.selected = 0 end
     self:refreshMessages()
     self:refreshWorking()
+end
+
+function ParadiseMail_Admin_Panel:refreshVehicleOptions()
+    if not self.vehicleCombo then return end
+    local data = ParadiseMail.adminData or {}
+    local whips = {}
+    for _, whip in ipairs(data.whips or {}) do whips[#whips + 1] = whip end
+    table.sort(whips, function(a, b) return string.lower(tostring(a.name or "")) < string.lower(tostring(b.name or "")) end)
+    self.vehicleCombo:clear()
+    self.vehicleCombo:addOption("No vehicle")
+    self.vehicleOptions = { false }
+    for _, whip in ipairs(whips) do
+        self.vehicleCombo:addOption(tostring(whip.name or "?"))
+        self.vehicleOptions[#self.vehicleOptions + 1] = whip
+    end
+    self.vehicleCombo.selected = 1
+end
+
+function ParadiseMail_Admin_Panel:onVehicleSelect()
+    ParadiseMail.workingVehicleTemplate = nil
+    ParadiseMail.workingWhip = nil
+    local whip = self.vehicleOptions and self.vehicleOptions[self.vehicleCombo.selected] or nil
+    if whip and whip.id ~= nil then ParadiseMail.workingWhip = { id = whip.id } end
+    self:refreshWorking()
+end
+
+function ParadiseMail_Admin_Panel:onSourceChange()
+    ParadiseMail.workingSourceAccountId = ParadiseEconomy.normalizeSourceAccountId(self.sourceCombo:getSelectedData()) or "server"
+    self:updateFunding()
+end
+
+function ParadiseMail_Admin_Panel:updateFunding()
+    local count = uniqueRecipientCount(self.recipients)
+    local title = self.subject and ParadiseMail.normalizeTitle(self.subject:getText()) or nil
+    local source = ParadiseEconomy.getSelectedSourceAccount(self.sourceCombo)
+    local workingAmounts = batchLiability(ParadiseMail.workingMoney, count)
+    local workingFunded = workingAmounts ~= nil
+        and ParadiseEconomy.canAccountFund(source, workingAmounts) == true
+    self.sendSetButton:setEnable(count > 0 and title ~= nil and workingFunded)
+    if self.sourceBalanceLabel then
+        self.sourceBalanceLabel:setName(source and ParadiseEconomy.formatAccountBalances(source) or "Account unavailable")
+    end
+
+    local item = self.tmplList.selected > 0 and self.tmplList.items[self.tmplList.selected] or nil
+    local template = item and (ParadiseMail.adminData or {}).templates and ParadiseMail.adminData.templates[item.text] or nil
+    local templateSource = template and ParadiseEconomy.getClientAccount(template.sourceAccountId) or nil
+    local templateAmounts = template and batchLiability(template.money, count) or nil
+    local templateFunded = templateAmounts ~= nil
+        and ParadiseEconomy.canAccountFund(templateSource, templateAmounts) == true
+    self.sendTemplateButton:setEnable(count > 0 and title ~= nil and templateFunded)
 end
 
 function ParadiseMail_Admin_Panel:refreshWorking()
@@ -201,6 +294,30 @@ function ParadiseMail_Admin_Panel:refreshWorking()
     local money = ParadiseMail.workingMoney or {}
     self.moneyLabel:setName("Money: " .. tostring(tonumber(money.jimoleon) or 0)
         .. " jim, " .. tostring(tonumber(money.paradisium) or 0) .. " para")
+    local data = ParadiseMail.adminData or {}
+    local vehicleText = "none"
+    local selected = 1
+    if ParadiseMail.workingVehicleTemplate then
+        local template = (data.templates or {})[ParadiseMail.workingVehicleTemplate]
+        if template and template.vehicle then
+            vehicleText = ParadiseMail.workingVehicleTemplate
+        else
+            ParadiseMail.workingVehicleTemplate = nil
+        end
+    elseif ParadiseMail.workingWhip then
+        for index, whip in ipairs(self.vehicleOptions or {}) do
+            if whip and whip.id == ParadiseMail.workingWhip.id then
+                selected = index
+                vehicleText = tostring(whip.name or "?")
+                break
+            end
+        end
+        if selected == 1 then ParadiseMail.workingWhip = nil end
+    end
+    if self.vehicleLabel then self.vehicleLabel:setName("Vehicle: " .. vehicleText) end
+    if self.vehicleCombo then self.vehicleCombo.selected = selected end
+    if self.sourceCombo then self.sourceCombo:setSelectedData(ParadiseMail.workingSourceAccountId) end
+    self:updateFunding()
 end
 
 function ParadiseMail_Admin_Panel:refreshMessages()
@@ -269,7 +386,9 @@ function ParadiseMail_Admin_Panel:onButtonClick(button)
     elseif internal == "SAVE_TEMPLATE" then
         local name = ParadiseMail.normalizeTemplateName(self.tmplName:getText())
         if not name then self:setStatus("Enter a template name") return end
-        ParadiseMail.send("saveTemplate", { name = name, set = ParadiseMail.buildSet() })
+        local args = ParadiseMail.buildWorkingArgs()
+        args.name = name
+        ParadiseMail.send("saveTemplate", args)
 
     elseif internal == "LOAD_TEMPLATE" then
         local item = self.tmplList.selected > 0 and self.tmplList.items[self.tmplList.selected] or nil
@@ -282,6 +401,9 @@ function ParadiseMail_Admin_Panel:onButtonClick(button)
         end
         local money = template.money or {}
         ParadiseMail.workingMoney = { jimoleon = tonumber(money.jimoleon) or 0, paradisium = tonumber(money.paradisium) or 0 }
+        ParadiseMail.workingSourceAccountId = ParadiseEconomy.normalizeSourceAccountId(template.sourceAccountId) or "server"
+        ParadiseEconomy.populateSourceAccounts(self.sourceCombo, ParadiseMail.workingSourceAccountId, "Server")
+        if template.vehicle then ParadiseMail.workingVehicleTemplate = item.text end
         self.tmplName:setText(item.text)
         self:refreshWorking()
 
@@ -346,6 +468,7 @@ function ParadiseMail_Admin_Panel:refreshRecipients()
     self.recList:clear()
     for _, user in ipairs(self.recipients or {}) do self.recList:addItem(user, user) end
     if self.recList.selected > #self.recList.items then self.recList.selected = 0 end
+    self:updateFunding()
 end
 
 function ParadiseMail_Admin_Panel:doSend(useTemplate)
@@ -359,7 +482,10 @@ function ParadiseMail_Admin_Panel:doSend(useTemplate)
         if not item then self:setStatus("Select a template to send") return end
         args.template = item.text
     else
-        args.set = ParadiseMail.buildSet()
+        args = ParadiseMail.buildWorkingArgs()
+        args.title = title
+        args.recipients = self.recipients
+        args.message = ParadiseMail.normalizeMessage(self.message:getText())
     end
     ParadiseMail.send("send", args)
     self:setStatus("Sending...")

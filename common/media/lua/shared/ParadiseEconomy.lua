@@ -235,6 +235,178 @@ function ParadiseEconomy.formatAccountBalances(account)
     return table.concat(parts, " | ")
 end
 
+function ParadiseEconomy.normalizeSourceAccountId(accountId)
+    local id = tostring(accountId or ""):match("^%s*(.-)%s*$")
+    if id == "" then return ParadiseEconomy.serverAccountId end
+    if #id > 128 then return nil end
+    return id
+end
+
+function ParadiseEconomy.normalizeMoney(money)
+    money = type(money) == "table" and money or {}
+    local normalized = { jimoleon = 0, paradisium = 0 }
+    for _, currency in ipairs({ "jimoleon", "paradisium" }) do
+        local raw = money[currency]
+        local value = 0
+        if raw ~= nil and raw ~= "" then
+            value = tonumber(raw)
+            if not value or value ~= value or value < 0 or value == math.huge then return nil, "Invalid money amount" end
+        end
+        value = math.floor(value)
+        if value > ParadiseEconomy.maxBalance then return nil, "Invalid money amount" end
+        normalized[currency] = value
+    end
+    return normalized
+end
+
+function ParadiseEconomy.resolveSourceAccount(accountId)
+    local id = ParadiseEconomy.normalizeSourceAccountId(accountId)
+    if not id then return nil, "Reward account not found" end
+    local account
+    if id == ParadiseEconomy.serverAccountId then
+        if type(ParadiseEconomy.getServerAccount) == "function" then account = ParadiseEconomy.getServerAccount() end
+    elseif type(ParadiseEconomy.getAccountById) == "function" then
+        account = ParadiseEconomy.getAccountById(id)
+    end
+    if not account then return nil, "Reward account not found" end
+    return account
+end
+
+local function rewardFrozenMessage(account, role)
+    if not ParadiseEconomy.isAccountFrozen(account) then return nil end
+    if type(ParadiseEconomy.getFrozenMessage) == "function" then return ParadiseEconomy.getFrozenMessage(account, role) end
+    return "Account is frozen"
+end
+
+function ParadiseEconomy.canAccountFund(account, amounts)
+    local normalized = ParadiseEconomy.normalizeMoney(amounts)
+    if not normalized then return false, "Invalid money amount" end
+    if normalized.jimoleon == 0 and normalized.paradisium == 0 then return true end
+    if type(account) ~= "table" then return false, "Reward account not found" end
+    local message = rewardFrozenMessage(account, "sender")
+    if message then return false, message end
+    for _, currency in ipairs({ "jimoleon", "paradisium" }) do
+        if normalized[currency] > ParadiseEconomy.getAccountBalance(account, currency) then return false, "Insufficient funds" end
+    end
+    return true
+end
+
+function ParadiseEconomy.canAccountReceive(account, amounts, bucket)
+    local normalized = ParadiseEconomy.normalizeMoney(amounts)
+    if not normalized then return false, "Invalid money amount" end
+    if normalized.jimoleon == 0 and normalized.paradisium == 0 then return true end
+    if type(account) ~= "table" then return false, "Recipient account not found" end
+    local message = rewardFrozenMessage(account, "recipient")
+    if message then return false, message end
+    for _, currency in ipairs({ "jimoleon", "paradisium" }) do
+        if ParadiseEconomy.getAccountBalance(account, currency, bucket) + normalized[currency] > ParadiseEconomy.maxBalance then
+            return false, "Personal balance limit reached"
+        end
+    end
+    return true
+end
+
+function ParadiseEconomy.debitAccount(account, amounts)
+    local normalized = ParadiseEconomy.normalizeMoney(amounts)
+    if not normalized then return false, nil, "Invalid money amount" end
+    local bucket = ParadiseEconomy.getPrimaryBucket(account)
+    if normalized.jimoleon == 0 and normalized.paradisium == 0 then return true, bucket end
+    local allowed, reason = ParadiseEconomy.canAccountFund(account, normalized)
+    if not allowed then return false, nil, reason end
+    bucket = ParadiseEconomy.resolveBucket(account, bucket)
+    local original = {
+        jimoleon = ParadiseEconomy.getAccountBalance(account, "jimoleon", bucket),
+        paradisium = ParadiseEconomy.getAccountBalance(account, "paradisium", bucket),
+    }
+    for _, currency in ipairs({ "jimoleon", "paradisium" }) do
+        if normalized[currency] > 0 and not ParadiseEconomy.takeAccountBalance(account, currency, normalized[currency], bucket) then
+            ParadiseEconomy.setAccountBalance(account, "jimoleon", original.jimoleon, bucket)
+            ParadiseEconomy.setAccountBalance(account, "paradisium", original.paradisium, bucket)
+            return false, nil, "Transaction failed"
+        end
+    end
+    return true, bucket
+end
+
+function ParadiseEconomy.creditAccount(account, amounts, bucket)
+    local normalized = ParadiseEconomy.normalizeMoney(amounts)
+    if not normalized then return false, nil, "Invalid money amount" end
+    bucket = ParadiseEconomy.resolveBucket(account, bucket)
+    if normalized.jimoleon == 0 and normalized.paradisium == 0 then return true, bucket end
+    local allowed, reason = ParadiseEconomy.canAccountReceive(account, normalized, bucket)
+    if not allowed then return false, nil, reason end
+    bucket = ParadiseEconomy.resolveBucket(account, bucket)
+    local original = {
+        jimoleon = ParadiseEconomy.getAccountBalance(account, "jimoleon", bucket),
+        paradisium = ParadiseEconomy.getAccountBalance(account, "paradisium", bucket),
+    }
+    for _, currency in ipairs({ "jimoleon", "paradisium" }) do
+        if normalized[currency] > 0 and not ParadiseEconomy.addAccountBalance(account, currency, normalized[currency], bucket) then
+            ParadiseEconomy.setAccountBalance(account, "jimoleon", original.jimoleon, bucket)
+            ParadiseEconomy.setAccountBalance(account, "paradisium", original.paradisium, bucket)
+            return false, nil, "Transaction failed"
+        end
+    end
+    return true, bucket
+end
+
+function ParadiseEconomy.refundAccount(account, amounts, bucket)
+    return ParadiseEconomy.creditAccount(account, amounts, bucket)
+end
+
+function ParadiseEconomy.getClientAccount(accountId)
+    local id = ParadiseEconomy.normalizeSourceAccountId(accountId)
+    if not id then return nil end
+    for _, account in pairs((ParadiseEconomy.clientState or {}).accounts or {}) do
+        if account and account.id == id then return account end
+    end
+    return nil
+end
+
+function ParadiseEconomy.populateSourceAccounts(combo, currentId, serverLabel)
+    local accounts = {}
+    if type(ParadiseEconomy.getAccountsList) == "function" then
+        accounts = ParadiseEconomy.getAccountsList()
+    else
+        for _, account in pairs((ParadiseEconomy.clientState or {}).accounts or {}) do accounts[#accounts + 1] = account end
+    end
+    table.sort(accounts, function(a, b)
+        local labelA = ParadiseEconomy.getAccountLabel(a)
+        local labelB = ParadiseEconomy.getAccountLabel(b)
+        if labelA ~= labelB then return labelA < labelB end
+        return tostring(a.id or "") < tostring(b.id or "")
+    end)
+    local map = {}
+    combo:clear()
+    combo:addOptionWithData(tostring(serverLabel or "Server"), ParadiseEconomy.serverAccountId)
+    for _, account in ipairs(accounts) do
+        local id = ParadiseEconomy.normalizeSourceAccountId(account and account.id)
+        if id and id ~= ParadiseEconomy.serverAccountId then
+            map[id] = account
+            combo:addOptionWithData(ParadiseEconomy.getAccountLabel(account) .. " [" .. id .. "]", id)
+        elseif id == ParadiseEconomy.serverAccountId then
+            map[id] = account
+        end
+    end
+    local id = ParadiseEconomy.normalizeSourceAccountId(currentId) or ParadiseEconomy.serverAccountId
+    if not map[id] then combo:addOptionWithData(id .. " (missing)", id) end
+    combo:setSelectedData(id)
+    combo.sourceAccounts = map
+    return map
+end
+
+function ParadiseEconomy.getSelectedSourceAccount(combo)
+    if not combo then return nil end
+    local id = ParadiseEconomy.normalizeSourceAccountId(combo:getSelectedData())
+    if not id then return nil end
+    local account = ParadiseEconomy.getClientAccount(id)
+    return account
+end
+
+function ParadiseEconomy.comboCanFund(combo, amounts)
+    return ParadiseEconomy.canAccountFund(ParadiseEconomy.getSelectedSourceAccount(combo), amounts)
+end
+
 function ParadiseEconomy.isWallet(item)
     return item and item.getFullType and ParadiseEconomy.walletTypes[item:getFullType()] == true
 end

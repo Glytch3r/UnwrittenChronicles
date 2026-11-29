@@ -31,36 +31,45 @@ local function save()
     if C.Server and C.Server.save then C.Server.save() end
 end
 
-function R.account(state)
+local function sourceAccountId(state)
     local cfg = state and state.config or {}
-    local accountId = tostring(cfg.coinAccountId or "server")
+    local accountId
+    if state and state.sourceAccountId ~= nil then
+        accountId = state.sourceAccountId
+    elseif cfg.sourceAccountId ~= nil then
+        accountId = cfg.sourceAccountId
+    else
+        accountId = cfg.coinAccountId
+    end
+    return ParadiseEconomy.normalizeSourceAccountId(accountId)
+end
+
+function R.account(state)
     if not ParadiseEconomy then return nil end
-    if accountId == "server" then return ParadiseEconomy.getServerAccount() end
-    return ParadiseEconomy.getAccountById(accountId)
+    local accountId = sourceAccountId(state)
+    if not accountId then return nil end
+    return ParadiseEconomy.resolveSourceAccount(accountId)
 end
 
 function R.totals(state, recipients, maximum)
     state = state or {}
-    local cfg = state.config or {}
     recipients = math.max(0, math.floor(tonumber(recipients) or count(state.participants)))
-    local winners = maximum and recipients or count(winnerSet(state))
-    local totals = {}
-    for _, currency in ipairs(currencies) do
-        local participation = amount(cfg.participationCoins and cfg.participationCoins[currency])
-        local winner = amount(cfg.winnerCoins and cfg.winnerCoins[currency])
-        totals[currency] = participation * recipients + winner * winners
-    end
-    return totals
+    return C.rewardTotals(state.config or {}, recipients, maximum and recipients or count(winnerSet(state)))
 end
 
-function R.preflight(state, recipients, maximum)
-    local source = R.account(state)
-    if not source then return false, "Reward account not found" end
-    local totals = R.totals(state, recipients, maximum)
+function R.preflight(state, recipients, maximum, ledger)
+    local target = ledger or state or {}
+    local current = state or target
+    local source = R.account(target)
+    local totals = {}
+    local fullTotals = ledger and R.totals(current) or R.totals(current, recipients, maximum)
     for _, currency in ipairs(currencies) do
-        if totals[currency] > 0 and ParadiseEconomy.getAccountBalance(source, currency) < totals[currency] then
-            return false, "Insufficient reward funds"
-        end
+        totals[currency] = ledger and ledger.debited and ledger.debited[currency] == true and 0 or fullTotals[currency]
+    end
+    local allowed, reason = ParadiseEconomy.canAccountFund(source, totals)
+    if not allowed then
+        if reason == "Insufficient funds" then return false, "Insufficient reward funds" end
+        return false, reason
     end
     return true
 end
@@ -75,6 +84,7 @@ function R.prepare(state)
     if capacity == 0 then capacity = count(state.participants or {}) end
     local ledger = {
         eventId = eventId,
+        sourceAccountId = sourceAccountId(state) or "server",
         status = "prepared",
         config = C.copyDeep(state.config or {}),
         participants = C.copyDeep(state.participants or {}),
@@ -82,7 +92,7 @@ function R.prepare(state)
         maximum = R.totals(state, capacity, true),
         debited = {},
         delivered = {},
-        createdAt = getTimestamp(),
+        createdAt = C.now(),
     }
     state.rewardLedger[eventId] = ledger
     save()
@@ -119,28 +129,24 @@ function R.deliver(state)
     end
 
     local source = R.account(ledger)
-    if not source then return fail("Reward account not found") end
     local totals = R.totals(ledger)
-    local bucket = ParadiseEconomy.getPrimaryBucket and ParadiseEconomy.getPrimaryBucket(source) or "digital"
+    local allowed, reason = R.preflight(ledger, nil, false, ledger)
+    if not allowed then return fail(reason or "Reward account not found") end
+    ledger.debited = ledger.debited or {}
+    local remaining = {}
     for _, currency in ipairs(currencies) do
-        local total = totals[currency]
-        if total > 0 and ledger.debited[currency] ~= true
-            and ParadiseEconomy.getAccountBalance(source, currency, bucket) < total then
-            return fail("Insufficient reward funds")
-        end
+        remaining[currency] = ledger.debited[currency] == true and 0 or totals[currency]
     end
+    local debited, bucket = ParadiseEconomy.debitAccount(source, remaining)
+    if not debited then return fail("Reward debit failed") end
     for _, currency in ipairs(currencies) do
-        local total = totals[currency]
-        if total > 0 and ledger.debited[currency] ~= true then
-            if not ParadiseEconomy.takeAccountBalance(source, currency, total, bucket) then
-                return fail("Reward debit failed")
-            end
+        if remaining[currency] > 0 then
             ledger.debited[currency] = true
-            ParadiseEconomy.record(nil, "special event debit", currency, total, source.id, "event", ledger.eventId,
+            ParadiseEconomy.record(nil, "special event debit", currency, remaining[currency], source.id, "event", ledger.eventId,
                 { accountId = source.id, bucket = bucket })
-            save()
         end
     end
+    save()
 
     local winners = winnerSet(ledger)
     for key, entry in pairs(ledger.participants or {}) do
@@ -171,7 +177,7 @@ function R.deliver(state)
     if ParadiseMail and ParadiseMail.transmitAll then ParadiseMail.transmitAll() end
     ledger.status = "paid"
     ledger.reason = nil
-    ledger.paidAt = getTimestamp()
+    ledger.paidAt = C.now()
     save()
     return true
 end

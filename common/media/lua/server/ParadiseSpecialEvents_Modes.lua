@@ -22,7 +22,7 @@ local function currentState()
 end
 
 local function now()
-    return tonumber(getTimestamp()) or 0
+    return tonumber(C.now()) or 0
 end
 
 local function finishStamp(state)

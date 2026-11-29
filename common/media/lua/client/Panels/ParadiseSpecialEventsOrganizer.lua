@@ -57,6 +57,37 @@ function O.configEditAllowed(state)
     return state ~= nil and state.isAdmin == true and state.phase == S.PHASES.SETUP
 end
 
+function O.rewardActionFunded(state, internal)
+    if internal == "ABORT" or internal == "PREVIEW" then return true end
+    local summary = state and state.rewardSummary
+    local amounts
+    if internal == "OPEN_ENLIST" or internal == "OPEN_LOBBY" or internal == "LAUNCH" then
+        amounts = summary and summary.maximum
+    elseif internal == "END" then
+        amounts = summary and summary.currentRemaining
+    else
+        return true
+    end
+    if not amounts then return false end
+    local account = ParadiseEconomy.getClientAccount(state.config and state.config.sourceAccountId)
+    return ParadiseEconomy.canAccountFund(account, amounts) == true
+end
+
+function O.phaseActionAllowed(state, internal)
+    if not state or state.isAdmin ~= true then return false end
+    if internal == "OPEN_ENLIST" then
+        local playable = state.playableMode
+        if playable == nil and S.isPlayableMode then playable = S.isPlayableMode(state.config and state.config.mode) end
+        return state.phase == S.PHASES.SETUP and playable == true and O.rewardActionFunded(state, internal)
+    elseif internal == "OPEN_LOBBY" then return state.phase == S.PHASES.ENLIST and O.rewardActionFunded(state, internal)
+    elseif internal == "LAUNCH" then return state.phase == S.PHASES.LOBBY and O.rewardActionFunded(state, internal)
+    elseif internal == "END" then
+        return (state.phase == S.PHASES.LAUNCH or state.phase == S.PHASES.END) and O.rewardActionFunded(state, internal)
+    elseif internal == "ABORT" then return state.phase == S.PHASES.LAUNCH
+    elseif internal == "PREVIEW" then return true end
+    return false
+end
+
 function O.create(plNum, character)
     if C and C.state then
         if C.state.isAdmin ~= true then return nil end
@@ -144,6 +175,12 @@ function O.Panel:new(x, y, width, height, plNum, character)
     obj.participationItems = {}
     obj.winnerItems = {}
     obj.rallyChoices = { "random" }
+    obj.modeWidgets = {}
+    obj.objectiveWidgets = {}
+    obj.objectiveDraft = S.defaultObjectives()
+    obj.objectiveDirty = false
+    obj.savedObjectiveKey = nil
+    obj.modeSignature = nil
     obj.revision = nil
     obj.resizable = true
     return obj
@@ -196,6 +233,81 @@ function O.Panel:pageButton(tab, internal, caption, x, y, width)
     return button
 end
 
+function O.Panel:addModeWidget(widget)
+    self.modeWidgets[#self.modeWidgets + 1] = widget
+    self.objectiveWidgets[#self.objectiveWidgets + 1] = widget
+    self.configWidgets[#self.configWidgets + 1] = widget
+    widget:setVisible(self.tab == "setup")
+    return widget
+end
+
+function O.Panel:modeLabel(text, x, y, width, height)
+    return self:addModeWidget(O.makeLabel(self, text, x, y, width, height or 20))
+end
+
+function O.Panel:modeEntry(value, x, y, width, numbers)
+    local entry = ISTextEntryBox:new(tostring(value or ""), x, y, width, 24)
+    entry:initialise()
+    entry:instantiate()
+    entry:setOnlyNumbers(numbers == true)
+    entry.onTextChangeFunction = function() self:onObjectiveChange() end
+    self:addChild(entry)
+    return self:addModeWidget(entry)
+end
+
+function O.Panel:makeModeCombo(x, y, width)
+    local combo = O.makeCombo(self, x, y, width, 24)
+    combo.onChange = "onObjectiveChange"
+    return self:addModeWidget(combo)
+end
+
+function O.Panel:modeButton(internal, caption, x, y, width)
+    local button = O.makeButton(self, internal, caption, x, y, width, 24)
+    return self:addModeWidget(button)
+end
+
+function O.Panel:modeList(x, y, width, height)
+    local list = ISScrollingListBox:new(x, y, width, height)
+    list:initialise()
+    list:instantiate()
+    list:setFont(UIFont.Small)
+    self:addChild(list)
+    return self:addModeWidget(list)
+end
+
+function O.Panel:clearModeControls()
+    for _, widget in ipairs(self.modeWidgets) do
+        self:removeChild(widget)
+        for index = #self.configWidgets, 1, -1 do
+            if self.configWidgets[index] == widget then table.remove(self.configWidgets, index) end
+        end
+        for index = #self.objectiveWidgets, 1, -1 do
+            if self.objectiveWidgets[index] == widget then table.remove(self.objectiveWidgets, index) end
+        end
+    end
+    self.modeWidgets = {}
+    self.objectiveWidgets = {}
+    self.modeStatus = nil
+    self.teamOneRallyCombo, self.teamTwoRallyCombo, self.captureLimitEntry = nil, nil, nil
+    self.vipSlotEntry, self.extractionRallyCombo = nil, nil
+    self.hillCornerOneButton, self.hillCornerTwoButton = nil, nil
+    self.hillCornerOneLabel, self.hillCornerTwoLabel = nil, nil
+    self.checkpointList, self.checkpointAddButton, self.checkpointRemoveButton = nil, nil, nil
+    self.checkpointUpButton, self.checkpointDownButton, self.lapsEntry = nil, nil, nil
+    self.objectiveItemEntry, self.objectiveQtyEntry, self.objectiveItemList = nil, nil, nil
+    self.objectiveItemAddButton, self.objectiveItemRemoveButton = nil, nil
+end
+
+function O.Panel:fillRallyCombo(combo, current)
+    combo:clear()
+    combo:setSelected(1)
+    combo:addOptionWithData(O.text("IGUI_ParadiseSE_RandomRally", "Random rally"), "random")
+    for _, zone in ipairs(C and C.state and C.state.rallyZones or {}) do
+        combo:addOptionWithData(tostring(zone.name or zone.id), zone.id)
+    end
+    combo:setSelectedData(current or "random")
+end
+
 function O.Panel:buildSetup()
     local y = 72
     self:pageLabel("setup", O.text("IGUI_ParadiseSE_Title", "Title"), 12, y, 390, 20)
@@ -204,15 +316,24 @@ function O.Panel:buildSetup()
     self.modeCombo = self:pageCombo("setup", 12, y + 76, 390)
     local modes = {
         { S.MODES.TEAM_BATTLE, "Team Battle" },
+        { S.MODES.CAPTURE_THE_FLAG, "Capture the Flag (planned)" },
         { S.MODES.HIGHEST_PVP_KILLS, "Highest PvP Kills" },
+        { S.MODES.MANHUNT, "Manhunt (planned)" },
+        { S.MODES.BATTLE_ROYALE, "Battle Royale (planned)" },
         { S.MODES.LAST_MAN_STANDING, "Last Man Standing" },
         { S.MODES.HIGHEST_ZED_KILLS, "Highest Zombie Kills" },
+        { S.MODES.ITEM_RETRIEVAL, "Item Retrieval (planned)" },
+        { S.MODES.PROTECT_VIP, "Protect VIP (planned)" },
+        { S.MODES.KING_OF_THE_HILL, "King of the Hill (planned)" },
+        { S.MODES.REACH_DESTINATION, "Reach Destination / Racing (planned)" },
+        { S.MODES.EXTRACTION, "Extraction (planned)" },
+        { S.MODES.ITEM_COLLECTION, "Item Collection (planned)" },
     }
     for _, mode in ipairs(modes) do self.modeCombo:addOptionWithData(mode[2], mode[1]) end
-    self:pageLabel("setup", O.text("IGUI_ParadiseSE_TeamSize", "Team size"), 12, y + 108, 120, 20)
+    self.teamSizeLabel = self:pageLabel("setup", O.text("IGUI_ParadiseSE_TeamSize", "Team size"), 12, y + 108, 120, 20)
     self.teamSizeCombo = self:pageCombo("setup", 12, y + 130, 120)
     for _, size in ipairs({ 2, 3, 5 }) do self.teamSizeCombo:addOptionWithData(tostring(size), size) end
-    self:pageLabel("setup", O.text("IGUI_ParadiseSE_PlayerSlots", "Free-for-all slots"), 150, y + 108, 252, 20)
+    self.playerSlotsLabel = self:pageLabel("setup", O.text("IGUI_ParadiseSE_PlayerSlots", "Free-for-all slots"), 150, y + 108, 252, 20)
     self.playerSlotsEntry = self:pageEntry("setup", 8, 150, y + 130, 252, true)
     self:pageLabel("setup", O.text("IGUI_ParadiseSE_Reminder", "Reminder"), 12, y + 162, 390, 20)
     self.reminderEntry = self:pageEntry("setup", "", 12, y + 184, 390, false)
@@ -231,9 +352,86 @@ function O.Panel:buildSetup()
     self:addPage("setup", O.makeTick(self, "pvpOnly", O.text("IGUI_ParadiseSE_PvpOnly", "PvP-only"), 430, y + 158, 450))
     self:addPage("setup", O.makeTick(self, "allowLateJoin", O.text("IGUI_ParadiseSE_AllowLateJoin", "Allow late joining"), 430, y + 188, 450))
     self:addPage("setup", O.makeTick(self, "respawn", O.text("IGUI_ParadiseSE_RallyRespawn", "Rally respawn"), 430, y + 218, 450))
-    self.startButton = self:pageButton("setup", "START", O.text("IGUI_ParadiseSE_ForceStart", "Force start lobby"), 430, y + 258, 210)
-    self.endButton = self:pageButton("setup", "END", O.text("IGUI_ParadiseSE_ForceEnd", "Force end"), 660, y + 258, 220)
-    self.previewButton = self:pageButton("setup", "PREVIEW", O.text("IGUI_ParadiseSE_Preview", "Open player preview"), 430, y + 292, 450)
+    self.openEnlistButton = self:pageButton("setup", "OPEN_ENLIST", O.text("IGUI_ParadiseSE_OpenEnlist", "Open enlistment"), 430, y + 258, 210)
+    self.openLobbyButton = self:pageButton("setup", "OPEN_LOBBY", O.text("IGUI_ParadiseSE_OpenLobby", "Open lobby"), 660, y + 258, 220)
+    self.launchButton = self:pageButton("setup", "LAUNCH", O.text("IGUI_ParadiseSE_Launch", "Launch"), 430, y + 292, 210)
+    self.endButton = self:pageButton("setup", "END", O.text("IGUI_ParadiseSE_ForceEnd", "End event"), 660, y + 292, 220)
+    self.previewButton = self:pageButton("setup", "PREVIEW", O.text("IGUI_ParadiseSE_Preview", "Open player preview"), 430, y + 322, 220)
+    self.abortButton = self:pageButton("setup", "ABORT", O.text("IGUI_ParadiseSE_Abort", "Abort event"), 660, y + 322, 220)
+end
+
+function O.Panel:buildModeControls(objectives)
+    self:clearModeControls()
+    local mode = self.modeCombo:getSelectedData()
+    if objectives ~= nil then self.objectiveDraft = objectives end
+    self.objectiveDraft = S.normalizeObjectives(mode, self.objectiveDraft) or S.defaultObjectives()
+    local playable = S.isPlayableMode and S.isPlayableMode(mode) == true or false
+    local hint = playable and O.text("IGUI_ParadiseSE_ModeReady", "Playable mode")
+        or O.text("IGUI_ParadiseSE_Planned", "Planned mode: gameplay is not available yet")
+    self.modeStatus = self:modeLabel(O.text("IGUI_ParadiseSE_ModeSetup", "Mode setup") .. ": " .. hint, 12, 420, 876, 22)
+    local teamMode = mode == S.MODES.TEAM_BATTLE or mode == S.MODES.CAPTURE_THE_FLAG
+    self.teamSizeLabel:setVisible(teamMode)
+    self.teamSizeCombo:setVisible(teamMode)
+    self.playerSlotsLabel:setVisible(not teamMode)
+    self.playerSlotsEntry:setVisible(not teamMode)
+    local draft = self.objectiveDraft
+    if mode == S.MODES.CAPTURE_THE_FLAG then
+        self:modeLabel(O.text("IGUI_ParadiseSE_TeamOneRally", "Team 1 rally base"), 12, 448, 200, 20)
+        self:modeLabel(O.text("IGUI_ParadiseSE_TeamTwoRally", "Team 2 rally base"), 224, 448, 200, 20)
+        self:modeLabel(O.text("IGUI_ParadiseSE_CaptureLimit", "Capture limit"), 436, 448, 200, 20)
+        self.teamOneRallyCombo = self:makeModeCombo(12, 470, 200)
+        self.teamTwoRallyCombo = self:makeModeCombo(224, 470, 200)
+        self.captureLimitEntry = self:modeEntry(draft.captureLimit, 436, 470, 200, true)
+        self:fillRallyCombo(self.teamOneRallyCombo, draft.teamOneRally)
+        self:fillRallyCombo(self.teamTwoRallyCombo, draft.teamTwoRally)
+        self:modeButton("OBJECTIVES_SAVE", O.text("IGUI_ParadiseSE_ObjectivesSave", "Save event locations"), 12, 510, 876)
+    elseif mode == S.MODES.MANHUNT then
+        self:modeLabel(O.text("IGUI_ParadiseSE_VipSlot", "VIP slot"), 12, 448, 200, 20)
+        self.vipSlotEntry = self:modeEntry(draft.vipSlot, 12, 470, 200, true)
+        self:modeButton("OBJECTIVES_SAVE", O.text("IGUI_ParadiseSE_ObjectivesSave", "Save event locations"), 12, 510, 876)
+    elseif mode == S.MODES.PROTECT_VIP then
+        self:modeLabel(O.text("IGUI_ParadiseSE_VipSlot", "VIP slot"), 12, 448, 200, 20)
+        self:modeLabel(O.text("IGUI_ParadiseSE_ExtractionRally", "Extraction rally"), 224, 448, 300, 20)
+        self.vipSlotEntry = self:modeEntry(draft.vipSlot, 12, 470, 200, true)
+        self.extractionRallyCombo = self:makeModeCombo(224, 470, 300)
+        self:fillRallyCombo(self.extractionRallyCombo, draft.extractionRally)
+        self:modeButton("OBJECTIVES_SAVE", O.text("IGUI_ParadiseSE_ObjectivesSave", "Save event locations"), 12, 510, 876)
+    elseif mode == S.MODES.KING_OF_THE_HILL then
+        self:modeLabel(O.text("IGUI_ParadiseSE_HillArea", "King of the Hill area"), 12, 448, 876, 20)
+        self.hillCornerOneButton = self:modeButton("HILL_CORNER_ONE", O.text("IGUI_ParadiseSE_HillCornerOne", "Set corner 1 at player position"), 12, 474, 280)
+        self.hillCornerTwoButton = self:modeButton("HILL_CORNER_TWO", O.text("IGUI_ParadiseSE_HillCornerTwo", "Set corner 2 at player position"), 304, 474, 280)
+        self:modeButton("HILL_CLEAR", O.text("IGUI_ParadiseSE_HillClear", "Clear hill area"), 596, 474, 292)
+        self.hillCornerOneLabel = self:modeLabel("", 12, 504, 430, 20)
+        self.hillCornerTwoLabel = self:modeLabel("", 452, 504, 436, 20)
+        self:modeButton("OBJECTIVES_SAVE", O.text("IGUI_ParadiseSE_ObjectivesSave", "Save event locations"), 12, 540, 876)
+    elseif mode == S.MODES.REACH_DESTINATION then
+        self:modeLabel(O.text("IGUI_ParadiseSE_Checkpoints", "Racing checkpoints"), 12, 448, 560, 20)
+        self.checkpointList = self:modeList(12, 474, 560, 112)
+        self.checkpointAddButton = self:modeButton("CHECKPOINT_ADD", O.text("IGUI_ParadiseSE_CheckpointAdd", "Add current position"), 584, 474, 304)
+        self.checkpointRemoveButton = self:modeButton("CHECKPOINT_REMOVE", O.text("IGUI_ParadiseSE_CheckpointRemove", "Remove checkpoint"), 584, 504, 304)
+        self.checkpointUpButton = self:modeButton("CHECKPOINT_UP", O.text("IGUI_ParadiseSE_CheckpointUp", "Move up"), 584, 534, 148)
+        self.checkpointDownButton = self:modeButton("CHECKPOINT_DOWN", O.text("IGUI_ParadiseSE_CheckpointDown", "Move down"), 740, 534, 148)
+        self:modeLabel(O.text("IGUI_ParadiseSE_Laps", "Laps"), 584, 568, 100, 20)
+        self.lapsEntry = self:modeEntry(draft.laps, 584, 590, 100, true)
+        self:modeButton("OBJECTIVES_SAVE", O.text("IGUI_ParadiseSE_ObjectivesSave", "Save event locations"), 12, 600, 560)
+    elseif mode == S.MODES.EXTRACTION then
+        self:modeLabel(O.text("IGUI_ParadiseSE_ExtractionRally", "Extraction rally"), 12, 448, 300, 20)
+        self.extractionRallyCombo = self:makeModeCombo(12, 470, 300)
+        self:fillRallyCombo(self.extractionRallyCombo, draft.extractionRally)
+        self:modeButton("OBJECTIVES_SAVE", O.text("IGUI_ParadiseSE_ObjectivesSave", "Save event locations"), 12, 510, 876)
+    elseif mode == S.MODES.ITEM_RETRIEVAL or mode == S.MODES.ITEM_COLLECTION then
+        self:modeLabel(O.text("IGUI_ParadiseSE_ObjectiveItemType", "Item type (Module.Item)"), 12, 448, 360, 20)
+        self:modeLabel(O.text("IGUI_ParadiseSE_ObjectiveItemQty", "Quantity"), 384, 448, 100, 20)
+        self.objectiveItemEntry = self:modeEntry("", 12, 470, 360, false)
+        self.objectiveQtyEntry = self:modeEntry(1, 384, 470, 100, true)
+        self.objectiveItemAddButton = self:modeButton("OBJECTIVE_ITEM_ADD", O.text("IGUI_ParadiseSE_ObjectiveItemAdd", "Add objective item"), 496, 470, 392)
+        self:modeLabel(O.text("IGUI_ParadiseSE_ObjectiveItems", "Objective items"), 12, 500, 560, 20)
+        self.objectiveItemList = self:modeList(12, 524, 560, 76)
+        self.objectiveItemRemoveButton = self:modeButton("OBJECTIVE_ITEM_REMOVE", O.text("IGUI_ParadiseSE_ObjectiveItemRemove", "Remove objective item"), 584, 524, 304)
+        self:modeButton("OBJECTIVES_SAVE", O.text("IGUI_ParadiseSE_ObjectivesSave", "Save event locations"), 584, 576, 304)
+    end
+    self.modeSignature = tostring(C and C.state and C.state.eventId or "") .. "\0" .. tostring(mode)
+    self:refreshObjectiveControls()
 end
 
 function O.Panel:buildRoster()
@@ -305,8 +503,10 @@ function O.Panel:buildRewards()
     self.winnerParadisiumEntry = self:pageEntry("rewards", 0, 704, 204, 176, true)
     self:pageLabel("rewards", O.text("IGUI_ParadiseSE_FundingAccount", "Funding account"), 590, 242, 290, 20)
     self.fundingCombo = self:pageCombo("rewards", 590, 266, 290)
-    self:pageLabel("rewards", O.text("IGUI_ParadiseSE_PendingRewardLedgers", "Pending reward ledgers"), 590, 310, 290, 20)
-    self.pendingRewardList = ISScrollingListBox:new(590, 334, 290, 150)
+    self.fundingBalanceLabel = self:pageLabel("rewards", "", 590, 292, 290, 36)
+    self.fundingLiabilityLabel = self:pageLabel("rewards", "", 590, 330, 290, 44)
+    self:pageLabel("rewards", O.text("IGUI_ParadiseSE_PendingRewardLedgers", "Pending reward ledgers"), 590, 382, 290, 20)
+    self.pendingRewardList = ISScrollingListBox:new(590, 406, 290, 90)
     self.pendingRewardList:initialise()
     self.pendingRewardList:instantiate()
     self:addChild(self.pendingRewardList)
@@ -331,6 +531,7 @@ function O.Panel:setTab(tab)
     for key, widgets in pairs(self.pages) do
         for _, widget in ipairs(widgets) do widget:setVisible(key == tab) end
     end
+    for _, widget in ipairs(self.modeWidgets) do widget:setVisible(tab == "setup") end
     return true
 end
 
@@ -369,7 +570,7 @@ function O.Panel:readConfig()
         jimoleon = tonumber(self.winnerCoinsEntry:getText()) or 0,
         paradisium = tonumber(self.winnerParadisiumEntry:getText()) or 0,
     }
-    cfg.coinAccountId = self.fundingCombo:getSelectedData() or "server"
+    cfg.sourceAccountId = self.fundingCombo:getSelectedData() or "server"
     cfg.announcements = {
         enlist = self.announcementEntries.enlist:getText(),
         lobby = self.announcementEntries.lobby:getText(),
@@ -392,12 +593,215 @@ function O.Panel:sendConfig()
     return true
 end
 
-function O.Panel:onConfigChange()
-    self:sendConfig()
+function O.Panel:sendPhase(internal)
+    local state = C and C.state
+    if not O.phaseActionAllowed(state, internal) or not C.request then return false end
+    if internal == "ABORT" then
+        C.request("abort")
+        return true
+    end
+    local phases = {
+        OPEN_ENLIST = S.PHASES.ENLIST, OPEN_LOBBY = S.PHASES.LOBBY,
+        LAUNCH = S.PHASES.LAUNCH, END = S.PHASES.END,
+    }
+    C.request("setPhase", { phase = phases[internal], force = true })
+    return true
 end
 
-function O.Panel:onComboChange()
+function O.Panel:readObjectives()
+    local mode = self.modeCombo:getSelectedData()
+    local input = S.copyDeep(self.objectiveDraft or {})
+    if mode == S.MODES.CAPTURE_THE_FLAG then
+        input.teamOneRally = self.teamOneRallyCombo:getSelectedData()
+        input.teamTwoRally = self.teamTwoRallyCombo:getSelectedData()
+        input.captureLimit = tonumber(self.captureLimitEntry:getText()) or 3
+    elseif mode == S.MODES.MANHUNT then
+        input.vipSlot = tonumber(self.vipSlotEntry:getText()) or 0
+    elseif mode == S.MODES.PROTECT_VIP then
+        input.vipSlot = tonumber(self.vipSlotEntry:getText()) or 0
+        input.extractionRally = self.extractionRallyCombo:getSelectedData()
+    elseif mode == S.MODES.REACH_DESTINATION then
+        input.laps = tonumber(self.lapsEntry:getText()) or 1
+    elseif mode == S.MODES.EXTRACTION then
+        input.extractionRally = self.extractionRallyCombo:getSelectedData()
+    end
+    return S.normalizeObjectives(mode, input)
+end
+
+function O.objectivesKey(mode, objectives)
+    local obj = objectives or {}
+    local parts = { tostring(mode), tostring(obj.teamOneRally or ""), tostring(obj.teamTwoRally or ""),
+        tostring(obj.extractionRally or ""), tostring(obj.vipSlot or 0), tostring(obj.captureLimit or 0), tostring(obj.laps or 0) }
+    local area = obj.hillArea
+    if area then
+        parts[#parts + 1] = table.concat({ area.x1, area.y1, area.z1, area.x2, area.y2, area.z2 }, ",")
+    end
+    for _, point in ipairs(obj.checkpoints or {}) do
+        parts[#parts + 1] = table.concat({ point.x, point.y, point.z }, ",")
+    end
+    for _, item in ipairs(obj.objectiveItems or {}) do
+        parts[#parts + 1] = tostring(item.data and item.data.fullType or "") .. ":" .. tostring(item.qty)
+    end
+    return table.concat(parts, "|")
+end
+
+function O.Panel:sendObjectives()
+    local state = C and C.state
+    if not O.configEditAllowed(state) or not C.request then return false end
+    local mode = self.modeCombo:getSelectedData()
+    local objectives, err = self:readObjectives()
+    if not objectives then
+        self.status.name = C.localize(err or "IGUI_ParadiseSE_InvalidObjectives")
+        return false
+    end
+    self.objectiveDraft = objectives
+    self.savedObjectiveKey = O.objectivesKey(mode, objectives)
+    C.request("setObjectives", { eventId = state.eventId, mode = mode, objectives = objectives })
+    self.status.name = O.text("IGUI_ParadiseSE_ObjectivesSent", "Event locations sent to the server")
+    return true
+end
+
+function O.Panel:onObjectiveChange()
+    if not O.configEditAllowed(C and C.state) then return end
+    local objectives = self:readObjectives()
+    if objectives then self.objectiveDraft = objectives end
+    self.objectiveDirty = true
+    self:refreshObjectiveControls()
+end
+
+function O.Panel:captureObjectivePoint()
+    if not O.configEditAllowed(C and C.state) then return nil end
+    local pl = getPlayer and getPlayer()
+    if not pl or not pl.getX or not pl.getY or not pl.getZ then return nil end
+    local x, y, z = pl:getX(), pl:getY(), pl:getZ()
+    if type(x) ~= "number" or type(y) ~= "number" or type(z) ~= "number"
+        or x ~= x or y ~= y or z ~= z or math.abs(x) >= 10000000 or math.abs(y) >= 10000000
+        or z ~= math.floor(z) or z < -32 or z >= 32 then return nil end
+    return { x = math.floor(x), y = math.floor(y), z = z }
+end
+
+function O.Panel:refreshObjectiveControls()
+    local mode = self.modeCombo:getSelectedData()
+    local draft, err = self:readObjectives()
+    if draft then self.objectiveDraft = draft end
+    if err then return end
+    local obj = self.objectiveDraft
+    local rallyZoneKey = self:rallyZoneKey()
+    if rallyZoneKey ~= self.objectiveRallyZoneKey then
+        self.objectiveRallyZoneKey = rallyZoneKey
+        if self.teamOneRallyCombo then self:fillRallyCombo(self.teamOneRallyCombo, obj.teamOneRally) end
+        if self.teamTwoRallyCombo then self:fillRallyCombo(self.teamTwoRallyCombo, obj.teamTwoRally) end
+        if self.extractionRallyCombo then self:fillRallyCombo(self.extractionRallyCombo, obj.extractionRally) end
+    end
+    if self.captureLimitEntry then O.setEntry(self.captureLimitEntry, obj.captureLimit) end
+    if self.vipSlotEntry then O.setEntry(self.vipSlotEntry, obj.vipSlot) end
+    if self.lapsEntry then O.setEntry(self.lapsEntry, obj.laps) end
+    if self.hillCornerOneLabel then
+        local area = obj.hillArea
+        self.hillCornerOneLabel:setName(area and ("Corner 1: " .. tostring(area.x1) .. ", " .. tostring(area.y1) .. ", " .. tostring(area.z1)) or "Corner 1: not set")
+        self.hillCornerTwoLabel:setName(area and ("Corner 2: " .. tostring(area.x2) .. ", " .. tostring(area.y2) .. ", " .. tostring(area.z2)) or "Corner 2: not set")
+    end
+    if self.checkpointList then
+        local rows = {}
+        for index, point in ipairs(obj.checkpoints or {}) do
+            rows[index] = { "#" .. tostring(index) .. "  " .. tostring(point.x) .. ", " .. tostring(point.y) .. ", " .. tostring(point.z), index }
+        end
+        O.syncList(self.checkpointList, rows)
+        local selected = self.checkpointList.selected or 0
+        self.checkpointRemoveButton:setEnable(O.configEditAllowed(C and C.state) and selected >= 1 and selected <= #rows)
+        self.checkpointUpButton:setEnable(O.configEditAllowed(C and C.state) and selected > 1)
+        self.checkpointDownButton:setEnable(O.configEditAllowed(C and C.state) and selected >= 1 and selected < #rows)
+    end
+    if self.objectiveItemList then
+        local rows = {}
+        for index, item in ipairs(obj.objectiveItems or {}) do
+            rows[index] = { tostring(item.data.fullType) .. " x" .. tostring(item.qty), index }
+        end
+        O.syncList(self.objectiveItemList, rows)
+        local selected = self.objectiveItemList.selected or 0
+        self.objectiveItemRemoveButton:setEnable(O.configEditAllowed(C and C.state) and selected >= 1 and selected <= #rows)
+    end
+end
+
+function O.Panel:addCheckpoint()
+    if not O.configEditAllowed(C and C.state) or #(self.objectiveDraft.checkpoints or {}) >= 64 then return false end
+    local point = self:captureObjectivePoint()
+    if not point then return false end
+    self.objectiveDraft.checkpoints[#self.objectiveDraft.checkpoints + 1] = point
+    self.objectiveDirty = true
+    self.checkpointList.selected = #self.objectiveDraft.checkpoints
+    self:refreshObjectiveControls()
+    return true
+end
+
+function O.Panel:removeCheckpoint()
+    if not O.configEditAllowed(C and C.state) then return false end
+    local selected = self.checkpointList.selected or 0
+    if not self.objectiveDraft.checkpoints[selected] then return false end
+    table.remove(self.objectiveDraft.checkpoints, selected)
+    self.objectiveDirty = true
+    self:refreshObjectiveControls()
+    return true
+end
+
+function O.Panel:moveCheckpoint(delta)
+    if not O.configEditAllowed(C and C.state) or (delta ~= -1 and delta ~= 1) then return false end
+    local selected = self.checkpointList.selected or 0
+    local target = selected + delta
+    local points = self.objectiveDraft.checkpoints or {}
+    if not points[selected] or not points[target] then return false end
+    points[selected], points[target] = points[target], points[selected]
+    self.checkpointList.selected = target
+    self.objectiveDirty = true
+    self:refreshObjectiveControls()
+    return true
+end
+
+function O.Panel:addObjectiveItem()
+    if not O.configEditAllowed(C and C.state) then return false end
+    local fullType = self.objectiveItemEntry:getText():gsub("^%s+", ""):gsub("%s+$", "")
+    local qty = math.floor(tonumber(self.objectiveQtyEntry:getText()) or 0)
+    if not fullType:match("^[%a_][%w_]*%.[%a_][%w_]*$") or qty < 1 or qty > 10000 then
+        self.status.name = C.localize("IGUI_ParadiseSE_InvalidObjectives")
+        return false
+    end
+    self.objectiveDraft.objectiveItems[#self.objectiveDraft.objectiveItems + 1] = { data = { fullType = fullType }, qty = qty }
+    self.objectiveItemList.selected = #self.objectiveDraft.objectiveItems
+    self.objectiveItemEntry:setText("")
+    self.objectiveQtyEntry:setText("1")
+    self.objectiveDirty = true
+    self:refreshObjectiveControls()
+    return true
+end
+
+function O.Panel:removeObjectiveItem()
+    if not O.configEditAllowed(C and C.state) then return false end
+    local selected = self.objectiveItemList.selected or 0
+    if not self.objectiveDraft.objectiveItems[selected] then return false end
+    table.remove(self.objectiveDraft.objectiveItems, selected)
+    self.objectiveDirty = true
+    self:refreshObjectiveControls()
+    return true
+end
+
+function O.Panel:onConfigChange()
     self:sendConfig()
+    self:refreshFunding()
+end
+
+function O.Panel:onComboChange(combo)
+    if not O.configEditAllowed(C and C.state) then return end
+    if combo and combo ~= self.modeCombo then
+        self:sendConfig()
+        self:refreshFunding()
+        return
+    end
+    self.objectiveDraft = S.defaultObjectives()
+    self.objectiveDirty = false
+    self.savedObjectiveKey = nil
+    self:buildModeControls()
+    self:sendConfig()
+    self:refreshFunding()
 end
 
 function O.Panel:onTickChange(index, selected, key)
@@ -413,24 +817,22 @@ function O.Panel:onTickChange(index, selected, key)
 end
 
 function O.Panel:refreshAccounts()
-    self.fundingCombo:clear()
-    local seen, current = {}, nil
     local state = C and C.state
-    current = state and state.config and state.config.coinAccountId or "server"
-    self.fundingCombo:addOptionWithData(O.text("IGUI_ParadiseSE_ServerAccount", "Server"), "server")
-    seen.server = true
-    if ParadiseEconomy and ParadiseEconomy.getAccountsList then
-        for _, account in ipairs(ParadiseEconomy.getAccountsList()) do
-            local id = tostring(account.id or "")
-            if id ~= "" and not seen[id] then
-                seen[id] = true
-                local label = ParadiseEconomy.getAccountLabel and ParadiseEconomy.getAccountLabel(account) or id
-                self.fundingCombo:addOptionWithData(tostring(label), id)
-            end
-        end
-    end
-    if current and not seen[current] then self.fundingCombo:addOptionWithData(current, current) end
-    self.fundingCombo:setSelectedData(current or "server")
+    local current = state and state.config and state.config.sourceAccountId or "server"
+    ParadiseEconomy.populateSourceAccounts(self.fundingCombo, current, O.text("IGUI_ParadiseSE_ServerAccount", "Server"))
+    self:refreshFunding()
+end
+
+function O.Panel:refreshFunding()
+    local account = ParadiseEconomy.getSelectedSourceAccount(self.fundingCombo)
+    local balance = account and ParadiseEconomy.formatAccountBalances(account) or "Account unavailable"
+    self.fundingBalanceLabel:setName("Balance: " .. balance)
+    local summary = C and C.state and C.state.rewardSummary or {}
+    local maximum = summary.maximum or {}
+    local remaining = summary.currentRemaining or {}
+    self.fundingLiabilityLabel:setName("Max: " .. tostring(maximum.jimoleon or 0) .. " Jimoleons / "
+        .. tostring(maximum.paradisium or 0) .. " Paradisium | Current remaining: "
+        .. tostring(remaining.jimoleon or 0) .. " / " .. tostring(remaining.paradisium or 0))
 end
 
 function O.Panel:rallyZoneKey()
@@ -501,10 +903,26 @@ function O.Panel:refresh()
     local state = C and C.state
     if not state or not state.config then return end
     local cfg = state.config
-    if self.revision ~= state.revision and not O.hasFocusedEntry(self) then
+    local revisionChanged = self.revision ~= state.revision
+    local previousMode = self.modeCombo:getSelectedData()
+    self.modeCombo:setSelectedData(cfg.mode)
+    local modeSignature = tostring(state.eventId or "") .. "\0" .. tostring(cfg.mode)
+    if self.modeSignature ~= modeSignature or previousMode ~= cfg.mode then
+        self.objectiveDraft = S.normalizeObjectives(cfg.mode, state.objectives) or S.defaultObjectives()
+        self.objectiveDirty = false
+        self.savedObjectiveKey = nil
+        self:buildModeControls(self.objectiveDraft)
+    elseif revisionChanged then
+        local authoritative = S.normalizeObjectives(cfg.mode, state.objectives) or S.defaultObjectives()
+        local authoritativeKey = O.objectivesKey(cfg.mode, authoritative)
+        if not self.objectiveDirty or self.savedObjectiveKey == authoritativeKey then
+            self.objectiveDraft = authoritative
+            self.objectiveDirty = false
+        end
+    end
+    if revisionChanged and not O.hasFocusedEntry(self) then
         self.revision = state.revision
         O.setEntry(self.titleEntry, cfg.title)
-        self.modeCombo:setSelectedData(cfg.mode)
         self.teamSizeCombo:setSelectedData(cfg.teamSize)
         O.setEntry(self.playerSlotsEntry, cfg.playerSlots)
         O.setEntry(self.reminderEntry, cfg.reminder)
@@ -529,6 +947,7 @@ function O.Panel:refresh()
         end
         self:refreshAccounts()
     end
+    self:refreshFunding()
     local setup = O.configEditAllowed(state)
     for _, widget in ipairs(self.configWidgets) do
         if widget ~= self.slotsOpenTick then
@@ -543,8 +962,16 @@ function O.Panel:refresh()
             end
         end
     end
+    self:refreshObjectiveControls()
     self.slotsOpenTick.enable = state.isAdmin == true and (state.phase == S.PHASES.SETUP or state.phase == S.PHASES.ENLIST
         or state.phase == S.PHASES.LOBBY or (state.phase == S.PHASES.LAUNCH and state.config.allowLateJoin))
+    local phaseButtons = {
+        OPEN_ENLIST = self.openEnlistButton, OPEN_LOBBY = self.openLobbyButton,
+        LAUNCH = self.launchButton, END = self.endButton, ABORT = self.abortButton, PREVIEW = self.previewButton,
+    }
+    for internal, button in pairs(phaseButtons) do
+        if button then button:setEnable(O.phaseActionAllowed(state, internal)) end
+    end
     self.rallyCombo:setEnabled(setup)
     self.lobbyRows = {}
     local lobby = {}
@@ -688,14 +1115,40 @@ function O.Panel:onButtonClick(button)
     end
     local state = C and C.state
     if not state or state.isAdmin ~= true then return end
-    if internal == "START" then
-        C.request("setPhase", { phase = S.PHASES.LOBBY, force = true })
-    elseif internal == "END" then
-        C.request("setPhase", { phase = S.PHASES.END, force = true })
+    if internal == "OPEN_ENLIST" or internal == "OPEN_LOBBY" or internal == "LAUNCH"
+        or internal == "END" or internal == "ABORT" then
+        self:sendPhase(internal)
     elseif internal == "SET_RALLY" then
         local slot = self:selectedSlot()
         local rallyId = self.rallyCombo:getSelectedData()
         if slot and rallyId and state.phase == S.PHASES.SETUP then C.request("setSlotRally", { slotId = slot.id, rallyId = rallyId }) end
+    elseif internal == "HILL_CORNER_ONE" or internal == "HILL_CORNER_TWO" then
+        if not O.configEditAllowed(state) then return end
+        local point = self:captureObjectivePoint()
+        if not point then return end
+        local area = self.objectiveDraft.hillArea
+        if not area then area = { x1 = point.x, y1 = point.y, z1 = point.z, x2 = point.x, y2 = point.y, z2 = point.z } end
+        if internal == "HILL_CORNER_ONE" then
+            area.x1, area.y1, area.z1 = point.x, point.y, point.z
+        else
+            area.x2, area.y2, area.z2 = point.x, point.y, point.z
+        end
+        self.objectiveDraft.hillArea = area
+        self.objectiveDirty = true
+        self:refreshObjectiveControls()
+    elseif internal == "HILL_CLEAR" then
+        if O.configEditAllowed(state) then
+            self.objectiveDraft.hillArea = nil
+            self.objectiveDirty = true
+            self:refreshObjectiveControls()
+        end
+    elseif internal == "CHECKPOINT_ADD" then self:addCheckpoint()
+    elseif internal == "CHECKPOINT_REMOVE" then self:removeCheckpoint()
+    elseif internal == "CHECKPOINT_UP" then self:moveCheckpoint(-1)
+    elseif internal == "CHECKPOINT_DOWN" then self:moveCheckpoint(1)
+    elseif internal == "OBJECTIVE_ITEM_ADD" then self:addObjectiveItem()
+    elseif internal == "OBJECTIVE_ITEM_REMOVE" then self:removeObjectiveItem()
+    elseif internal == "OBJECTIVES_SAVE" then self:sendObjectives()
     elseif internal == "ASSIGN" then
         local entry = self:selectedLobby()
         local slot = self:selectedSlot()

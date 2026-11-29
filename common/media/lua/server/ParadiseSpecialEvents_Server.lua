@@ -16,6 +16,7 @@ function S.getStore()
     store.state = store.state or C.newState()
     store.state.schema = C.SCHEMA
     store.state.config = C.normalizeConfig(store.state.config) or C.defaultConfig()
+    store.state.objectives = C.normalizeObjectives(store.state.config.mode, store.state.objectives) or C.defaultObjectives()
     store.state.lobby = store.state.lobby or {}
     store.state.slots = store.state.slots or {}
     store.state.participants = store.state.participants or {}
@@ -26,7 +27,7 @@ function S.getStore()
     store.state.revision = tonumber(store.state.revision) or 0
     store.state.rewardRetryAt = tonumber(store.state.rewardRetryAt) or 0
     if not store.state.eventId or store.state.eventId == "" then
-        store.state.eventId = tostring(getTimestamp()) .. "-" .. tostring(math.random(100000, 999999))
+        store.state.eventId = C.newEventId()
     end
     return store
 end
@@ -95,11 +96,12 @@ function S.buildSlots()
     local state = S.getStore().state
     state.slots = {}
     local teamSize = state.config.teamSize
-    local count = state.config.mode == C.MODES.TEAM_BATTLE and teamSize * 2 or state.config.playerSlots
+    local teamMode = state.config.mode == C.MODES.TEAM_BATTLE or state.config.mode == C.MODES.CAPTURE_THE_FLAG
+    local count = teamMode and teamSize * 2 or state.config.playerSlots
     for index = 1, count do
         state.slots[#state.slots + 1] = {
             id = index,
-            team = state.config.mode == C.MODES.TEAM_BATTLE and (index <= teamSize and 1 or 2) or 0,
+            team = teamMode and (index <= teamSize and 1 or 2) or 0,
             rallyId = "random",
             open = state.config.slotsOpen,
             occupant = nil,
@@ -113,8 +115,37 @@ function S.setConfig(pl, args)
     if state.phase ~= C.PHASES.SETUP then return false end
     local cfg, err = C.normalizeConfig(args)
     if not cfg then S.reply(pl, false, err); return false end
+    local previousMode = state.config.mode
     state.config = cfg
+    if previousMode ~= cfg.mode then state.objectives = C.defaultObjectives() end
     S.buildSlots()
+    S.save()
+    S.broadcast()
+    return true
+end
+
+function S.setObjectives(pl, args)
+    if not S.isAdmin(pl) then return false end
+    local state = S.getStore().state
+    if state.phase ~= C.PHASES.SETUP then return false end
+    args = type(args) == "table" and args or {}
+    if tostring(args.eventId or "") ~= tostring(state.eventId) then
+        S.reply(pl, false, C.MESSAGES.STALE_EVENT)
+        return false
+    end
+    if tostring(args.mode or "") ~= tostring(state.config.mode) then
+        S.reply(pl, false, C.MESSAGES.INVALID_OBJECTIVES)
+        return false
+    end
+    local objectives, err = C.normalizeObjectives(state.config.mode, args.objectives)
+    if not objectives then S.reply(pl, false, err or C.MESSAGES.INVALID_OBJECTIVES); return false end
+    local previous = state.objectives
+    state.objectives = objectives
+    if C.Zones.validateObjectives(state, false) ~= true then
+        state.objectives = previous
+        S.reply(pl, false, C.MESSAGES.INVALID_OBJECTIVES)
+        return false
+    end
     S.save()
     S.broadcast()
     return true
@@ -208,7 +239,9 @@ end
 
 function S.canTransition(state, phase)
     if phase == C.PHASES.ENLIST then
-        return state.phase == C.PHASES.SETUP and ParadiseSpecialEvents.Zones.validateGeometry()
+        return state.phase == C.PHASES.SETUP and C.isPlayableMode(state.config.mode)
+            and ParadiseSpecialEvents.Zones.validateGeometry()
+            and ParadiseSpecialEvents.Zones.validateObjectives(state, true) == true
             and ParadiseSpecialEvents.Rewards.preflight(state, #state.slots, true) == true
     end
     if phase == C.PHASES.LOBBY then
@@ -218,7 +251,7 @@ function S.canTransition(state, phase)
             local slot = entry.slotId and state.slots[entry.slotId]
             if not slot or S.slotOccupant(slot.id) ~= key then return false end
         end
-        return true
+        return ParadiseSpecialEvents.Rewards.preflight(state, #state.slots, true) == true
     end
     if phase == C.PHASES.LAUNCH then
         if state.phase ~= C.PHASES.LOBBY or countEntries(state.participants) == 0 then return false end
@@ -259,11 +292,11 @@ function S.remind()
     end
 end
 
-function S.resetToSetup()
+function S.resetToSetup(preserveSetup)
     local state = S.getStore().state
-    state.eventId = tostring(getTimestamp()) .. "-" .. tostring(math.random(100000, 999999))
+    state.eventId = C.newEventId()
     state.phase = C.PHASES.SETUP
-    state.phaseAt = getTimestamp()
+    state.phaseAt = C.now()
     state.lobby = {}
     state.participants = {}
     state.winners = {}
@@ -271,12 +304,19 @@ function S.resetToSetup()
     state.endsAt = 0
     state.launchCountdown = 0
     state.finished = false
+    state.abortRequested = false
     state.returnPending = 0
+    if preserveSetup then
+        for _, slot in ipairs(state.slots or {}) do slot.occupant = nil end
+        if #(state.slots or {}) == 0 then S.buildSlots() end
+    else
+        state.objectives = C.defaultObjectives()
+        S.buildSlots()
+    end
     state.pendingPhase = nil
     state.nextTransitionAt = 0
     state.lastReminderAt = 0
-    state.schedulerAt = getTimestamp() + 1
-    S.buildSlots()
+    state.schedulerAt = C.now() + 1
     S.save()
     S.broadcast()
     if ParadiseSpecialEvents.Zones then
@@ -288,12 +328,17 @@ end
 
 function S.setPhase(pl, phase, force)
     if not S.isAdmin(pl) then return false end
-    if phase == C.PHASES.END then return S.transitionSystem(phase) end
+    if phase == C.PHASES.END then
+        local state = S.getStore().state
+        local ledger = state and state.rewardLedger and state.rewardLedger[state.eventId]
+        if not ParadiseSpecialEvents.Rewards.preflight(state, nil, false, ledger) then return false end
+        return S.transitionSystem(phase)
+    end
     local state = S.getStore().state
     if not S.canTransition(state, phase) then return false end
     local schedule = state.config.schedule or {}
     local scheduledAt = tonumber(schedule[phase]) or 0
-    if not force and scheduledAt > getTimestamp() then
+    if not force and scheduledAt > C.now() then
         state.pendingPhase = phase
         state.nextTransitionAt = scheduledAt
         S.save()
@@ -303,17 +348,28 @@ function S.setPhase(pl, phase, force)
     return S.transitionSystem(phase)
 end
 
+function S.abort(pl)
+    if not S.isAdmin(pl) then return false end
+    local state = S.getStore().state
+    if state.phase ~= C.PHASES.LAUNCH then return false end
+    state.abortRequested = true
+    local ledger = state.rewardLedger and state.rewardLedger[state.eventId]
+    if ledger and ledger.status == "prepared" then ledger.status = "cancelled" end
+    return S.transitionSystem(C.PHASES.END)
+end
+
 function S.transitionSystem(phase)
     local state = S.getStore().state
     if phase == C.PHASES.END then
         if state.phase ~= C.PHASES.LAUNCH and state.phase ~= C.PHASES.END then return false end
+        local aborted = state.abortRequested == true
         local entered = state.phase ~= C.PHASES.END
         state.phase = C.PHASES.END
-        state.phaseAt = entered and getTimestamp() or state.phaseAt
+        state.phaseAt = entered and C.now() or state.phaseAt
         state.pendingPhase = nil
         state.nextTransitionAt = 0
-        if not state.finished then ParadiseSpecialEvents.Modes.finish() end
-        ParadiseSpecialEvents.Rewards.deliver(state)
+        if not aborted and not state.finished then ParadiseSpecialEvents.Modes.finish() end
+        if not aborted then ParadiseSpecialEvents.Rewards.deliver(state) end
         if entered then S.announce(state, phase) end
         if entered and ParadiseSpecialEvents.Zones.returnAll then
             ParadiseSpecialEvents.Zones.returnAll()
@@ -322,23 +378,23 @@ function S.transitionSystem(phase)
         end
         S.save()
         S.broadcast()
-        if C.activeParticipantCount(state) == 0 then S.resetToSetup() end
+        if C.activeParticipantCount(state) == 0 then S.resetToSetup(aborted) end
         return true
     end
     if not S.canTransition(state, phase) then return false end
     if phase == C.PHASES.LAUNCH then ParadiseSpecialEvents.Rewards.prepare(state) end
     state.phase = phase
-    state.phaseAt = getTimestamp()
+    state.phaseAt = C.now()
     state.pendingPhase = nil
     state.nextTransitionAt = 0
     if phase == C.PHASES.LOBBY then
         state.launchCountdown = 30
     elseif phase == C.PHASES.LAUNCH then
-        state.startedAt = getTimestamp()
+        state.startedAt = C.now()
         state.endsAt = state.config.duration > 0 and state.startedAt + state.config.duration * 60 or 0
         ParadiseSpecialEvents.Zones.launch()
     elseif phase == C.PHASES.ENLIST then
-        state.lastReminderAt = getTimestamp()
+        state.lastReminderAt = C.now()
     end
     ParadiseSpecialEvents.Zones.refreshBoundary()
     S.announce(state, phase)
@@ -350,7 +406,7 @@ end
 
 function S.tick()
     local state = S.getStore().state
-    local now = tonumber(getTimestamp()) or 0
+    local now = tonumber(C.now()) or 0
     if state.pendingPhase and now >= (tonumber(state.nextTransitionAt) or 0)
         and S.canTransition(state, state.pendingPhase) then
         S.transitionSystem(state.pendingPhase)
@@ -398,6 +454,7 @@ function S.onClientCommand(module, command, pl, args)
     if command == "respawnReady" then ParadiseSpecialEvents.Damage.respawnReady(pl, args); return end
     if command == "returnReady" then ParadiseSpecialEvents.Zones.returnReady(pl, args); return end
     if command == "setConfig" then S.setConfig(pl, args); return end
+    if command == "setObjectives" then S.setObjectives(pl, args); return end
     if command == "assignSlot" then S.assignSlot(pl, args.key, args.slotId); return end
     if command == "setSlotsOpen" then
         if not S.isAdmin(pl) then return end
@@ -422,6 +479,7 @@ function S.onClientCommand(module, command, pl, args)
         return
     end
     if command == "setPhase" then S.setPhase(pl, args.phase, args.force == true); return end
+    if command == "abort" then S.abort(pl); return end
 end
 
 function S.onInitGlobalModData()
@@ -471,7 +529,7 @@ function S.onNewGame(pl)
     if state.phase ~= C.PHASES.LAUNCH or entry.eliminated ~= true or entry.returnRequested == true
         or type(entry.respawnToken) ~= "string" or not validRecoveryPoint(entry.respawnPoint) then return false end
     if entry.respawnToken:sub(1, #tostring(state.eventId) + 1) ~= tostring(state.eventId) .. ":" then return false end
-    if (tonumber(getTimestamp()) or 0) < (tonumber(entry.respawnAt) or math.huge) then return false end
+    if (tonumber(C.now()) or 0) < (tonumber(entry.respawnAt) or math.huge) then return false end
     if not tp.applyLocalMove(pl, entry.respawnPoint.x, entry.respawnPoint.y, entry.respawnPoint.z) then return false end
     if C.Damage and C.Damage.captureBaseline then C.Damage.captureBaseline(pl) end
     S.save()

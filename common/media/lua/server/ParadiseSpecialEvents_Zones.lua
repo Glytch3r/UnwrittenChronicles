@@ -194,6 +194,90 @@ function Z.rallyPoint(id)
     return { x = x, y = y, z = z, zoneId = zone.id }
 end
 
+local function pointOnSpecialHeight(special, z)
+    if special.zMode == "all" then return true end
+    return special.zMode == "floor" and finite(special.zMin) and finite(special.zMaxExclusive)
+        and z >= special.zMin and z < special.zMaxExclusive
+end
+
+function Z.pointInsideSpecial(point)
+    if type(point) ~= "table" or not finite(point.x) or not finite(point.y) or not finite(point.z) then return false end
+    if point.z ~= math.floor(point.z) or point.z < -32 or point.z >= 32 then return false end
+    local special = Z.specialZone()
+    if not special or not pointOnSpecialHeight(special, point.z) then return false end
+    for _, region in ipairs(special.regions or {}) do
+        if validRegion(region) and point.x >= region.xMin and point.x < region.xMax
+            and point.y >= region.yMin and point.y < region.yMax then return true end
+    end
+    return false
+end
+
+function Z.areaInsideSpecial(area)
+    if type(area) ~= "table" then return false end
+    local x1, x2 = tonumber(area.x1), tonumber(area.x2)
+    local y1, y2 = tonumber(area.y1), tonumber(area.y2)
+    local z1, z2 = tonumber(area.z1), tonumber(area.z2)
+    if not x1 or not x2 or not y1 or not y2 or not z1 or not z2 then return false end
+    if x1 == x2 or y1 == y2 or z1 ~= math.floor(z1) or z2 ~= math.floor(z2) then return false end
+    local special = Z.specialZone()
+    if not special then return false end
+    local lowZ, highZ = math.min(z1, z2), math.max(z1, z2)
+    if lowZ < -32 or highZ >= 32 or not pointOnSpecialHeight(special, lowZ)
+        or not pointOnSpecialHeight(special, highZ) then return false end
+    if special.zMode == "floor" and (special.zMin > lowZ or highZ + 1 > special.zMaxExclusive) then return false end
+    return coversRegion(special, {
+        xMin = math.min(x1, x2), yMin = math.min(y1, y2),
+        xMax = math.max(x1, x2), yMax = math.max(y1, y2),
+    })
+end
+
+local function validObjectiveItems(items)
+    for _, entry in pairs(items or {}) do
+        if type(entry) ~= "table" or type(entry.data) ~= "table" then return false end
+        local fullType = tostring(entry.data.fullType or "")
+        local qty = tonumber(entry.qty)
+        if not fullType:match("^[%a_][%w_]*%.[%a_][%w_]*$") or not qty
+            or qty ~= math.floor(qty) or qty < 1 or qty > 10000 then return false end
+    end
+    return true
+end
+
+function Z.validateObjectives(state, requireReady)
+    if not state or not state.config or not state.objectives or Z.validateGeometry() ~= true then return false end
+    local mode, obj = state.config.mode, state.objectives
+    if mode == C.MODES.KING_OF_THE_HILL then
+        if obj.hillArea == nil then return requireReady ~= true end
+        return Z.areaInsideSpecial(obj.hillArea)
+    elseif mode == C.MODES.REACH_DESTINATION then
+        for _, point in ipairs(obj.checkpoints or {}) do
+            if not Z.pointInsideSpecial(point) then return false end
+        end
+        return requireReady ~= true or #(obj.checkpoints or {}) >= 2
+    elseif mode == C.MODES.CAPTURE_THE_FLAG then
+        if obj.teamOneRally ~= "random" and not Z.validRally(obj.teamOneRally) then return false end
+        if obj.teamTwoRally ~= "random" and not Z.validRally(obj.teamTwoRally) then return false end
+        if requireReady ~= true then return true end
+        return obj.teamOneRally ~= "random" and obj.teamTwoRally ~= "random"
+            and obj.teamOneRally ~= obj.teamTwoRally
+            and Z.validRally(obj.teamOneRally) and Z.validRally(obj.teamTwoRally)
+    elseif mode == C.MODES.MANHUNT or mode == C.MODES.PROTECT_VIP then
+        local vipSlot = tonumber(obj.vipSlot) or 0
+        if vipSlot ~= math.floor(vipSlot) or vipSlot < 0 or vipSlot > #(state.slots or {}) then return false end
+        if mode == C.MODES.PROTECT_VIP and obj.extractionRally ~= "random"
+            and not Z.validRally(obj.extractionRally) then return false end
+        if requireReady ~= true then return true end
+        if vipSlot < 1 or vipSlot > #(state.slots or {}) then return false end
+        return mode ~= C.MODES.PROTECT_VIP or (obj.extractionRally ~= "random" and Z.validRally(obj.extractionRally))
+    elseif mode == C.MODES.EXTRACTION then
+        if obj.extractionRally ~= "random" and not Z.validRally(obj.extractionRally) then return false end
+        return not requireReady or (obj.extractionRally ~= "random" and Z.validRally(obj.extractionRally))
+    elseif mode == C.MODES.ITEM_RETRIEVAL or mode == C.MODES.ITEM_COLLECTION then
+        if not validObjectiveItems(obj.objectiveItems) then return false end
+        return not requireReady or #(obj.objectiveItems or {}) > 0
+    end
+    return true
+end
+
 Z.TRANSFER_TIMEOUT = 30
 Z.RETURN_TIMEOUT = 35
 Z.transfers = Z.transfers or {}
@@ -244,7 +328,7 @@ function Z.admission(pl)
     if not state or not transfer or transfer.eventId ~= state.eventId then return nil end
     local late = state.phase == C.PHASES.LAUNCH and transfer.late == true
     if state.phase ~= C.PHASES.LOBBY and not late then return nil end
-    if (tonumber(getTimestamp()) or 0) - transfer.at > Z.TRANSFER_TIMEOUT then
+    if (tonumber(C.now()) or 0) - transfer.at > Z.TRANSFER_TIMEOUT then
         if transferPending(pl, transfer) then return transfer end
         Z.transfers[key] = nil
         return nil
@@ -258,7 +342,7 @@ function Z.returning(pl)
     local transfer = key and Z.returns[key]
     if not state or not transfer or transfer.eventId ~= state.eventId then return nil end
     if state.phase ~= C.PHASES.END and transfer.early ~= true then return nil end
-    if transfer.native ~= true and (tonumber(getTimestamp()) or 0) - transfer.at > Z.RETURN_TIMEOUT then
+    if transfer.native ~= true and (tonumber(C.now()) or 0) - transfer.at > Z.RETURN_TIMEOUT then
         if transferPending(pl, transfer) then return transfer end
         Z.returns[key] = nil
         return nil
@@ -456,7 +540,7 @@ local function finishParticipant(eventId, transfer)
         slotId = lobby.slotId,
         rallyId = transfer.rallyId,
         returnPoint = transfer.returnPoint,
-        joinedAt = tonumber(getTimestamp()) or 0,
+        joinedAt = tonumber(C.now()) or 0,
         survivalSeconds = 0,
         health = 100,
         maxHealth = 100,
@@ -533,7 +617,7 @@ function Z.acceptLobby(pl)
         point = point,
         returnPoint = returnPoint,
         late = late,
-        at = tonumber(getTimestamp()) or 0,
+        at = tonumber(C.now()) or 0,
     }
     transfer.onArrive = function() finishParticipant(state.eventId, transfer) end
     Z.transfers[key] = transfer
@@ -662,7 +746,7 @@ local function completeReturn(state, key, entry, pl, early)
     if slot and slot.occupant == key then slot.occupant = nil end
     if early then
         entry.returned = true
-        entry.returnedAt = tonumber(getTimestamp()) or 0
+        entry.returnedAt = tonumber(C.now()) or 0
         entry.alive = false
         entry.eliminated = true
         entry.health = 0
@@ -727,7 +811,7 @@ function Z.returnParticipant(key, force)
         pl = pl,
         early = early,
         outsideOnly = early,
-        at = tonumber(getTimestamp()) or 0,
+        at = tonumber(C.now()) or 0,
         token = tostring(state.eventId) .. ":" .. tostring(key) .. ":return:" .. tostring(math.random(100000, 999999)),
     }
     Z.returns[key] = transfer
@@ -741,7 +825,7 @@ function Z.returnParticipant(key, force)
     entry.returnToken = transfer.token
     if not pl:isAlive() then
         transfer.native = true
-        transfer.sentAt = tonumber(getTimestamp()) or 0
+        transfer.sentAt = tonumber(C.now()) or 0
         syncParticipant(state.eventId, key)
         sendServerCommand(pl, C.MODULE, "return", {
             eventId = state.eventId,
@@ -780,7 +864,7 @@ end
 function Z.retryReturns()
     local state = eventState()
     if not state or (state.phase ~= C.PHASES.END and state.phase ~= C.PHASES.LAUNCH) then return false end
-    local now = tonumber(getTimestamp()) or 0
+    local now = tonumber(C.now()) or 0
     state.returnPending = countActive(state)
     local keys = {}
     for key, entry in pairs(state.participants or {}) do

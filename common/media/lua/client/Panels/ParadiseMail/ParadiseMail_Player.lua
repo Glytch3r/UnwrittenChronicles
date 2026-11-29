@@ -56,7 +56,7 @@ function ParadiseMail_Player_Panel:createChildren()
 
     local th = self:titleBarHeight()
 
-    self.mailList = ISScrollingListBox:new(12, th + 36, self.width - 24, self.height - 170 - th)
+    self.mailList = ISScrollingListBox:new(12, th + 12, self.width - 24, self.height - 208 - th)
     self.mailList:initialise()
     self.mailList:instantiate()
     self.mailList.itemheight = 34
@@ -67,15 +67,22 @@ function ParadiseMail_Player_Panel:createChildren()
         if rowY + self:getYScroll() + self.itemheight < 0 or rowY + self:getYScroll() >= self.height then
             return rowY + self.itemheight
         end
+        local msg = ParadiseMail.normalizeMessage(item.item) or {}
+        local pending = ParadiseMail.isPending(msg)
         if self.selected == item.index then
             self:drawRect(0, rowY, self:getWidth(), self.itemheight, 0.25, 0.75, 0.35, 0.45)
+        elseif pending then
+            self:drawRect(0, rowY, self:getWidth(), self.itemheight, 0.42, 0.32, 0.08, 0.42)
         elseif alt then
             self:drawRect(0, rowY, self:getWidth(), self.itemheight, 0.13, 0.30, 0.32, 0.32)
         end
-        local msg = item.item or {}
-        self:drawText(ParadiseZ.fitText(tostring(msg.title or ""), self.width - 20, self.font), 6, rowY + 3, 1, 1, 1, 1, self.font)
+        local titleColor = pending and 1 or 0.45
+        self:drawText(ParadiseZ.fitText(tostring(msg.title or ""), self.width - 20, self.font), 6, rowY + 3,
+            pending and 1 or 0.45, pending and 0.85 or 0.45, pending and 0.25 or 0.45, 1, self.font)
         local copies = 0
-        for _, entry in ipairs(msg.items or {}) do copies = copies + (tonumber(entry.qty) or 0) end
+        for _, entry in ipairs(msg.items or {}) do
+            if type(entry) == "table" then copies = copies + (tonumber(entry.qty) or 0) end
+        end
         local money = msg.money or {}
         local second = "from " .. tostring(msg.from or "?") .. "  " .. fmtTime(msg.sentAt)
             .. "  " .. tostring(#(msg.items or {})) .. " lines (" .. tostring(copies) .. " items)"
@@ -83,25 +90,36 @@ function ParadiseMail_Player_Panel:createChildren()
         local paradisium = tonumber(money.paradisium) or 0
         if jimoleon > 0 then second = second .. ", " .. tostring(jimoleon) .. " jim" end
         if paradisium > 0 then second = second .. ", " .. tostring(paradisium) .. " para" end
-        self:drawText(ParadiseZ.fitText(second, self.width - 20, self.font), 6, rowY + 18, 0.7, 0.7, 0.7, 1, self.font)
+        if type(msg.vehicle) == "table" then second = second .. ", " .. tostring(msg.vehicle.name or msg.vehicle.script or "vehicle") end
+        self:drawText(ParadiseZ.fitText(second, self.width - 20, self.font), 6, rowY + 18,
+            titleColor, titleColor, titleColor, 1, self.font)
         return rowY + self.itemheight
     end
-    self.mailList.onmousedown = function(target, item)
-        if self.claimButton then
-            self.claimButton:setEnable(self.mailList.selected > 0)
-        end
+    self.mailList.onmousedown = function()
+        self:refreshButtons()
     end
     self:addChild(self.mailList)
 
-    local buttonY = self.height - 74
-    local half = (self.width - 24) / 2 - 110
-    self.claimButton = self:addButton("Claim selected", 12, buttonY, half, 26, "CLAIM")
-    self.claimAllButton = self:addButton("Claim all", 12 + half + 8, buttonY, half, 26, "CLAIM_ALL")
-    self.refreshButton = self:addButton("Refresh", 12 + 2 * (half + 8), buttonY, 100, 26, "REFRESH")
-    self.exitButton = self:addButton("Exit", self.width - 92, buttonY, 80, 26, "EXIT")
+    self.msgY = self.height - 198
+    self.msgH = 50
 
-    self.msgY = self.height - 130
-    self.msgH = 44
+    local componentGap = 8
+    local componentWidth = (self.width - 24 - componentGap * 2) / 3
+    local stateY = self.height - 142
+    self.itemStateLabel = self:addStateLabel("Item", 12, stateY, componentWidth)
+    self.moneyStateLabel = self:addStateLabel("Money", 12 + componentWidth + componentGap, stateY, componentWidth)
+    self.vehicleStateLabel = self:addStateLabel("Vehicle", 12 + (componentWidth + componentGap) * 2, stateY, componentWidth)
+
+    local buttonY = self.height - 128
+    self.claimItemButton = self:addButton("Claim item", 12, buttonY, componentWidth, 24, "CLAIM_ITEMS")
+    self.claimMoneyButton = self:addButton("Claim money", 12 + componentWidth + componentGap, buttonY, componentWidth, 24, "CLAIM_MONEY")
+    self.claimVehicleButton = self:addButton("Claim vehicle", 12 + (componentWidth + componentGap) * 2, buttonY, componentWidth, 24, "CLAIM_VEHICLE")
+
+    local rowY = self.height - 102
+    local actionWidth = (self.width - 40) / 3
+    self.claimAllButton = self:addButton("Claim all", 12, rowY, actionWidth, 24, "CLAIM_ALL")
+    self.refreshButton = self:addButton("Refresh", 20 + actionWidth, rowY, actionWidth, 24, "REFRESH")
+    self.exitButton = self:addButton("Exit", 28 + actionWidth * 2, rowY, actionWidth, 24, "EXIT")
 
     self.statusLabel = ISLabel:new(12, self.height - 34, 18, "", 0.6, 0.9, 0.6, 1, UIFont.Small, true)
     self.statusLabel:initialise()
@@ -117,6 +135,37 @@ function ParadiseMail_Player_Panel:addButton(label, x, y, w, h, internal)
     button:instantiate()
     self:addChild(button)
     return button
+end
+
+function ParadiseMail_Player_Panel:addStateLabel(name, x, y, width)
+    local label = ISLabel:new(x, y, 14, name .. ": absent", 0.65, 0.65, 0.65, 1, UIFont.Small, true)
+    label.width = width
+    label.component = name
+    label:initialise()
+    self:addChild(label)
+    return label
+end
+
+function ParadiseMail_Player_Panel:selectedMessage()
+    local item = self.mailList and self.mailList.selected > 0 and self.mailList.items[self.mailList.selected] or nil
+    return item and ParadiseMail.normalizeMessage(item.item) or nil
+end
+
+function ParadiseMail_Player_Panel:refreshButtons()
+    if not self.claimItemButton then return end
+    local msg = self:selectedMessage()
+    local components = {
+        { key = "items", label = "Item", button = self.claimItemButton, state = self.itemStateLabel },
+        { key = "money", label = "Money", button = self.claimMoneyButton, state = self.moneyStateLabel },
+        { key = "vehicle", label = "Vehicle", button = self.claimVehicleButton, state = self.vehicleStateLabel },
+    }
+    for _, entry in ipairs(components) do
+        local present = msg and ParadiseMail.componentPresent(msg, entry.key) or false
+        local available = msg and ParadiseMail.hasComponent(msg, entry.key) or false
+        entry.button:setEnable(available == true)
+        entry.state:setName(entry.label .. ": " .. (not present and "absent" or available and "available" or "claimed"))
+    end
+    self.claimAllButton:setEnable(ParadiseMail.countPending(ParadiseMail.mailData or {}) > 0)
 end
 
 function ParadiseMail_Player_Panel:prerender()
@@ -139,11 +188,9 @@ end
 function ParadiseMail_Player_Panel:refreshFromData()
     if not self.mailList then return end
     self.mailList:clear()
-    for _, msg in ipairs(ParadiseMail.mailData or {}) do self.mailList:addItem("", msg) end
+    for _, msg in ipairs(ParadiseMail.mailData or {}) do self.mailList:addItem("", ParadiseMail.normalizeMessage(msg)) end
     if self.mailList.selected > #self.mailList.items then self.mailList.selected = 0 end
-    local count = #self.mailList.items
-    self.claimButton:setEnable(count > 0 and self.mailList.selected > 0)
-    self.claimAllButton:setEnable(count > 0)
+    self:refreshButtons()
 end
 
 function ParadiseMail_Player_Panel:setStatus(message, ok)
@@ -157,10 +204,12 @@ function ParadiseMail_Player_Panel:onButtonClick(button)
     local pl = getSpecificPlayer(0)
     if not pl then return end
 
-    if button.internal == "CLAIM" then
-        local item = self.mailList.selected > 0 and self.mailList.items[self.mailList.selected] or nil
-        if not item then self:setStatus("Select a package first", false) return end
-        sendClientCommand(pl, ParadiseMail.module, "claim", { id = item.item.id })
+    if button.internal == "CLAIM_ITEMS" or button.internal == "CLAIM_MONEY" or button.internal == "CLAIM_VEHICLE" then
+        local msg = self:selectedMessage()
+        if not msg then self:setStatus("Select a package first", false) return end
+        local component = button.internal == "CLAIM_ITEMS" and "items" or button.internal == "CLAIM_MONEY" and "money" or "vehicle"
+        if not ParadiseMail.hasComponent(msg, component) then self:setStatus("That attachment is unavailable", false) return end
+        sendClientCommand(pl, ParadiseMail.module, "claim", { id = msg.id, component = component })
 
     elseif button.internal == "CLAIM_ALL" then
         sendClientCommand(pl, ParadiseMail.module, "claimAll", {})

@@ -14,6 +14,8 @@ ParadiseManual = ParadiseManual or {}
 ParadiseMail = ParadiseMail or {}
 ParadiseMail.AdminPanel = ParadiseMail.AdminPanel or {}
 ParadiseMail.PlayerPanel = ParadiseMail.PlayerPanel or {}
+ParadiseWhips = ParadiseWhips or {}
+ParadiseWhips.AdminPanel = ParadiseWhips.AdminPanel or {}
 ParadiseNotesAuditPanel = ParadiseNotesAuditPanel or {}
 ParadisePOIBuilder = ParadisePOIBuilder or {}
 SquadManager = SquadManager or {}
@@ -705,7 +707,7 @@ ParadisePanels.table = {
         getInstance = function() return ParadisePromo.adminInstance end,
         setInstance = function(instance) ParadisePromo.adminInstance = instance end,
         create = function()
-            local width, height = 700, 480
+            local width, height = 700, 640
             local x = (getCore():getScreenWidth() - width) / 2
             local y = (getCore():getScreenHeight() - height) / 2
             return initialise(ParadisePromo_Admin_Manager:new(x, y, width, height))
@@ -800,6 +802,24 @@ ParadisePanels.table = {
             ))
         end,
         onOpen = function() ParadiseMail.send("requestAdminState") end,
+    },
+    {
+        key = "paradiseWhips",
+        isAdmOnly = true,
+        getModule = function() return ParadiseWhips.AdminPanel end,
+        getInstance = function() return ParadiseWhips.adminInstance end,
+        setInstance = function(instance) ParadiseWhips.adminInstance = instance end,
+        create = function()
+            if not ParadiseWhips_Admin_Panel then return nil end
+            local width = math.min(1000, getCore():getScreenWidth() - 40)
+            local height = math.min(700, getCore():getScreenHeight() - 40)
+            return initialise(ParadiseWhips_Admin_Panel:new(
+                math.max(20, (getCore():getScreenWidth() - width) / 2),
+                math.max(20, (getCore():getScreenHeight() - height) / 2),
+                width, height
+            ))
+        end,
+        onOpen = function() ParadiseWhips.send("requestState") end,
     },
     {
         key = "mailPlayer",

@@ -54,6 +54,9 @@ function ParadiseAdminHub.getEntries()
     if ParadiseMail and ParadiseMail.AdminPanel and ParadiseMail.AdminPanel.OpenPanel then
         add("Mail", function() ParadiseMail.AdminPanel.OpenPanel() end)
     end
+    if ParadiseWhips and ParadiseWhips.AdminPanel and ParadiseWhips.AdminPanel.OpenPanel then
+        add("Paradise Whips", function() ParadiseWhips.AdminPanel.OpenPanel() end)
+    end
     if ParadisePromo and ParadisePromo.AdminPanel and ParadisePromo.AdminPanel.OpenPanel then
         add("Promo Codes", function() ParadisePromo.AdminPanel.OpenPanel() end)
     end
@@ -76,6 +79,9 @@ function ParadiseAdminHub.getEntries()
     end
     if ParadiseDev and ParadiseDev.Zones and ParadiseDev.Zones.OpenPanel then
         add("Zone Editor", function() ParadiseDev.Zones.OpenPanel() end)
+    end
+    if ParadiseSpecialEventsOrganizer and ParadiseSpecialEventsOrganizer.OpenPanel then
+        add("Special Events", function() ParadiseSpecialEventsOrganizer.OpenPanel() end)
     end
     if ParadisePOI and ParadisePOI.OpenPanel then
         add("POI Manager", function() ParadisePOI.OpenPanel() end)

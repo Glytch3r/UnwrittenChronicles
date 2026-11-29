@@ -112,7 +112,7 @@ local function saveEntry()
 end
 
 local function respawnToken(state, entry)
-    return tostring(state.eventId) .. ":" .. tostring(entry.key) .. ":" .. tostring(getTimestampMs and getTimestampMs() or getTimestamp())
+    return tostring(state.eventId) .. ":" .. tostring(entry.key) .. ":" .. tostring(C.nowMs())
         .. ":" .. tostring(math.random(100000, 999999))
 end
 
@@ -122,7 +122,7 @@ local function eliminateEntry(state, entry, pl, force, source)
     entry.health = 0
     entry.alive = false
     entry.eliminated = true
-    entry.eliminatedAt = tonumber(getTimestamp()) or 0
+    entry.eliminatedAt = tonumber(C.now()) or 0
     entry.deaths = (tonumber(entry.deaths) or 0) + 1
     entry.eliminationSource = tostring(source or "damage")
     entry.respawnAt = nil
@@ -133,7 +133,7 @@ local function eliminateEntry(state, entry, pl, force, source)
         if C.Zones and C.Zones.returnParticipant then C.Zones.returnParticipant(key, true) end
     else
         entry.returnRequested = nil
-        entry.respawnAt = (tonumber(getTimestamp()) or 0) + D.RESPAWN_DELAY
+        entry.respawnAt = (tonumber(C.now()) or 0) + D.RESPAWN_DELAY
         entry.respawnToken = respawnToken(state, entry)
         entry.respawnPoint = C.Zones and C.Zones.rallyPoint and C.Zones.rallyPoint(entry.rallyId) or nil
     end
@@ -266,7 +266,7 @@ end
 function D.report(pl)
     local key = C.identityKey(pl)
     if not key or not activeEntry(pl) then return false end
-    local now = getTimestampMs and getTimestampMs() or (tonumber(getTimestamp()) or 0) * 1000
+    local now = C.nowMs()
     local last = D.reportAt[key] or 0
     if now - last < 250 then return false end
     D.reportAt[key] = now
@@ -287,7 +287,7 @@ function D.respawnReady(pl, args)
     local token = type(args) == "table" and args.token or args
     if type(token) ~= "string" or token ~= entry.respawnToken then return false end
     if type(args) == "table" and tostring(args.eventId or "") ~= tostring(state.eventId) then return false end
-    if (tonumber(getTimestamp()) or 0) < (tonumber(entry.respawnAt) or math.huge) then return false end
+    if (tonumber(C.now()) or 0) < (tonumber(entry.respawnAt) or math.huge) then return false end
     if not entry.respawnPoint or not pl:isAlive() or not nearPoint(pl, entry.respawnPoint) then return false end
     entry.health = 100
     entry.maxHealth = 100
@@ -317,7 +317,7 @@ end
 function D.tick()
     local state = eventState()
     if not state or state.phase ~= C.PHASES.LAUNCH then return false end
-    local now = tonumber(getTimestamp()) or 0
+    local now = tonumber(C.now()) or 0
     local changed = false
     for key, entry in pairs(state.participants or {}) do
         if entry.returned ~= true then

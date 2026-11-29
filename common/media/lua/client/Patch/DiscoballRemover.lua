@@ -1,6 +1,5 @@
+--[[
 DiscoballRemover = DiscoballRemover or {}
-
-require "BuildingObjects/ISBuildingObject"
 
 DiscoballRemover.rgbKeys = {
     "DiscoBallRGBLight", "DiscoBallRGBLight2", "DiscoBallRGBLight3", "DiscoBallRGBLight4",
@@ -161,23 +160,108 @@ function DiscoballRemover.clean(x, y, z)
     end
 end
 
-DiscoballRemover.Cursor = ISBuildingObject:derive("DiscoballRemoverCursor")
+DiscoballRemover.Cursor = {}
+DiscoballRemover.Cursor.__index = DiscoballRemover.Cursor
+DiscoballRemover.Cursor.Type = "DiscoballRemoverCursor"
+
+function DiscoballRemover.Cursor:init()
+    self.isLeftDown = false
+    self.canBeBuild = false
+    self.build = false
+    self.square = nil
+end
+
+function DiscoballRemover.Cursor:initialise()
+    self:init()
+    self.sprite = "cursor_16_16"
+    self.chosenSprite = "cursor_16_16"
+    self.spriteCache = {}
+    self.north = false
+    self.nSprite = 1
+    self.xJoypad = nil
+    self.yJoypad = nil
+    self.zJoypad = nil
+    self.skipBuildAction = true
+    self.skipWalk = true
+    self.skipWalk2 = true
+    self.renderFloorHelper = true
+    self.dragNilAfterPlace = true
+    self.renderX = -1
+    self.renderY = -1
+    self.renderZ = -1
+end
 
 function DiscoballRemover.Cursor:new(pl)
     local o = {}
     setmetatable(o, self)
-    self.__index = self
-    o:init()
+    o:initialise()
     o.character = pl
     o.player = pl:getPlayerNum()
-    o.skipBuildAction = true
-    o.skipWalk = true
-    o.renderFloorHelper = true
-    o.dragNilAfterPlace = true
-    o.renderX = -1
-    o.renderY = -1
-    o.renderZ = -1
     return o
+end
+
+function DiscoballRemover.Cursor:getSprite()
+    return "cursor_16_16"
+end
+
+function DiscoballRemover.Cursor:rotateMouse(x, y)
+end
+
+function DiscoballRemover.Cursor:reinit()
+    self:init()
+end
+
+function DiscoballRemover.Cursor:update()
+end
+
+function DiscoballRemover.Cursor:deactivate()
+end
+
+function DiscoballRemover.Cursor:getAPrompt()
+    if self.canBeBuild then return getText("ContextMenu_Build") end
+    return nil
+end
+
+function DiscoballRemover.Cursor:getBPrompt()
+    return getText("UI_Cancel")
+end
+
+function DiscoballRemover.Cursor:getYPrompt()
+    return nil
+end
+
+function DiscoballRemover.Cursor:getLBPrompt()
+    return nil
+end
+
+function DiscoballRemover.Cursor:getRBPrompt()
+    return nil
+end
+
+function DiscoballRemover.Cursor:onJoypadPressButton(joypadIndex, joypadData, button)
+    if button == Joypad.BButton then
+        getCell():setDrag(nil, joypadData.player)
+    elseif button == Joypad.RBumper then
+        self.nSprite = self.nSprite % 4 + 1
+    elseif button == Joypad.LBumper then
+        self.nSprite = (self.nSprite - 2) % 4 + 1
+    end
+end
+
+function DiscoballRemover.Cursor:onJoypadDirUp(joypadData)
+    self.yJoypad = self.yJoypad - 1
+end
+
+function DiscoballRemover.Cursor:onJoypadDirDown(joypadData)
+    self.yJoypad = self.yJoypad + 1
+end
+
+function DiscoballRemover.Cursor:onJoypadDirLeft(joypadData)
+    self.xJoypad = self.xJoypad - 1
+end
+
+function DiscoballRemover.Cursor:onJoypadDirRight(joypadData)
+    self.xJoypad = self.xJoypad + 1
 end
 
 function DiscoballRemover.Cursor:isValid(sq)
@@ -191,12 +275,25 @@ function DiscoballRemover.Cursor:walkTo(x, y, z)
     return true
 end
 
-function DiscoballRemover.Cursor:render(x, y, z, sq)
-    self:getFloorCursorSprite():RenderGhostTileColor(x, y, z, 0.2, 0.8, 0.2, 0.6)
+function DiscoballRemover.Cursor:tryBuild(x, y, z)
+    if self.dragNilAfterPlace then getCell():setDrag(nil, self.player) end
+    self:create(x, y, z, self.north, self:getSprite())
 end
 
 function DiscoballRemover.Cursor:create(x, y, z, north, spr)
     DiscoballRemover.clean(x, y, z)
+end
+
+function DiscoballRemover.Cursor:getFloorCursorSprite()
+    if not DiscoballRemover.floorCursorSprite then
+        DiscoballRemover.floorCursorSprite = IsoSprite.new()
+        DiscoballRemover.floorCursorSprite:LoadSingleTexture("media/ui/FloorTileCursor2x.png")
+    end
+    return DiscoballRemover.floorCursorSprite
+end
+
+function DiscoballRemover.Cursor:render(x, y, z, sq)
+    self:getFloorCursorSprite():RenderGhostTileColor(x, y, z, 0.2, 0.8, 0.2, 0.6)
 end
 
 function DiscoballRemover.start(pl)
@@ -244,3 +341,4 @@ function DiscoballRemover.onDestroy(thumpable, playerObj)
 end
 Events.OnDestroyIsoThumpable.Remove(DiscoballRemover.onDestroy)
 Events.OnDestroyIsoThumpable.Add(DiscoballRemover.onDestroy)
+--]]

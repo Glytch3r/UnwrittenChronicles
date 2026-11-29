@@ -4,15 +4,68 @@ local S = ParadiseSpecialEvents
 S.MODULE = "ParadiseSpecialEvents"
 S.STORE_NAME = "ParadiseSpecialEvents"
 S.SCHEMA = 1
+S.idSequence = tonumber(S.idSequence) or 0
 S.PHASES = { SETUP = "setup", ENLIST = "enlist", LOBBY = "lobby", LAUNCH = "launch", END = "end" }
 S.MODES = {
     TEAM_BATTLE = "team_battle",
+    CAPTURE_THE_FLAG = "capture_the_flag",
     HIGHEST_PVP_KILLS = "highest_pvp_kills",
+    MANHUNT = "manhunt",
+    BATTLE_ROYALE = "battle_royale",
     LAST_MAN_STANDING = "last_man_standing",
     HIGHEST_ZED_KILLS = "highest_zed_kills",
+    ITEM_RETRIEVAL = "item_retrieval",
+    PROTECT_VIP = "protect_vip",
+    KING_OF_THE_HILL = "king_of_the_hill",
+    REACH_DESTINATION = "reach_destination",
+    EXTRACTION = "extraction",
+    ITEM_COLLECTION = "item_collection",
 }
 S.MODE_SET = {}
 for _, mode in pairs(S.MODES) do S.MODE_SET[mode] = true end
+S.PLAYABLE_MODE_SET = {
+    [S.MODES.TEAM_BATTLE] = true,
+    [S.MODES.HIGHEST_PVP_KILLS] = true,
+    [S.MODES.LAST_MAN_STANDING] = true,
+    [S.MODES.HIGHEST_ZED_KILLS] = true,
+}
+function S.isPlayableMode(mode)
+    return S.PLAYABLE_MODE_SET[mode] == true
+end
+function S.now()
+    local stamp = getTimestamp
+    if type(stamp) == "function" then
+        local ok, value = pcall(stamp)
+        if ok then
+            local now = tonumber(value)
+            if now then return now end
+        end
+    end
+    local clock = os and os.time
+    if type(clock) == "function" then
+        local ok, value = pcall(clock)
+        if ok then
+            local now = tonumber(value)
+            if now then return now end
+        end
+    end
+    return 0
+end
+function S.nowMs()
+    local stamp = getTimestampMs
+    if type(stamp) == "function" then
+        local ok, value = pcall(stamp)
+        if ok then
+            local now = tonumber(value)
+            if now then return now end
+        end
+    end
+    return S.now() * 1000
+end
+function S.newEventId()
+    S.idSequence = S.idSequence + 1
+    return tostring(S.now()) .. "-" .. tostring(S.idSequence)
+end
 S.MESSAGES = {
     INVALID_TITLE = "IGUI_ParadiseSE_InvalidTitle",
     UNSUPPORTED_MODE = "IGUI_ParadiseSE_UnsupportedMode",
@@ -29,6 +82,9 @@ S.MESSAGES = {
     PERMISSIONS_NOT_READY = "IGUI_ParadiseSE_PermissionsNotReady",
     NO_RALLY_DESTINATION = "IGUI_ParadiseSE_NoRallyDestination",
     RALLY_TRANSFER_REJECTED = "IGUI_ParadiseSE_RallyTransferRejected",
+    MODE_NOT_PLAYABLE = "IGUI_ParadiseSE_ModeNotPlayable",
+    STALE_EVENT = "IGUI_ParadiseSE_StaleEvent",
+    INVALID_OBJECTIVES = "IGUI_ParadiseSE_InvalidObjectives",
 }
 
 function S.copyDeep(value)
@@ -57,7 +113,7 @@ function S.defaultConfig()
         winnerItems = {},
         participationCoins = { jimoleon = 0, paradisium = 0 },
         winnerCoins = { jimoleon = 0, paradisium = 0 },
-        coinAccountId = "server",
+        sourceAccountId = "server",
         announcements = {
             enlist = "\"$title\" enlistment is now open",
             lobby = "\"$title\" lobby is now open",
@@ -67,12 +123,27 @@ function S.defaultConfig()
     }
 end
 
+function S.defaultObjectives()
+    return {
+        hillArea = nil,
+        checkpoints = {},
+        teamOneRally = "random",
+        teamTwoRally = "random",
+        vipSlot = 0,
+        extractionRally = "random",
+        captureLimit = 3,
+        laps = 1,
+        objectiveItems = {},
+    }
+end
+
 function S.newState()
     return {
         schema = S.SCHEMA,
         eventId = "",
         phase = S.PHASES.SETUP,
         config = S.defaultConfig(),
+        objectives = S.defaultObjectives(),
         lobby = {},
         slots = {},
         participants = {},
@@ -82,6 +153,7 @@ function S.newState()
         endsAt = 0,
         launchCountdown = 0,
         finished = false,
+        abortRequested = false,
         returnPending = 0,
         rewardLedger = {},
         schedulerAt = 0,
@@ -135,9 +207,92 @@ local function normalizeItems(input)
     return items
 end
 
+local function objectivePoint(input)
+    if type(input) ~= "table" then return nil end
+    local x, y, z = input.x, input.y, input.z
+    if type(x) ~= "number" or type(y) ~= "number" or type(z) ~= "number"
+        or x ~= x or y ~= y or z ~= z or x == math.huge or x == -math.huge
+        or y == math.huge or y == -math.huge or z == math.huge or z == -math.huge then return nil end
+    if math.abs(x) >= 10000000 or math.abs(y) >= 10000000 then return nil end
+    if z ~= math.floor(z) or z < -32 or z >= 32 then return nil end
+    return { x = math.floor(x), y = math.floor(y), z = z }
+end
+
+local function objectiveArea(input)
+    if type(input) ~= "table" then return nil end
+    local first = objectivePoint({ x = input.x1, y = input.y1, z = input.z1 })
+    local second = objectivePoint({ x = input.x2, y = input.y2, z = input.z2 })
+    if not first or not second then return nil end
+    return { x1 = first.x, y1 = first.y, z1 = first.z, x2 = second.x, y2 = second.y, z2 = second.z }
+end
+
+local function objectiveRally(input, default)
+    local value = tostring(input or default):gsub("^%s+", ""):gsub("%s+$", "")
+    if value == "" then return default end
+    if #value > 128 then return nil end
+    return value
+end
+
+local function boundedObjectiveInteger(input, default, minimum, maximum)
+    local value = math.floor(tonumber(input) or default)
+    return math.max(minimum, math.min(maximum, value))
+end
+
+function S.normalizeObjectives(mode, input)
+    if not S.MODE_SET[mode] then return nil, S.MESSAGES.UNSUPPORTED_MODE end
+    input = type(input) == "table" and input or {}
+    local objectives = {}
+    if mode == S.MODES.CAPTURE_THE_FLAG then
+        objectives.teamOneRally = objectiveRally(input.teamOneRally, "random")
+        objectives.teamTwoRally = objectiveRally(input.teamTwoRally, "random")
+        objectives.captureLimit = boundedObjectiveInteger(input.captureLimit, 3, 1, 99)
+        if not objectives.teamOneRally or not objectives.teamTwoRally then return nil, S.MESSAGES.INVALID_OBJECTIVES end
+    elseif mode == S.MODES.MANHUNT then
+        objectives.vipSlot = boundedObjectiveInteger(input.vipSlot, 0, 0, 64)
+    elseif mode == S.MODES.PROTECT_VIP then
+        objectives.vipSlot = boundedObjectiveInteger(input.vipSlot, 0, 0, 64)
+        objectives.extractionRally = objectiveRally(input.extractionRally, "random")
+        if not objectives.extractionRally then return nil, S.MESSAGES.INVALID_OBJECTIVES end
+    elseif mode == S.MODES.KING_OF_THE_HILL then
+        if input.hillArea ~= nil then
+            objectives.hillArea = objectiveArea(input.hillArea)
+            if not objectives.hillArea then return nil, S.MESSAGES.INVALID_OBJECTIVES end
+        end
+    elseif mode == S.MODES.REACH_DESTINATION then
+        objectives.checkpoints = {}
+        if type(input.checkpoints) == "table" then
+            for _, raw in ipairs(input.checkpoints) do
+                local point = objectivePoint(raw)
+                if not point or #objectives.checkpoints >= 64 then return nil, S.MESSAGES.INVALID_OBJECTIVES end
+                objectives.checkpoints[#objectives.checkpoints + 1] = point
+            end
+        end
+        objectives.laps = boundedObjectiveInteger(input.laps, 1, 1, 100)
+    elseif mode == S.MODES.EXTRACTION then
+        objectives.extractionRally = objectiveRally(input.extractionRally, "random")
+        if not objectives.extractionRally then return nil, S.MESSAGES.INVALID_OBJECTIVES end
+    elseif mode == S.MODES.ITEM_RETRIEVAL or mode == S.MODES.ITEM_COLLECTION then
+        objectives.objectiveItems = normalizeItems(input.objectiveItems)
+    end
+    return objectives
+end
+
 local function normalizeCoins(input, currency)
     if type(input) ~= "table" then return 0 end
     return math.max(0, math.floor(tonumber(input[currency]) or 0))
+end
+
+function S.rewardTotals(config, recipients, winners)
+    config = type(config) == "table" and config or {}
+    recipients = math.max(0, math.floor(tonumber(recipients) or 0))
+    winners = math.max(0, math.floor(tonumber(winners) or 0))
+    local totals = {}
+    for _, currency in ipairs({ "jimoleon", "paradisium" }) do
+        local participation = normalizeCoins(config.participationCoins, currency)
+        local winner = normalizeCoins(config.winnerCoins, currency)
+        totals[currency] = participation * recipients + winner * winners
+    end
+    return totals
 end
 
 function S.normalizeConfig(input)
@@ -172,14 +327,51 @@ function S.normalizeConfig(input)
         jimoleon = normalizeCoins(input.winnerCoins, "jimoleon"),
         paradisium = normalizeCoins(input.winnerCoins, "paradisium"),
     }
-    cfg.coinAccountId = tostring(input.coinAccountId or "server"):gsub("^%s+", ""):gsub("%s+$", "")
-    if #cfg.coinAccountId == 0 or #cfg.coinAccountId > 128 then return nil, S.MESSAGES.INVALID_REWARD_ACCOUNT end
+    local sourceAccountId
+    if input.sourceAccountId ~= nil then
+        sourceAccountId = input.sourceAccountId
+    elseif input.coinAccountId ~= nil then
+        sourceAccountId = input.coinAccountId
+    else
+        sourceAccountId = ParadiseEconomy.serverAccountId
+    end
+    cfg.sourceAccountId = ParadiseEconomy.normalizeSourceAccountId(sourceAccountId)
+    if not cfg.sourceAccountId then return nil, S.MESSAGES.INVALID_REWARD_ACCOUNT end
     local defaults = S.defaultConfig().announcements
     local announcements = type(input.announcements) == "table" and input.announcements or {}
     for _, key in ipairs({ "enlist", "lobby", "launch", "finish" }) do
         cfg.announcements[key] = tostring(announcements[key] or defaults[key])
     end
     return cfg
+end
+
+local function rewardSummary(state)
+    local recipients = 0
+    for _ in pairs(state.participants or {}) do recipients = recipients + 1 end
+    local winners = {}
+    for _, key in ipairs(state.winners or {}) do
+        key = tostring(key or "")
+        if state.participants and state.participants[key] then winners[key] = true end
+    end
+    local winnerCount = 0
+    for _ in pairs(winners) do winnerCount = winnerCount + 1 end
+    local capacity = #(state.slots or {})
+    if capacity == 0 then capacity = recipients end
+    local current = S.rewardTotals(state.config, recipients, winnerCount)
+    local currentRemaining = S.copyDeep(current)
+    local ledger = state.rewardLedger and state.rewardLedger[state.eventId]
+    if ledger then
+        for currency in pairs(currentRemaining) do
+            if ledger.debited and ledger.debited[currency] == true then currentRemaining[currency] = 0 end
+        end
+    end
+    return {
+        maximum = S.rewardTotals(state.config, capacity, capacity),
+        current = current,
+        currentRemaining = currentRemaining,
+        recipients = recipients,
+        winners = winnerCount,
+    }
 end
 
 function S.snapshot(state, viewerKey, isAdmin)
@@ -237,6 +429,9 @@ function S.snapshot(state, viewerKey, isAdmin)
         if entry.returned ~= true and slot then slot.occupant = entry.username; slot.reserved = false end
     end
     if isAdmin then
+        snap.playableMode = S.isPlayableMode(state.config.mode)
+        snap.objectives = S.copyDeep(state.objectives or S.defaultObjectives())
+        snap.rewardSummary = rewardSummary(state)
         snap.pendingRewardLedgers = {}
         for _, ledger in pairs(state.rewardLedger or {}) do
             if ledger.status ~= "paid" then
@@ -251,7 +446,8 @@ function S.snapshot(state, viewerKey, isAdmin)
         end
         table.sort(snap.pendingRewardLedgers, function(a, b) return tostring(a.eventId) < tostring(b.eventId) end)
     else
-        snap.config.coinAccountId = "server"
+        snap.config.sourceAccountId = "server"
+        snap.config.coinAccountId = nil
         snap.config.announcements = nil
     end
     return snap
