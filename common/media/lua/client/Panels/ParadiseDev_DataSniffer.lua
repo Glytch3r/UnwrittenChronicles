@@ -256,8 +256,8 @@ function Sniffer.scanSquare(sq)
     local cell = getCell and getCell() or nil
     local vehicles = cell and Sniffer.call(cell, "getVehicles")
     if vehicles then
-        for index = 0, vehicles:size() - 1 do
-            local car = vehicles:get(index)
+        local vehicleList = Sniffer.call(vehicles, "toArray") or {}
+        for _, car in ipairs(vehicleList) do
             if car and Sniffer.vehicleOnSquare(car, sq) then
                 local key = "cars|" .. tostring(car)
                 if not seen[key] then
