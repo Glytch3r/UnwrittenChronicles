@@ -34,7 +34,7 @@ function FactionManager.setLabel(label, text)
     if not label then return end
     if text ~= nil then label.fullText = tostring(text or "") end
     local str = label.fullText or ""
-    if label.maxTextW then str = ParadiseZ.fitText(str, label.maxTextW, label.font) end
+    if label.maxTextW then str = UnwrittenChroniclesZ.fitText(str, label.maxTextW, label.font) end
     if label.setNameWithoutMoving then
         label:setNameWithoutMoving(str)
     else
@@ -284,7 +284,7 @@ function FactionManager.Panel:new(x, y, width, height)
     local obj = ISCollapsableWindow:new(x, y, width, height)
     setmetatable(obj, self)
     self.__index = self
-    obj.title = "Paradise Faction Manager"
+    obj.title = "UnwrittenChronicles Faction Manager"
     obj.minimumWidth = 900
     obj.minimumHeight = 650
     obj.resizable = true
@@ -299,7 +299,7 @@ function FactionManager.ClosePanel()
 end
 
 function FactionManager.OpenPanel()
-    if not ParadiseRestore or not ParadiseRestore.isAdm or not ParadiseRestore.isAdm() then return end
+    if not UnwrittenChroniclesRestore or not UnwrittenChroniclesRestore.isAdm or not UnwrittenChroniclesRestore.isAdm() then return end
     if not FactionManager.instance then
         local width = math.min(1120, getCore():getScreenWidth() - 40)
         local height = math.min(720, getCore():getScreenHeight() - 40)

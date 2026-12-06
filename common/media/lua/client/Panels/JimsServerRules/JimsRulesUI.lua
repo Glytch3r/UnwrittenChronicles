@@ -117,7 +117,7 @@ end
 JimsRulesUI.formatRules = formatRules
 
 local function fitText(text, maxWidth, font)
-    if ParadiseZ and ParadiseZ.fitText then return ParadiseZ.fitText(text, maxWidth, font) end
+    if UnwrittenChroniclesZ and UnwrittenChroniclesZ.fitText then return UnwrittenChroniclesZ.fitText(text, maxWidth, font) end
     return tostring(text or "")
 end
 
@@ -537,7 +537,7 @@ function JimsRulesUI:new(x, y, width, height, playerNumber, player, title, subti
     object.forceCursorVisible = true
     object.playerNumber = playerNumber
     object.player = player
-    object.title = tostring(title or "JIM'S PARADISE")
+    object.title = tostring(title or "UNWRITTEN CHRONICLES")
     object.subtitle = tostring(subtitle or "Read the rules below before entering the world.")
     object.rawRules = tostring(rawRules or "")
     object.reviewOnly = reviewOnly == true

@@ -1,0 +1,61 @@
+module UnwrittenChroniclesDev
+{
+    character_trait_definition UnwrittenChroniclesDev:TheRangeStaff
+    {
+        CharacterTrait = UnwrittenChroniclesDev:TheRangeStaff,
+        IsProfessionTrait = false,
+        DisabledInMultiplayer = false,
+        Cost = 0,
+        UIName = UI_trait_TheRangeStaff,
+        UIDescription = UI_trait_TheRangeStaffDesc,
+        Texture = media/ui/Traits/trait_TheRangeStaff.png,
+    }
+
+    character_trait_definition UnwrittenChroniclesDev:Caged
+    {
+        CharacterTrait = UnwrittenChroniclesDev:Caged,
+        IsProfessionTrait = false,
+        DisabledInMultiplayer = false,
+        Cost = 0,
+        UIName = UI_trait_Caged,
+        UIDescription = UI_trait_CagedDesc,
+        Texture = media/ui/Traits/trait_Caged.png,
+    }
+
+    character_trait_definition UnwrittenChroniclesDev:InjuredPvP
+    {
+        CharacterTrait = UnwrittenChroniclesDev:InjuredPvP,
+        IsProfessionTrait = false,
+        DisabledInMultiplayer = false,
+        Cost = 0,
+        UIName = UI_trait_InjuredPvP,
+        UIDescription = UI_trait_InjuredPvPDesc,
+        Texture = media/ui/Traits/trait_InjuredPvP.png,
+    }
+
+    character_trait_definition UnwrittenChroniclesDev:PvE
+    {
+        CharacterTrait = UnwrittenChroniclesDev:PvE,
+        IsProfessionTrait = false,
+        DisabledInMultiplayer = false,
+        Cost = -1,
+        UIName = UI_trait_PvE,
+        UIDescription = UI_trait_PvEDesc,
+        Texture = media/ui/Traits/trait_PvE.png,
+    }
+
+    character_trait_definition UnwrittenChroniclesDev:Reincarnate
+    {
+        CharacterTrait = UnwrittenChroniclesDev:Reincarnate,
+        IsProfessionTrait = false,
+        DisabledInMultiplayer = false,
+        Cost = 0,
+        UIName = UI_trait_Reincarnate,
+        UIDescription = UI_trait_ReincarnateDesc,
+        Texture = media/ui/Traits/trait_Reincarnate.png,
+    }
+
+}
+
+
+

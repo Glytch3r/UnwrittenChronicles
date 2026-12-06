@@ -19,7 +19,7 @@ JimsServerRules.COMMAND_ADMIN_ERROR = "AdminRulesError"
 JimsServerRules.RULES_FILE = "JimsServerRules.json"
 JimsServerRules.ACCEPTED_USERS_FILE = "JimsServerRules_accepted_users.txt"
 
-JimsServerRules.TITLE = "JIM'S PARADISE"
+JimsServerRules.TITLE = "UNWRITTEN CHRONICLES"
 JimsServerRules.SUBTITLE = "Striking the balance between a brutal apocalypse and fair play."
 
 JimsServerRules.DEFAULT_RULES = [[# SECTION 1 - WORLD, THEME & SETTING
@@ -74,7 +74,7 @@ If you KOS someone in LV, they are free to:
 - Spread the word about what you did and how you play.
 - Put bounties on you or refuse to trade or work with you.
 
-Your choices in LV can shape your reputation across the rest of Paradise. People remember names, stories, and who shows up on which side of the barrel.
+Your choices in LV can shape your reputation across the rest of UnwrittenChronicles. People remember names, stories, and who shows up on which side of the barrel.
 
 What happens in LV might haunt you.
 
@@ -225,5 +225,5 @@ The bottom line: Do not be a dick.
 
 Play hard. Play fair. Play together.
 
-Welcome to Paradise.
+Welcome to UnwrittenChronicles.
 Let the stories begin.]]

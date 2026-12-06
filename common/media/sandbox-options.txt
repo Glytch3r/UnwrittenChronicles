@@ -1,381 +1,373 @@
 VERSION = 1,
 
-option ParadiseZ.mp5SkinChanger
+option UnwrittenChroniclesZ.mp5SkinChanger
 {
 	type = string, default = Glytch3r;Oldman Turtle;JimValentine,
-	page = ParadiseZ, translation = ParadiseZ_mp5SkinChanger,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_mp5SkinChanger,
 }
 
-option ParadiseZ.Themes
+option UnwrittenChroniclesZ.Themes
 {
 	type = string, default = pegasus:Pegasus:heaven:@pegasus;cerberus:Cerberus:hell:@cerberus;kraken:Kraken:between:@kraken;minotaur:Minotaur:between:@minotaur;mananangal:Mananangal:hell:@mananangal;styx:Styx:between:@styx;valkyrie:Valkyrie:heaven:@valkyrie;fenrir:Fenrir:hell:@fenrir;anansi:Anansi:between:@anansi;basilisk:Basilisk:hell:@basilisk;tengu:Tengu:between:@tengu,
-	page = ParadiseZ, translation = ParadiseZ_Themes,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_Themes,
 }
 
-option ParadiseZ.DrunkMaxSeconds
+option UnwrittenChroniclesZ.DrunkMaxSeconds
 {
 	type = double, min = 1.0, max = 86400.0, default = 23809.5238,
-	page = ParadiseZ, translation = ParadiseZ_DrunkMaxSeconds,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_DrunkMaxSeconds,
 }
 
 
 
 
-option ParadiseZnotes.EveryoneCanWriteNotes
+option UnwrittenChroniclesZnotes.EveryoneCanWriteNotes
 {
 	type = boolean, default = false,
-	page = ParadiseZnotes, translation = ParadiseZnotes_EveryoneCanWriteNotes,
+	page = UnwrittenChroniclesZnotes, translation = UnwrittenChroniclesZnotes_EveryoneCanWriteNotes,
 }
 
-option ParadiseZnotes.NotesVisibilityDistance
+option UnwrittenChroniclesZnotes.NotesVisibilityDistance
 {
 	type = integer, min = 0, max = 500, default = 5,
-	page = ParadiseZnotes, translation = ParadiseZnotes_NotesVisibilityDistance,
+	page = UnwrittenChroniclesZnotes, translation = UnwrittenChroniclesZnotes_NotesVisibilityDistance,
 }
 
-option ParadiseZnotes.NotesMaxLineWidth
+option UnwrittenChroniclesZnotes.NotesMaxLineWidth
 {
 	type = integer, min = 1, max = 1000, default = 70,
-	page = ParadiseZnotes, translation = ParadiseZnotes_NotesMaxLineWidth,
+	page = UnwrittenChroniclesZnotes, translation = UnwrittenChroniclesZnotes_NotesMaxLineWidth,
 }
 
-option ParadiseZnotes.NotesUpdateTicks
+option UnwrittenChroniclesZnotes.NotesUpdateTicks
 {
 	type = integer, min = 1, max = 25, default = 5,
-	page = ParadiseZnotes, translation = ParadiseZnotes_NotesUpdateTicks,
+	page = UnwrittenChroniclesZnotes, translation = UnwrittenChroniclesZnotes_NotesUpdateTicks,
 }
 
 
 
 
 
-option ParadiseZ.ClonerDisplayName
+option UnwrittenChroniclesZ.ClonerDisplayName
 {
 	type = boolean, default = true,
-	page = ParadiseZ, translation = ParadiseZ_ClonerDisplayName,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ClonerDisplayName,
 }
 
-option ParadiseZ.ClearRadius
+option UnwrittenChroniclesZ.ClearRadius
 {
 	type = integer, min = 0, max = 100, default = 15,
-	page = ParadiseZ, translation = ParadiseZ_ClearRadius,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ClearRadius,
 }
 
-option ParadiseZ.NoFireZoneInterval
+option UnwrittenChroniclesZ.NoFireZoneInterval
 {
 	type = integer, min = 0, max = 99999, default = 50,
-	page = ParadiseZ, translation = ParadiseZ_NoFireZoneInterval,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_NoFireZoneInterval,
 }
 
-option ParadiseZ.ClearFireRadius
+option UnwrittenChroniclesZ.ClearFireRadius
 {
 	type = integer, min = 0, max = 100, default = 50,
-	page = ParadiseZ, translation = ParadiseZ_ClearFireRadius,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ClearFireRadius,
 }
 
-option ParadiseZ.OutsideStr  
+option UnwrittenChroniclesZ.OutsideStr  
 {
 	type = string, default =  Outside,
-	page = ParadiseZ, translation = ParadiseZ_OutsideStr,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_OutsideStr,
 }
 
 
-option ParadiseZ.ContextRemoveList  
+option UnwrittenChroniclesZ.ContextRemoveList  
 {
 	type = string, default =  	ContextMenu_Destroy;ContextMenu_DestroyFloor;ContextMenu_Add_sheet_rope;ContextMenu_Remove_sheet_rope;ContextMenu_Add_escape_rope;ContextMenu_Remove_escape_rope;ContextMenu_Add_escape_rope_sheet;ContextMenu_Remove_escape_rope_sheet;ContextMenu_Barricade;ContextMenu_MetalBarricade;ContextMenu_Unbarricade;ContextMenu_Smash_window;ContextMenu_Door;ContextMenu_Stairs;ContextMenu_Floor;ContextMenu_Bar;ContextMenu_Furniture;ContextMenu_Fence;ContextMenu_Wooden_Stake;ContextMenu_Barbed_Fence;ContextMenu_Wooden_Fence;ContextMenu_Sang_Bag_Wall;ContextMenu_Wall;ContextMenu_Gravel_Bag_Wall;ContextMenu_Wooden_Wall;ContextMenu_Log_Wall;ContextMenu_Wooden_Pillar;ContextMenu_Windows_Frame;ContextMenu_Wooden_Floor;ContextMenu_Wooden_Crate;ContextMenu_Table;ContextMenu_Small_Table;ContextMenu_Large_Table;ContextMenu_Table_with_Drawer;ContextMenu_Wooden_Chair;ContextMenu_Rain_Collector_Barrel;ContextMenu_Water_Dispenser;ContextMenu_Dark_Wooden_Stairs;ContextMenu_Brown_Wooden_Stairs;ContextMenu_Light_Brown_Wooden_Stairs;ContextMenu_Wooden_Door;ContextMenu_Sign;ContextMenu_Door_Frame;ContextMenu_Dismantle;ContextMenu_Build;ContextMenu_Bar_Element;ContextMenu_Bar_Corner;ContextMenu_Plaster;ContextMenu_Paint;ContextMenu_PaintSign;ContextMenu_Blue;ContextMenu_Brown;ContextMenu_Cyan;ContextMenu_Green;ContextMenu_Grey;ContextMenu_Light_Blue;ContextMenu_Light_Brown;ContextMenu_Orange;ContextMenu_Pink;ContextMenu_Purple;ContextMenu_Turquoise;ContextMenu_White;ContextMenu_Yellow;ContextMenu_SignSkull;ContextMenu_SignRightArrow;ContextMenu_SignLeftArrow;ContextMenu_SignDownArrow;ContextMenu_SignUpArrow;ContextMenu_Equip_Two_Hands;ContextMenu_Build_a_fire;ContextMenu_Put_up_tent;ContextMenu_Take_down_tent;ContextMenu_Remove_fire;ContextMenu_Spill_Gravel;ContextMenu_Spill_Sand;ContextMenu_Spill_Dirt;ContextMenu_Take_some_sands;ContextMenu_Take_some_gravel;ContextMenu_Take_some_dirt;ContextMenu_Lamp_on_Pillar;ContextMenu_Bookcase;ContextMenu_SmallBookcase;ContextMenu_Shelves;ContextMenu_DoubleShelves;ContextMenu_Bed;ContextMenu_Climb_Sheet_Rope;ContextMenu_GeneratorUnplug;ContextMenu_GeneratorTake;ContextMenu_SafehouseClaim;ContextMenu_RemoveLightbulb;ContextMenu_WallFencing;ContextMenu_MetalShelves;ContextMenu_MetalCounter;ContextMenu_MetalCounterCorner;ContextMenu_SmallLocker;ContextMenu_BigLocker;ContextMenu_Wooden_Wall_Frame;ContextMenu_MetalWallFrame;ContextMenu_MetalFence;ContextMenu_MetalPoleFence;ContextMenu_MetalFenceGate;ContextMenu_WiredFence;ContextMenu_BigWiredFence;ContextMenu_BigMetalFence;ContextMenu_MetalWelding;ContextMenu_Container;ContextMenu_BigMetalFenceGate;ContextMenu_MetalCrate;ContextMenu_Disassemble;ContextMenu_MetalRoof;ContextMenu_MetalBarBarricade;ContextMenu_Compost;ContextMenu_DigGraves;ContextMenu_Misc;ContextMenu_Wooden_Cross;ContextMenu_Stone_Pile;ContextMenu_Wooden_Picket;ContextMenu_Double_Wooden_Door;ContextMenu_Double_Metal_Door;ContextMenu_BigMetalDoubleDoor;ContextMenu_VehicleSiphonGas;ContextMenu_RemoveBrokenGlass;ContextMenu_Remove_curtains,
-	page = ParadiseZ, translation = ParadiseZ_ContextRemoveList,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ContextRemoveList,
 }
 
-option ParadiseZ.isSafeAllowActions 
+option UnwrittenChroniclesZ.isSafeAllowActions 
 {
 	type = boolean, default = false,
-	page = ParadiseZ, translation = ParadiseZ_isSafeAllowActions,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_isSafeAllowActions,
 }
 
-option ParadiseZ.Glytch3rGift  
+option UnwrittenChroniclesZ.Glytch3rGift  
 {
 	type = string, default =  	Base.Lighter;Base.Bleach;Base.BeerBottle;Base.Worm;Base.ChessWhite,
-	page = ParadiseZ, translation = ParadiseZ_Glytch3rGift,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_Glytch3rGift,
 }
 
-option ParadiseZ.HideAvatar 
+option UnwrittenChroniclesZ.HideAvatar 
 {
 	type = boolean, default = true,
-	page = ParadiseZ, translation = ParadiseZ_HideAvatar,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_HideAvatar,
 }
 
-option ParadiseZ.StopSpectateOnScoreboardClose
+option UnwrittenChroniclesZ.StopSpectateOnScoreboardClose
 {
 	type = boolean, default = true,
-	page = ParadiseZ, translation = ParadiseZ_StopSpectateOnScoreboardClose,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_StopSpectateOnScoreboardClose,
 }
 
-option ParadiseZ.AutoInvisible  
+option UnwrittenChroniclesZ.AutoInvisible  
 {
 	type = boolean, default = false,
-	page = ParadiseZ, translation = ParadiseZ_AutoInvisible,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_AutoInvisible,
 }
 
-option ParadiseZ.ReboundSystem  
+option UnwrittenChroniclesZ.ReboundSystem  
 {
 	type = boolean, default = true,
-	page = ParadiseZ, translation = ParadiseZ_ReboundSystem,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ReboundSystem,
 }
-option ParadiseZ.BlockSafehouseVehicles
+option UnwrittenChroniclesZ.BlockSafehouseVehicles
 {
 	type = boolean, default = false,
-	page = ParadiseZ, translation = ParadiseZ_BlockSafehouseVehicles,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_BlockSafehouseVehicles,
 }
-option ParadiseZ.TrailerBrakeFix
+option UnwrittenChroniclesZ.TrailerBrakeFix
 {
 	type = enum, numValues = 3, default = 1,
-	page = ParadiseZ, translation = ParadiseZ_TrailerBrakeFix,
-	valueTranslation = ParadiseZ_TrailerBrakeFix,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_TrailerBrakeFix,
+	valueTranslation = UnwrittenChroniclesZ_TrailerBrakeFix,
 }
-option ParadiseZ.AdminBypassZoneRestrictions
+option UnwrittenChroniclesZ.AdminBypassZoneRestrictions
 {
 	type = boolean, default = true,
-	page = ParadiseZ, translation = ParadiseZ_AdminBypassZoneRestrictions,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_AdminBypassZoneRestrictions,
 }
-option ParadiseZ.canChatRebound  
+option UnwrittenChroniclesZ.canChatRebound  
 {
 	type = boolean, default =  true,
-	page = ParadiseZ, translation = ParadiseZ_canChatRebound,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_canChatRebound,
 }
 
-option ParadiseZ.reboundMsg  
+option UnwrittenChroniclesZ.reboundMsg  
 {
 	type = string, default =  NOT ALLOWED IN THIS ZONE,
-	page = ParadiseZ, translation = ParadiseZ_reboundMsg,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_reboundMsg,
 }
-option ParadiseZ.showTrailingMarkers
+option UnwrittenChroniclesZ.showTrailingMarkers
 {
 	type = boolean, default = false,
-	page = ParadiseZ, translation = ParadiseZ_showTrailingMarkers,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_showTrailingMarkers,
 }
 
-option ParadiseZ.AdminOnlyZoneInfo
+option UnwrittenChroniclesZ.AdminOnlyZoneInfo
 {
 	type = boolean, default = true,
-	page = ParadiseZ, translation = ParadiseZ_AdminOnlyZoneInfo,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_AdminOnlyZoneInfo,
 }
-option ParadiseZ.ShowZoneDrawToNonAdmins
+option UnwrittenChroniclesZ.ShowZoneDrawToNonAdmins
 {
 	type = boolean, default = true,
-	page = ParadiseZ, translation = ParadiseZ_ShowZoneDrawToNonAdmins,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ShowZoneDrawToNonAdmins,
 }
 
 
-option ParadiseZ.Coords 
+option UnwrittenChroniclesZ.Coords 
 {
 	type = string, default = 11641;8324;0, 
-	page = ParadiseZ, translation = ParadiseZ_Coords,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_Coords,
 }
 
-option ParadiseZ.DefaultCageCoords 
+option UnwrittenChroniclesZ.DefaultCageCoords 
 {
 	type = string, default = 5583;12447;0, 
-	page = ParadiseZ, translation = ParadiseZ_DefaultCageCoords,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_DefaultCageCoords,
 }
 
-option ParadiseZ.DefaultCageReturnCoords 
+option UnwrittenChroniclesZ.DefaultCageReturnCoords 
 {
 	type = string, default = 6694;11209;0, 
-	page = ParadiseZ, translation = ParadiseZ_DefaultCageReturnCoords,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_DefaultCageReturnCoords,
 }
 
-option ParadiseZ.ShowPvETag
+option UnwrittenChroniclesZ.ShowPvETag
 {
 	type = boolean, default = true,
-	page = ParadiseZ, translation = ParadiseZ_ShowPvETag,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ShowPvETag,
 }
-option ParadiseZ.TagHandlerRefreshRate
+option UnwrittenChroniclesZ.TagHandlerRefreshRate
 {
 	type = double, min = 0.10, max = 60.00, default = 0.10,
-	page = ParadiseZ, translation = ParadiseZ_TagHandlerRefreshRate,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_TagHandlerRefreshRate,
 }
-option ParadiseZ.TagHandlerVisibilityDistance
+option UnwrittenChroniclesZ.TagHandlerVisibilityDistance
 {
 	type = integer, min = 1, max = 100, default = 40,
-	page = ParadiseZ, translation = ParadiseZ_TagHandlerVisibilityDistance,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_TagHandlerVisibilityDistance,
 }
-option ParadiseZ.isShouldReincarnate
+option UnwrittenChroniclesZ.isShouldReincarnate
 {
     type = boolean, default = true,
-    page = ParadiseZ, translation = ParadiseZ_isShouldReincarnate,
+    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_isShouldReincarnate,
 }
-option ParadiseZ.reloginDelayMins
+option UnwrittenChroniclesZ.reloginDelayMins
 {
     type = integer, min = 0, max = 10080, default = 0,
-    page = ParadiseZ, translation = ParadiseZ_reloginDelayMins,
+    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_reloginDelayMins,
 }
-option ParadiseZ.isSpawnAtDeathLoc
+option UnwrittenChroniclesZ.isSpawnAtDeathLoc
 {
     type = boolean, default = true,
-    page = ParadiseZ, translation = ParadiseZ_isSpawnAtDeathLoc,
+    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_isSpawnAtDeathLoc,
 }
-option ParadiseZ.ReincarnateDeathMessages
+option UnwrittenChroniclesZ.ReincarnateDeathMessages
 {
-    type = string, default = THAT WAS PARADISE.;PARADISE ALWAYS COLLECTS.;ANOTHER SOUL LEAVES PARADISE.;THE CHAIR REMEMBERS.;YOU MADE IT TO PARADISE. BRIEFLY.,
-    page = ParadiseZ, translation = ParadiseZ_ReincarnateDeathMessages,
+    type = string, default = THAT WAS UNWRITTENCHRONICLES.;UNWRITTENCHRONICLES ALWAYS COLLECTS.;ANOTHER SOUL LEAVES UNWRITTENCHRONICLES.;THE CHAIR REMEMBERS.;YOU MADE IT TO UNWRITTENCHRONICLES. BRIEFLY.,
+    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ReincarnateDeathMessages,
 }
-option ParadiseZ.ReincarnateKeepSurvivalTime
+option UnwrittenChroniclesZ.ReincarnateKeepSurvivalTime
 {
     type = boolean, default = false,
-    page = ParadiseZ, translation = ParadiseZ_ReincarnateKeepSurvivalTime,
+    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ReincarnateKeepSurvivalTime,
 }
 
-option ParadiseZ.ShowModdedAdminTag
+option UnwrittenChroniclesZ.ShowModdedAdminTag
 {
 	type = boolean, default = true,
-	page = ParadiseZ, translation = ParadiseZ_ShowModdedAdminTag,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ShowModdedAdminTag,
 }
 
 
-option ParadiseZ.HiderList 
+option UnwrittenChroniclesZ.HiderList 
 {
 	type = string, default = Base.Hat_BalaclavaFull;Base.Hat_BalaclavaFace;Base.WeldingMask,
-	page = ParadiseZ, translation = ParadiseZ_HiderList,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_HiderList,
 }
 
 
-option ParadiseZ.RadSuitList 
+option UnwrittenChroniclesZ.RadSuitList 
 {
 	type = string, default = TheyKnew.MysteriousHazm;Base.HazmatSuit;Base.Hat_NBCmask,
-	page = ParadiseZ, translation = ParadiseZ_RadSuitList,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_RadSuitList,
 }
 
-option ParadiseZ.RadiationBorderSize
+option UnwrittenChroniclesZ.RadiationBorderSize
 {
 	type = double,	 min = 0.00,  max = 100,  default = 15,
-	page = ParadiseZ, translation = ParadiseZ_RadiationBorderSize,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_RadiationBorderSize,
 }
 
 
-option ParadiseZ.RadZoneDmg
+option UnwrittenChroniclesZ.RadZoneDmg
 {
 	type = double,	 min = 0.00,  max = 100,  default = 0.02,
-	page = ParadiseZ, translation = ParadiseZ_RadZoneDmg,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_RadZoneDmg,
 }
 
-option ParadiseZ.RadToModHp
+option UnwrittenChroniclesZ.RadToModHp
 {
 	type = boolean, default = false,
-	page = ParadiseZ, translation = ParadiseZ_RadToModHp,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_RadToModHp,
 }
 
-option ParadiseZ.RadZonePvpOnly
+option UnwrittenChroniclesZ.RadZonePvpOnly
 {
 	type = boolean, default = false,
-	page = ParadiseZ, translation = ParadiseZ_RadZonePvpOnly,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_RadZonePvpOnly,
 }
 
-option ParadiseZ.RadDamageMultiplier
+option UnwrittenChroniclesZ.RadDamageMultiplier
 {
 	type = double, min = 0.00, max = 100, default = 1.0,
-	page = ParadiseZ, translation = ParadiseZ_RadDamageMultiplier,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_RadDamageMultiplier,
 }
 
-option ParadiseZ.RadGlowIndicator
+option UnwrittenChroniclesZ.RadGlowIndicator
 {
 	type = boolean, default = true,
-	page = ParadiseZ, translation = ParadiseZ_RadGlowIndicator,
-}
-
-option ParadiseZ.DuckDropChance
-{
-	type = double,	 min = 0.00,  max = 100,  default = 2,
-	page = ParadiseZ, translation = ParadiseZ_DuckDropChance,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_RadGlowIndicator,
 }
 
 
 
-
-
-option ParadiseZ.BlazeTemp
+option UnwrittenChroniclesZ.BlazeTemp
 {
 	type = double, min = 0.000, max = 3.000, default = 0.250,
-	page = ParadiseZ, translation = ParadiseZ_BlazeTemp,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_BlazeTemp,
 }
 
-option ParadiseZ.FrostTemp
+option UnwrittenChroniclesZ.FrostTemp
 {
 	type = double, min = 0.000, max = 3.000, default = 0.250,
-	page = ParadiseZ, translation = ParadiseZ_FrostTemp,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_FrostTemp,
 }
 
-option ParadiseZ.TempRad
+option UnwrittenChroniclesZ.TempRad
 {
 	type = double, min = 0, max = 1000, default = 5,
-	page = ParadiseZ, translation = ParadiseZ_TempRad,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_TempRad,
 }
 
 
-option ParadiseZ.TempColors
+option UnwrittenChroniclesZ.TempColors
 {
 	type = boolean, default = false,
-	page = ParadiseZ, translation = ParadiseZ_TempColors,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_TempColors,
 }
-option ParadiseZ.TempActive
+option UnwrittenChroniclesZ.TempActive
 {
 	type = boolean, default = true,
-	page = ParadiseZ, translation = ParadiseZ_TempActive,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_TempActive,
 }
 
 
 
-option ParadiseZ.BombInterval
+option UnwrittenChroniclesZ.BombInterval
 {
 	type = integer, min = 1, max = 99999, default = 200,
-	page = ParadiseZ, translation = ParadiseZ_BombInterval,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_BombInterval,
 }
 
-option ParadiseZ.BombChance
+option UnwrittenChroniclesZ.BombChance
 {
 	type = integer, min = 0, max = 100, default = 30,
-	page = ParadiseZ, translation = ParadiseZ_BombChance,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_BombChance,
 }
 
-option ParadiseZ.BombDanger
+option UnwrittenChroniclesZ.BombDanger
 {
 	type = integer, min = 1, max = 100, default = 50,
-	page = ParadiseZ, translation = ParadiseZ_BombDanger,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_BombDanger,
 }
 
-option ParadiseZ.BombRadius
+option UnwrittenChroniclesZ.BombRadius
 {
 	type = integer, min = 1, max = 64, default = 30,
-	page = ParadiseZ, translation = ParadiseZ_BombRadius,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_BombRadius,
 }
 
-option ParadiseZ.BombFire
+option UnwrittenChroniclesZ.BombFire
 {
 	type = boolean, default = true,
-	page = ParadiseZ, translation = ParadiseZ_BombFire,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_BombFire,
 }
 
-option ParadiseZ.BombIndoor
+option UnwrittenChroniclesZ.BombIndoor
 {
 	type = boolean, default = false,
-	page = ParadiseZ, translation = ParadiseZ_BombIndoor,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_BombIndoor,
 }
 
-option ParadiseZ.BombDamage
+option UnwrittenChroniclesZ.BombDamage
 {
 	type = double, min = 0.000, max = 100.000, default = 0.000,
-	page = ParadiseZ, translation = ParadiseZ_BombDamage,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_BombDamage,
 }
 
-option ParadiseZ.BombFall
+option UnwrittenChroniclesZ.BombFall
 {
 	type = boolean, default = true,
-	page = ParadiseZ, translation = ParadiseZ_BombFall,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_BombFall,
 }
 
-option ParadiseZ.ScoreboardSlowerRefresh
+option UnwrittenChroniclesZ.ScoreboardSlowerRefresh
 {
 	type = boolean, default = false,
-	page = ParadiseZ, translation = ParadiseZ_ScoreboardSlowerRefresh,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ScoreboardSlowerRefresh,
 }
 
 
@@ -383,163 +375,163 @@ option ParadiseZ.ScoreboardSlowerRefresh
 
 
 
-option ParadiseZpvp.PvPInjuryChance
+option UnwrittenChroniclesZpvp.PvPInjuryChance
 {
 	type = double,	 min = 0,  max = 100,  default = 10,
-	page = ParadiseZpvp, translation = ParadiseZpvp_PvPInjuryChance,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_PvPInjuryChance,
 }
 
-option ParadiseZpvp.CustomPvP
+option UnwrittenChroniclesZpvp.CustomPvP
 {
 	type = boolean, default = true,
-	page = ParadiseZpvp, translation = ParadiseZpvp_CustomPvP,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_CustomPvP,
 }
 
-option ParadiseZpvp.VanillaNonPvpZone
+option UnwrittenChroniclesZpvp.VanillaNonPvpZone
 {
 	type = boolean, default = false,
-	page = ParadiseZpvp, translation = ParadiseZpvp_VanillaNonPvpZone,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_VanillaNonPvpZone,
 }
 
-option ParadiseZpvp.ExileCoords 
+option UnwrittenChroniclesZpvp.ExileCoords 
 {
 	type = string, default = 11641;8324;0, 
-	page = ParadiseZpvp, translation = ParadiseZpvp_ExileCoords,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_ExileCoords,
 }
 
-option ParadiseZpvp.HitFlashDecay
+option UnwrittenChroniclesZpvp.HitFlashDecay
 {
 	type = double,	 min = 0.000,  max = 5,  default = 1.8,
-	page = ParadiseZpvp, translation = ParadiseZpvp_HitFlashDecay,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_HitFlashDecay,
 }
 
-option ParadiseZpvp.LifeBarRecovery
+option UnwrittenChroniclesZpvp.LifeBarRecovery
 {
 	type = string, default =  0.005,
-	page = ParadiseZpvp, translation = ParadiseZpvp_LifeBarRecovery,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_LifeBarRecovery,
 }
 
-option ParadiseZpvp.InjuryDrain
+option UnwrittenChroniclesZpvp.InjuryDrain
 {
 	type = string, default =  0.001,
-	page = ParadiseZpvp, translation = ParadiseZpvp_InjuryDrain,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_InjuryDrain,
 }
 
-option ParadiseZpvp.MedkitHeal
+option UnwrittenChroniclesZpvp.MedkitHeal
 {
 	type = double,	 min = 0.00,  max = 100,  default = 50,
-	page = ParadiseZpvp, translation = ParadiseZpvp_MedkitHeal,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_MedkitHeal,
 }
 
 
-option ParadiseZpvp.teleportPvpDeath
+option UnwrittenChroniclesZpvp.teleportPvpDeath
 {
 	type = boolean, default = true,
-	page = ParadiseZpvp, translation = ParadiseZpvp_teleportPvpDeath,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_teleportPvpDeath,
 }
 
-option ParadiseZpvp.pvpDmgMult
+option UnwrittenChroniclesZpvp.pvpDmgMult
 {
 	type = double,	 min = 0.00,  max = 100,  default = 5,
-	page = ParadiseZpvp, translation = ParadiseZpvp_pvpDmgMult,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_pvpDmgMult,
 }
 
-option ParadiseZpvp.pvpStaggerChance
+option UnwrittenChroniclesZpvp.pvpStaggerChance
 {
 	type = double,	 min = 0.00,  max = 100,  default = 40,
-	page = ParadiseZpvp, translation = ParadiseZpvp_pvpStaggerChance,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_pvpStaggerChance,
 }
 
 
-option ParadiseZpvp.AngleFalloff
+option UnwrittenChroniclesZpvp.AngleFalloff
 {
 	type = boolean, default = true,
-	page = ParadiseZpvp, translation = ParadiseZpvp_AngleFalloff,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_AngleFalloff,
 }
 
-option ParadiseZpvp.GunUpdater
+option UnwrittenChroniclesZpvp.GunUpdater
 {
 	type = boolean, default = true,
-	page = ParadiseZpvp, translation = ParadiseZpvp_GunUpdater,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_GunUpdater,
 }
 
-option ParadiseZpvp.GunVersionKey
+option UnwrittenChroniclesZpvp.GunVersionKey
 {
 	type = string, default = adfawfq3,
-	page = ParadiseZpvp, translation = ParadiseZpvp_GunVersionKey,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_GunVersionKey,
 }
-option ParadiseZpvp.GunTooltip
+option UnwrittenChroniclesZpvp.GunTooltip
 {
-	type = string, default = Updated Paradise Server Gun,
-	page = ParadiseZpvp, translation = ParadiseZpvp_GunTooltip,
+	type = string, default = Updated UnwrittenChronicles Server Gun,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_GunTooltip,
 }
 
-option ParadiseZpvp.ShotgunList 
+option UnwrittenChroniclesZpvp.ShotgunList 
 {
 	type = string, default = Base.Shotgun;Base.Spas12;Base.Spas12Folded;Base.ShotgunSemi;Base.Shotgun2;Base.ShotgunSawnoff;Base.ShotgunSawnoffNoStock;Base.DoubleBarrelShotgun;Base.DoubleBarrelShotgunSawnoff;Base.DoubleBarrelShotgunSawnoffNoStock;SpoonEngineerStuff.ScrappyBlunderbuss;Base.AssaultRifleMasterkeyShotgun;Base.M2400_Shotgun,
-	page = ParadiseZpvp, translation = ParadiseZpvp_ShotgunList,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_ShotgunList,
 }
 
-option ParadiseZpvp.PerkModifierShotgun
+option UnwrittenChroniclesZpvp.PerkModifierShotgun
 {
 	type = string, default = 0.002,
-	page = ParadiseZpvp, translation = ParadiseZpvp_PerkModifierShotgun,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_PerkModifierShotgun,
 }
-option ParadiseZpvp.PerkModifierRifle
+option UnwrittenChroniclesZpvp.PerkModifierRifle
 {
 	type = string,  default = 0.001,
-	page = ParadiseZpvp, translation = ParadiseZpvp_PerkModifierRifle,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_PerkModifierRifle,
 }
 
-option ParadiseZpvp.PerkModifierPistol
+option UnwrittenChroniclesZpvp.PerkModifierPistol
 {
 	type = string,  default = 0.001,
-	page = ParadiseZpvp, translation = ParadiseZpvp_PerkModifierPistol,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_PerkModifierPistol,
 }
 
 
-option ParadiseZpvp.MinAngleShotgun
+option UnwrittenChroniclesZpvp.MinAngleShotgun
 {
 	type = double,	 min = 0.00,  max = 100,  default = 0.99,
-	page = ParadiseZpvp, translation = ParadiseZpvp_MinAngleShotgun,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_MinAngleShotgun,
 }
 
-option ParadiseZpvp.MinAngleRifle
+option UnwrittenChroniclesZpvp.MinAngleRifle
 {
 	type = double,	 min = 0.00,  max = 100,  default = 0.999,
-	page = ParadiseZpvp, translation = ParadiseZpvp_MinAngleRifle,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_MinAngleRifle,
 }
 
-option ParadiseZpvp.MinAnglePistol
+option UnwrittenChroniclesZpvp.MinAnglePistol
 {
 	type = double,	 min = 0.00,  max = 100,  default = 0.999,
-	page = ParadiseZpvp, translation = ParadiseZpvp_MinAnglePistol,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_MinAnglePistol,
 }
 
 
 
-option ParadiseZpvp.ShotgunPvpDmg
+option UnwrittenChroniclesZpvp.ShotgunPvpDmg
 {
 	type = double,	 min = 0.00,  max = 100,  default = 25,
-	page = ParadiseZpvp, translation = ParadiseZpvp_ShotgunPvpDmg,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_ShotgunPvpDmg,
 }
 
-option ParadiseZpvp.RiflePvpDmg
+option UnwrittenChroniclesZpvp.RiflePvpDmg
 {
 	type = double,	 min = 0.00,  max = 100,  default = 20,
-	page = ParadiseZpvp, translation = ParadiseZpvp_RiflePvpDmg,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_RiflePvpDmg,
 }
 
-option ParadiseZpvp.PistolPvpDmg
+option UnwrittenChroniclesZpvp.PistolPvpDmg
 {
 	type = double,	 min = 0.00,  max = 100,  default = 15,
-	page = ParadiseZpvp, translation = ParadiseZpvp_PistolPvpDmg,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_PistolPvpDmg,
 }
 
-option ParadiseZpvp.MeleePvpDmg
+option UnwrittenChroniclesZpvp.MeleePvpDmg
 {
 	type = double,	 min = 0.00,  max = 100,  default = 10,
-	page = ParadiseZpvp, translation = ParadiseZpvp_UnarmedPvpDmg,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_UnarmedPvpDmg,
 }
 
 
@@ -603,373 +595,373 @@ option TheRange.ExchangePercent
 
 
 
-option ParadiseZcolor.Outside
+option UnwrittenChroniclesZcolor.Outside
 {
     type = enum, numValues = 11, default = 9,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_Outside,
-    valueTranslation = ParadiseZcolor_Outside,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_Outside,
+    valueTranslation = UnwrittenChroniclesZcolor_Outside,
 }
 
-option ParadiseZcolor.NonPvp
+option UnwrittenChroniclesZcolor.NonPvp
 {
     type = enum, numValues = 11, default = 5,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_NonPvp,
-    valueTranslation = ParadiseZcolor_NonPvp,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_NonPvp,
+    valueTranslation = UnwrittenChroniclesZcolor_NonPvp,
 }
 
-option ParadiseZcolor.PvP
+option UnwrittenChroniclesZcolor.PvP
 {
     type = enum, numValues = 11, default = 2,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_PvP,
-    valueTranslation = ParadiseZcolor_PvP,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_PvP,
+    valueTranslation = UnwrittenChroniclesZcolor_PvP,
 }
 
-option ParadiseZcolor.Blocked
+option UnwrittenChroniclesZcolor.Blocked
 {
     type = enum, numValues = 11, default = 8,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_Blocked,
-    valueTranslation = ParadiseZcolor_Blocked,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_Blocked,
+    valueTranslation = UnwrittenChroniclesZcolor_Blocked,
 }
 
-option ParadiseZcolor.Protected
+option UnwrittenChroniclesZcolor.Protected
 {
     type = enum, numValues = 11, default = 1,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_Protected,
-    valueTranslation = ParadiseZcolor_Protected,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_Protected,
+    valueTranslation = UnwrittenChroniclesZcolor_Protected,
 }
 
-option ParadiseZcolor.Radiation
+option UnwrittenChroniclesZcolor.Radiation
 {
     type = enum, numValues = 11, default = 2,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_Radiation,
-    valueTranslation = ParadiseZcolor_Radiation,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_Radiation,
+    valueTranslation = UnwrittenChroniclesZcolor_Radiation,
 }
 
-option ParadiseZcolor.Hunt
+option UnwrittenChroniclesZcolor.Hunt
 {
     type = enum, numValues = 11, default = 3,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_Hunt,
-    valueTranslation = ParadiseZcolor_Hunt,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_Hunt,
+    valueTranslation = UnwrittenChroniclesZcolor_Hunt,
 }
 
-option ParadiseZcolor.Blaze
+option UnwrittenChroniclesZcolor.Blaze
 {
     type = enum, numValues = 11, default = 2,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_Blaze,
-    valueTranslation = ParadiseZcolor_Blaze,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_Blaze,
+    valueTranslation = UnwrittenChroniclesZcolor_Blaze,
 }
 
-option ParadiseZcolor.Frost
+option UnwrittenChroniclesZcolor.Frost
 {
     type = enum, numValues = 11, default = 6,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_Frost,
-    valueTranslation = ParadiseZcolor_Frost,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_Frost,
+    valueTranslation = UnwrittenChroniclesZcolor_Frost,
 }
 
-option ParadiseZcolor.Bomb
+option UnwrittenChroniclesZcolor.Bomb
 {
     type = enum, numValues = 11, default = 7,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_Bomb,
-    valueTranslation = ParadiseZcolor_Bomb,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_Bomb,
+    valueTranslation = UnwrittenChroniclesZcolor_Bomb,
 }
 
-option ParadiseZcolor.MineField
+option UnwrittenChroniclesZcolor.MineField
 {
     type = enum, numValues = 11, default = 2,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_MineField,
-    valueTranslation = ParadiseZcolor_MineField,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_MineField,
+    valueTranslation = UnwrittenChroniclesZcolor_MineField,
 }
 
-option ParadiseZcolor.NoCamp
+option UnwrittenChroniclesZcolor.NoCamp
 {
     type = enum, numValues = 11, default = 1,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_NoCamp,
-    valueTranslation = ParadiseZcolor_NoCamp,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_NoCamp,
+    valueTranslation = UnwrittenChroniclesZcolor_NoCamp,
 }
 
-option ParadiseZcolor.NoFire
+option UnwrittenChroniclesZcolor.NoFire
 {
     type = enum, numValues = 11, default = 3,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_NoFire,
-    valueTranslation = ParadiseZcolor_NoFire,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_NoFire,
+    valueTranslation = UnwrittenChroniclesZcolor_NoFire,
 }
 
-option ParadiseZcolor.Cage
+option UnwrittenChroniclesZcolor.Cage
 {
     type = enum, numValues = 11, default = 7,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_Cage,
-    valueTranslation = ParadiseZcolor_Cage,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_Cage,
+    valueTranslation = UnwrittenChroniclesZcolor_Cage,
 }
 
-option ParadiseZcolor.Party
+option UnwrittenChroniclesZcolor.Party
 {
     type = enum, numValues = 11, default = 4,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_Party,
-    valueTranslation = ParadiseZcolor_Party,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_Party,
+    valueTranslation = UnwrittenChroniclesZcolor_Party,
 }
 
-option ParadiseZcolor.Rally
+option UnwrittenChroniclesZcolor.Rally
 {
     type = enum, numValues = 11, default = 5,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_Rally,
-    valueTranslation = ParadiseZcolor_Rally,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_Rally,
+    valueTranslation = UnwrittenChroniclesZcolor_Rally,
 }
 
-option ParadiseZcolor.Special
+option UnwrittenChroniclesZcolor.Special
 {
     type = enum, numValues = 11, default = 10,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_Special,
-    valueTranslation = ParadiseZcolor_Special,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_Special,
+    valueTranslation = UnwrittenChroniclesZcolor_Special,
 }
 
-option ParadiseZcolor.Trade
+option UnwrittenChroniclesZcolor.Trade
 {
     type = enum, numValues = 11, default = 6,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_Trade,
-    valueTranslation = ParadiseZcolor_Trade,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_Trade,
+    valueTranslation = UnwrittenChroniclesZcolor_Trade,
 }
 
-option ParadiseZcolor.Sprint
+option UnwrittenChroniclesZcolor.Sprint
 {
     type = enum, numValues = 11, default = 9,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_Sprint,
-    valueTranslation = ParadiseZcolor_Sprint,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_Sprint,
+    valueTranslation = UnwrittenChroniclesZcolor_Sprint,
 }
 
-option ParadiseZcolor.Typeless
+option UnwrittenChroniclesZcolor.Typeless
 {
     type = enum, numValues = 11, default = 6,
-    page = ParadiseZcolor,
-    translation = ParadiseZcolor_Typeless,
-    valueTranslation = ParadiseZcolor_Typeless,
+    page = UnwrittenChroniclesZcolor,
+    translation = UnwrittenChroniclesZcolor_Typeless,
+    valueTranslation = UnwrittenChroniclesZcolor_Typeless,
 }
 
 
-option ParadiseZmapVisual.offsetX
+option UnwrittenChroniclesZmapVisual.offsetX
 {
 	type = double,	 min = 0,  max = 999999,  default = 32,
-	page = ParadiseZmapVisual, translation = ParadiseZmapVisual_offsetX,
+	page = UnwrittenChroniclesZmapVisual, translation = UnwrittenChroniclesZmapVisual_offsetX,
 }
-option ParadiseZmapVisual.offsetY
+option UnwrittenChroniclesZmapVisual.offsetY
 {
 	type = double,	 min = 0,  max = 999999,  default = 42,
-	page = ParadiseZmapVisual, translation = ParadiseZmapVisual_offsetY,
+	page = UnwrittenChroniclesZmapVisual, translation = UnwrittenChroniclesZmapVisual_offsetY,
 }
-option ParadiseZmapVisual.colR
+option UnwrittenChroniclesZmapVisual.colR
 {
 	type = double,	 min = 0.00,  max = 1,  default = 0.4,
-	page = ParadiseZmapVisual, translation = ParadiseZmapVisual_colR,
+	page = UnwrittenChroniclesZmapVisual, translation = UnwrittenChroniclesZmapVisual_colR,
 }
-option ParadiseZmapVisual.colG
+option UnwrittenChroniclesZmapVisual.colG
 {
 	type = double,	 min = 0.00,  max = 1,  default = 0,
-	page = ParadiseZmapVisual, translation = ParadiseZmapVisual_colG,
+	page = UnwrittenChroniclesZmapVisual, translation = UnwrittenChroniclesZmapVisual_colG,
 }
-option ParadiseZmapVisual.colB
+option UnwrittenChroniclesZmapVisual.colB
 {	
 	type = double,	 min = 0.00,  max = 1,  default = 0,
-	page = ParadiseZmapVisual, translation = ParadiseZmapVisual_colB,
+	page = UnwrittenChroniclesZmapVisual, translation = UnwrittenChroniclesZmapVisual_colB,
 
 }
-option ParadiseZmapVisual.isInvertedX
+option UnwrittenChroniclesZmapVisual.isInvertedX
 {	
 	type = boolean, default = true,
-	page = ParadiseZmapVisual, translation = ParadiseZmapVisual_isInvertedX,
+	page = UnwrittenChroniclesZmapVisual, translation = UnwrittenChroniclesZmapVisual_isInvertedX,
 
 }
-option ParadiseZmapVisual.isInvertedY
+option UnwrittenChroniclesZmapVisual.isInvertedY
 {	
 	type = boolean, default = true,
-	page = ParadiseZmapVisual, translation = ParadiseZmapVisual_isInvertedY,
+	page = UnwrittenChroniclesZmapVisual, translation = UnwrittenChroniclesZmapVisual_isInvertedY,
 
 }
 
 
-option ParadiseZ.AutoFarmEnabled
+option UnwrittenChroniclesZ.AutoFarmEnabled
 {
     type = boolean, default = true,
-    page = ParadiseZ_AutoFarm, translation = ParadiseZ_AutoFarmEnabled,
+    page = UnwrittenChroniclesZ_AutoFarm, translation = UnwrittenChroniclesZ_AutoFarmEnabled,
 }
 
-option ParadiseZ.AutoFarmCropRadius
+option UnwrittenChroniclesZ.AutoFarmCropRadius
 {
     type = enum, numValues = 3, default = 2,
-    page = ParadiseZ_AutoFarm, translation = ParadiseZ_AutoFarmCropRadius,
-    valueTranslation = ParadiseZ_AutoFarmCropRadius,
+    page = UnwrittenChroniclesZ_AutoFarm, translation = UnwrittenChroniclesZ_AutoFarmCropRadius,
+    valueTranslation = UnwrittenChroniclesZ_AutoFarmCropRadius,
 }
 
-option ParadiseZ.AutoFarmWaterSourceRadius
+option UnwrittenChroniclesZ.AutoFarmWaterSourceRadius
 {
     type = integer, min = 5, max = 25, default = 15,
-    page = ParadiseZ_AutoFarm, translation = ParadiseZ_AutoFarmWaterSourceRadius,
+    page = UnwrittenChroniclesZ_AutoFarm, translation = UnwrittenChroniclesZ_AutoFarmWaterSourceRadius,
 }
 
-option ParadiseZ.AutoFarmWaterTileFallback
+option UnwrittenChroniclesZ.AutoFarmWaterTileFallback
 {
     type = boolean, default = true,
-    page = ParadiseZ_AutoFarm, translation = ParadiseZ_AutoFarmWaterTileFallback,
+    page = UnwrittenChroniclesZ_AutoFarm, translation = UnwrittenChroniclesZ_AutoFarmWaterTileFallback,
 }
 
-option ParadiseZ.AutoFarmDisableAutoReplant
+option UnwrittenChroniclesZ.AutoFarmDisableAutoReplant
 {
     type = boolean, default = false,
-    page = ParadiseZ_AutoFarm, translation = ParadiseZ_AutoFarmDisableAutoReplant,
+    page = UnwrittenChroniclesZ_AutoFarm, translation = UnwrittenChroniclesZ_AutoFarmDisableAutoReplant,
 }
 
-option ParadiseZ.AutoFarmDisableAutoDig
+option UnwrittenChroniclesZ.AutoFarmDisableAutoDig
 {
     type = boolean, default = false,
-    page = ParadiseZ_AutoFarm, translation = ParadiseZ_AutoFarmDisableAutoDig,
+    page = UnwrittenChroniclesZ_AutoFarm, translation = UnwrittenChroniclesZ_AutoFarmDisableAutoDig,
 }
 
-option ParadiseZ.AutoFarmDisableAutoTreat
+option UnwrittenChroniclesZ.AutoFarmDisableAutoTreat
 {
     type = boolean, default = false,
-    page = ParadiseZ_AutoFarm, translation = ParadiseZ_AutoFarmDisableAutoTreat,
+    page = UnwrittenChroniclesZ_AutoFarm, translation = UnwrittenChroniclesZ_AutoFarmDisableAutoTreat,
 }
 
-option ParadiseZ.AutoFarmDisableAutoHarvest
+option UnwrittenChroniclesZ.AutoFarmDisableAutoHarvest
 {
     type = boolean, default = false,
-    page = ParadiseZ_AutoFarm, translation = ParadiseZ_AutoFarmDisableAutoHarvest,
+    page = UnwrittenChroniclesZ_AutoFarm, translation = UnwrittenChroniclesZ_AutoFarmDisableAutoHarvest,
 }
 
-option ParadiseZ.AutoFarmDisableAutoClearReceding
+option UnwrittenChroniclesZ.AutoFarmDisableAutoClearReceding
 {
     type = boolean, default = false,
-    page = ParadiseZ_AutoFarm, translation = ParadiseZ_AutoFarmDisableAutoClearReceding,
+    page = UnwrittenChroniclesZ_AutoFarm, translation = UnwrittenChroniclesZ_AutoFarmDisableAutoClearReceding,
 }
 
-option ParadiseZ.DeadTrackerCorpseColorR
+option UnwrittenChroniclesZ.DeadTrackerCorpseColorR
 {
     type = double, min = 0.00, max = 1.00, default = 0.82,
-    page = ParadiseZ, translation = ParadiseZ_DeadTrackerCorpseColorR,
+    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_DeadTrackerCorpseColorR,
 }
 
-option ParadiseZ.DeadTrackerCorpseColorG
+option UnwrittenChroniclesZ.DeadTrackerCorpseColorG
 {
     type = double, min = 0.00, max = 1.00, default = 0.18,
-    page = ParadiseZ, translation = ParadiseZ_DeadTrackerCorpseColorG,
+    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_DeadTrackerCorpseColorG,
 }
 
-option ParadiseZ.DeadTrackerCorpseColorB
+option UnwrittenChroniclesZ.DeadTrackerCorpseColorB
 {
     type = double, min = 0.00, max = 1.00, default = 1.00,
-    page = ParadiseZ, translation = ParadiseZ_DeadTrackerCorpseColorB,
+    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_DeadTrackerCorpseColorB,
 }
 
-option ParadiseZ.DeadTrackerZombieColorR
+option UnwrittenChroniclesZ.DeadTrackerZombieColorR
 {
     type = double, min = 0.00, max = 1.00, default = 0.58,
-    page = ParadiseZ, translation = ParadiseZ_DeadTrackerZombieColorR,
+    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_DeadTrackerZombieColorR,
 }
 
-option ParadiseZ.DeadTrackerZombieColorG
+option UnwrittenChroniclesZ.DeadTrackerZombieColorG
 {
     type = double, min = 0.00, max = 1.00, default = 0.08,
-    page = ParadiseZ, translation = ParadiseZ_DeadTrackerZombieColorG,
+    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_DeadTrackerZombieColorG,
 }
 
-option ParadiseZ.DeadTrackerZombieColorB
+option UnwrittenChroniclesZ.DeadTrackerZombieColorB
 {
     type = double, min = 0.00, max = 1.00, default = 0.78,
-    page = ParadiseZ, translation = ParadiseZ_DeadTrackerZombieColorB,
+    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_DeadTrackerZombieColorB,
 }
 
-option ParadiseZ.FactionInactiveDays
+option UnwrittenChroniclesZ.FactionInactiveDays
 {
     type = integer, min = 1, max = 3650, default = 30,
-    page = ParadiseZ, translation = ParadiseZ_FactionInactiveDays,
+    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_FactionInactiveDays,
 }
 
-option ParadiseZ.FactionActivityTracksMembers
+option UnwrittenChroniclesZ.FactionActivityTracksMembers
 {
     type = boolean, default = false,
-    page = ParadiseZ, translation = ParadiseZ_FactionActivityTracksMembers,
+    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_FactionActivityTracksMembers,
 }
 
-option ParadiseZ.PlayerEconomyEnabled
+option UnwrittenChroniclesZ.PlayerEconomyEnabled
 {
     type = boolean, default = true,
-    page = ParadiseEconomy, translation = ParadiseZ_PlayerEconomyEnabled,
+    page = UnwrittenChroniclesEconomy, translation = UnwrittenChroniclesZ_PlayerEconomyEnabled,
 }
 
-option ParadiseZ.PlayerEconomyTradeZoneOnly
+option UnwrittenChroniclesZ.PlayerEconomyTradeZoneOnly
 {
     type = boolean, default = true,
-    page = ParadiseEconomy, translation = ParadiseZ_PlayerEconomyTradeZoneOnly,
+    page = UnwrittenChroniclesEconomy, translation = UnwrittenChroniclesZ_PlayerEconomyTradeZoneOnly,
 }
 
-option ParadiseZ.PlayerShopTaxPercent
+option UnwrittenChroniclesZ.PlayerShopTaxPercent
 {
     type = double, min = 0.00, max = 100.00, default = 5.00,
-    page = ParadiseEconomy, translation = ParadiseZ_PlayerShopTaxPercent,
+    page = UnwrittenChroniclesEconomy, translation = UnwrittenChroniclesZ_PlayerShopTaxPercent,
 }
 
-option ParadiseZ.ServerStartJimoleon
+option UnwrittenChroniclesZ.ServerStartUnbux
 {
     type = integer, min = 0, max = 2147483647, default = 1000000,
-    page = ParadiseEconomy, translation = ParadiseZ_ServerStartJimoleon,
+    page = UnwrittenChroniclesEconomy, translation = UnwrittenChroniclesZ_ServerStartUnbux,
 }
 
-option ParadiseZ.ServerStartParadisium
+option UnwrittenChroniclesZ.ServerStartSurvivorVoucher
 {
     type = integer, min = 0, max = 2147483647, default = 0,
-    page = ParadiseEconomy, translation = ParadiseZ_ServerStartParadisium,
+    page = UnwrittenChroniclesEconomy, translation = UnwrittenChroniclesZ_ServerStartSurvivorVoucher,
 }
 
-option ParadiseZ.MerchantLeaseDays
+option UnwrittenChroniclesZ.MerchantLeaseDays
 {
     type = integer, min = 0, max = 365, default = 7,
-    page = ParadiseEconomy, translation = ParadiseZ_MerchantLeaseDays,
+    page = UnwrittenChroniclesEconomy, translation = UnwrittenChroniclesZ_MerchantLeaseDays,
 }
 
-option ParadiseZ.ProductionDiagnostics
+option UnwrittenChroniclesZ.ProductionDiagnostics
 {
     type = boolean, default = false,
-    page = ParadiseZ, translation = ParadiseZ_ProductionDiagnostics,
+    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ProductionDiagnostics,
 }
 
-option ParadiseZ.LifeProfileCount
+option UnwrittenChroniclesZ.LifeProfileCount
 {
     type = integer, min = 1, max = 32, default = 3,
-    page = ParadiseZ, translation = ParadiseZ_LifeProfileCount,
+    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_LifeProfileCount,
 }
-option ParadiseZ.LifeProfileSaveSeconds
+option UnwrittenChroniclesZ.LifeProfileSaveSeconds
 {
     type = integer, min = 10, max = 300, default = 30,
-    page = ParadiseZ, translation = ParadiseZ_LifeProfileSaveSeconds,
+    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_LifeProfileSaveSeconds,
 }
 
-option ParadiseZpvp.AimZMax
+option UnwrittenChroniclesZpvp.AimZMax
 {
 	type = integer,	 min = 0,  max = 4,  default = 2,
-	page = ParadiseZpvp, translation = ParadiseZpvp_AimZMax,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_AimZMax,
 }
 
-option ParadiseZpvp.AimZRequireSight
+option UnwrittenChroniclesZpvp.AimZRequireSight
 {
 	type = boolean, default = true,
-	page = ParadiseZpvp, translation = ParadiseZpvp_AimZRequireSight,
+	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_AimZRequireSight,
 }
 option SquadManager.SquadSystemEnabled
 {
@@ -1019,8 +1011,8 @@ option SquadManager.TargetTagDuration
 	page = SquadManager, translation = SquadManager_TargetTagDuration,
 }
 
-option ParadiseZ.ApplyItemEditorPatch
+option UnwrittenChroniclesZ.ApplyItemEditorPatch
 {
 	type = boolean, default = true,
-	page = ParadiseZ, translation = ParadiseZ_ApplyItemEditorPatch,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ApplyItemEditorPatch,
 }

@@ -1,0 +1,48 @@
+module UnwrittenChroniclesZ
+{
+    model UnbuxCoin
+    {
+        mesh = WorldItems/Coin,
+        texture = WorldItems/UnbuxCoin,
+        scale = 0.125,
+        attachment world
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    model SurvivorVoucherCoin
+    {
+        mesh = WorldItems/Coin,
+        texture = WorldItems/SurvivorVoucherCoin,
+        scale = 0.125,
+        attachment world
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+
+    item UnbuxCoin
+    {
+        DisplayName = Unbux,
+        DisplayCategory = Memento,
+        ItemType = base:normal,
+        Weight = 0.05,
+        Icon = UnbuxCoin,
+        WorldStaticModel = UnbuxCoin,
+        Tags = base:hasmetal;base:fitswallet,
+    }
+
+    item SurvivorVoucherCoin
+    {
+        DisplayName = Survivor Voucher,
+        DisplayCategory = Memento,
+        ItemType = base:normal,
+        Weight = 0.05,
+        Icon = SurvivorVoucherCoin,
+        WorldStaticModel = SurvivorVoucherCoin,
+        Tags = base:hasmetal;base:fitswallet,
+    }
+}

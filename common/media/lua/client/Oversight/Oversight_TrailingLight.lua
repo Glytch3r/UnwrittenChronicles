@@ -1,19 +1,19 @@
--- Restore controls delegate to the owner's ParadiseZ_42 renderer.
-ParadiseZ = ParadiseZ or {}
-function ParadiseZ.isTrailingLightMode(pl)
+-- Restore controls delegate to the owner's UnwrittenChroniclesZ_42 renderer.
+UnwrittenChroniclesZ = UnwrittenChroniclesZ or {}
+function UnwrittenChroniclesZ.isTrailingLightMode(pl)
     pl = pl or getPlayer()
-    local tl = ParadiseZTrailingLights
+    local tl = UnwrittenChroniclesZTrailingLights
     return pl and tl and tl.getState(pl:getPlayerNum()).enabled == true or false
 end
-function ParadiseZ.setTrailingLightMode(activate, pl)
+function UnwrittenChroniclesZ.setTrailingLightMode(activate, pl)
     pl = pl or getPlayer()
-    if not pl or not pl:isAlive() or not ParadiseRestore.isAdm(pl) then return end
-    local tl = ParadiseZTrailingLights
+    if not pl or not pl:isAlive() or not UnwrittenChroniclesRestore.isAdm(pl) then return end
+    local tl = UnwrittenChroniclesZTrailingLights
     if not tl or activate == nil then return end
     tl.getState(pl:getPlayerNum()).enabled = activate == true
     tl.onLocalStateChanged(pl:getPlayerNum())
 end
-function ParadiseZ.toggleTrailingLightMode(pl)
+function UnwrittenChroniclesZ.toggleTrailingLightMode(pl)
     pl = pl or getPlayer()
-    ParadiseZ.setTrailingLightMode(not ParadiseZ.isTrailingLightMode(pl), pl)
+    UnwrittenChroniclesZ.setTrailingLightMode(not UnwrittenChroniclesZ.isTrailingLightMode(pl), pl)
 end

@@ -218,7 +218,7 @@ function P.Window:prerender()
     local th = self:titleBarHeight()
     local squad = SquadManager.getSquad()
     local line = self:status()
-    self:drawText(ParadiseZ and ParadiseZ.fitText and ParadiseZ.fitText(line, self.width - 20, UIFont.Small) or line,
+    self:drawText(UnwrittenChroniclesZ and UnwrittenChroniclesZ.fitText and UnwrittenChroniclesZ.fitText(line, self.width - 20, UIFont.Small) or line,
         10, th + 8, 1, 0.92, 0.6, 1, UIFont.Small)
 
     local leaderUser = squad and SquadManager.leaderUser(squad) or nil

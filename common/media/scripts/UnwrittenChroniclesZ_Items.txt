@@ -1,0 +1,48 @@
+module UnwrittenChroniclesZ
+{
+    model MedkitPvP_Ground
+    {
+        mesh = WorldItems/Clothing/DuffelBag_Ground,
+        texture = WorldItems/MedkitPvP,
+        scale = 0.3,
+    }
+
+    model TheRangeCard
+    {
+        mesh = WorldItems/CreditCard,
+        texture = WorldItems/TheRangeCard,
+        scale = 0.6,
+    }
+
+    
+
+    item MedkitPvP
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 0.3,
+        Icon = MedkitPvP,
+        WorldStaticModel = MedkitPvP_Ground,
+    }
+
+    
+
+    item TheRangeCard
+    {
+        DisplayCategory = Junk,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = TheRangeCard,
+        WorldStaticModel = TheRangeCard,
+    }
+
+
+    
+
+    
+    
+
+    
+
+
+}

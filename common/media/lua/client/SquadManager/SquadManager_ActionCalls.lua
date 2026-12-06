@@ -296,7 +296,7 @@ function A.receive(args)
     if type(args) ~= "table" then return end
     local entry = SquadManager.actionCallByIndex(tonumber(args.index))
     if not entry then return end
-    SquadManager.playSound(args.leader and "ParadiseRestore_Squad_Ping_1" or "ParadiseRestore_Squad_Ping_2")
+    SquadManager.playSound(args.leader and "UnwrittenChroniclesRestore_Squad_Ping_1" or "UnwrittenChroniclesRestore_Squad_Ping_2")
     local name = tostring(args.user or "")
     A.addAnnouncement(name .. ": " .. entry.label,
         args.leader and SquadManager.colors.leader or SquadManager.colors.squad)

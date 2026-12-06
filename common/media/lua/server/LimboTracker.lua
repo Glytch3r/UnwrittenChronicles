@@ -1,8 +1,8 @@
 if isClient() then return end
 
 LimboTracker = LimboTracker or {}
-LimboTracker.Module = "ParadiseLimbo"
-LimboTracker.StoreName = "ParadiseLimboTracker"
+LimboTracker.Module = "UnwrittenChroniclesLimbo"
+LimboTracker.StoreName = "UnwrittenChroniclesLimboTracker"
 
 function LimboTracker.getStore()
     local store = ModData.getOrCreate(LimboTracker.StoreName)
@@ -115,7 +115,7 @@ end
 
 function LimboTracker.writeLog(record)
     if not record then return false end
-    local path = "ParadiseLimboTracker/" .. os.date("%Y-%m-%d") .. ".log"
+    local path = "UnwrittenChroniclesLimboTracker/" .. os.date("%Y-%m-%d") .. ".log"
     local writer = getFileWriter(path, true, true)
     if not writer then return false end
     local line = LimboTracker.formatLog(record)
@@ -151,7 +151,7 @@ function LimboTracker.setState(pl, args)
 end
 
 function LimboTracker.getCooldownSeconds()
-    local mins = SandboxVars and SandboxVars.ParadiseZ and tonumber(SandboxVars.ParadiseZ.reloginDelayMins) or 0
+    local mins = SandboxVars and SandboxVars.UnwrittenChroniclesZ and tonumber(SandboxVars.UnwrittenChroniclesZ.reloginDelayMins) or 0
     return math.max(0, math.floor(mins or 0)) * 60
 end
 
@@ -161,8 +161,8 @@ end
 
 function LimboTracker.release(pl, record)
     if not pl or not record or not record.limboCage then return false end
-    if not ParadiseDev or not ParadiseDev.Cage or not ParadiseDev.Cage.set then return false end
-    ParadiseDev.Cage.set(pl, false)
+    if not UnwrittenChroniclesDev or not UnwrittenChroniclesDev.Cage or not UnwrittenChroniclesDev.Cage.set then return false end
+    UnwrittenChroniclesDev.Cage.set(pl, false)
     record.restrict = false
     record.limboCage = false
     record.releaseTimestamp = nil
@@ -195,10 +195,10 @@ function LimboTracker.onCreatePlayer(_, pl)
         if exitMode == -1 then startedAt = now end
         local releaseTimestamp = (startedAt or now) + cooldown
         if releaseTimestamp > now then
-            local isCaged = ParadiseDev and ParadiseDev.Cage and ParadiseDev.Cage.isCaged and ParadiseDev.Cage.isCaged(pl) or false
+            local isCaged = UnwrittenChroniclesDev and UnwrittenChroniclesDev.Cage and UnwrittenChroniclesDev.Cage.isCaged and UnwrittenChroniclesDev.Cage.isCaged(pl) or false
             record.wasCaged = isCaged == true
-            if not isCaged and ParadiseDev and ParadiseDev.Cage and ParadiseDev.Cage.set then
-                ParadiseDev.Cage.set(pl, true)
+            if not isCaged and UnwrittenChroniclesDev and UnwrittenChroniclesDev.Cage and UnwrittenChroniclesDev.Cage.set then
+                UnwrittenChroniclesDev.Cage.set(pl, true)
                 record.restrict = true
                 record.limboCage = true
                 record.releaseTimestamp = releaseTimestamp

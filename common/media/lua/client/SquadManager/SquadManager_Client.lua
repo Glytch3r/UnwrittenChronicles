@@ -130,11 +130,11 @@ end
 
 function SquadManager.soundForEvent(event, isLeader)
     if event == "commenced" then
-        SquadManager.playSound("ParadiseRestore_Squad_Ping_1")
+        SquadManager.playSound("UnwrittenChroniclesRestore_Squad_Ping_1")
     elseif event == "joined" then
-        SquadManager.playSound("ParadiseRestore_Squad_Ping_2")
+        SquadManager.playSound("UnwrittenChroniclesRestore_Squad_Ping_2")
     elseif event == "left" then
-        SquadManager.playSound("ParadiseRestore_Squad_Out")
+        SquadManager.playSound("UnwrittenChroniclesRestore_Squad_Out")
     end
 end
 
@@ -180,7 +180,7 @@ function SquadManager.onServerCommand(module, command, args)
     elseif command == SquadManager.commands.tagAdd then
         SquadManager.tags[tostring(args.id)] = args
         if SquadManager.Visuals then SquadManager.Visuals.addTag(args) end
-        SquadManager.playSound("ParadiseRestore_Squad_Tag")
+        SquadManager.playSound("UnwrittenChroniclesRestore_Squad_Tag")
     elseif command == SquadManager.commands.tagExpire then
         SquadManager.tags[tostring(args.id)] = nil
         if SquadManager.Visuals then SquadManager.Visuals.removeTag(args.id) end
@@ -193,7 +193,7 @@ function SquadManager.onServerCommand(module, command, args)
         end
     elseif command == SquadManager.commands.departed then
         SquadManager.clearAll(false)
-        SquadManager.playSound("ParadiseRestore_Squad_Out")
+        SquadManager.playSound("UnwrittenChroniclesRestore_Squad_Out")
         SquadManager.state = { key = nil, user = SquadManager.username(), squad = nil }
         if SquadManager.Panel and SquadManager.Panel.instance and SquadManager.Panel.instance.refresh then
             SquadManager.Panel.instance:refresh()

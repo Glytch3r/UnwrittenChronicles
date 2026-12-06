@@ -58,8 +58,8 @@ function FactionManager.writeLines(path, lines)
 end
 
 function FactionManager.log(name, state, activity)
-    if ParadiseRestore and ParadiseRestore.Sentinel and ParadiseRestore.Sentinel.writeFactionLog then
-        return ParadiseRestore.Sentinel.writeFactionLog(FactionManager.getStatePath(state, name), tostring(activity))
+    if UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.Sentinel and UnwrittenChroniclesRestore.Sentinel.writeFactionLog then
+        return UnwrittenChroniclesRestore.Sentinel.writeFactionLog(FactionManager.getStatePath(state, name), tostring(activity))
     end
     local writer = getFileWriter(FactionManager.getStatePath(state, name), true, true)
     if not writer then return false end
@@ -207,7 +207,7 @@ function FactionManager.reconcile(onlyChanges)
 end
 
 function FactionManager.getInactiveSeconds()
-    local days = SandboxVars and SandboxVars.ParadiseZ and tonumber(SandboxVars.ParadiseZ.FactionInactiveDays) or 30
+    local days = SandboxVars and SandboxVars.UnwrittenChroniclesZ and tonumber(SandboxVars.UnwrittenChroniclesZ.FactionInactiveDays) or 30
     return math.max(1, days) * 86400
 end
 
@@ -235,7 +235,7 @@ function FactionManager.recordLogin(pl)
     if not pl then return end
     local faction = Faction.getPlayerFaction(pl:getUsername())
     if not faction then return end
-    local tracksMembers = SandboxVars and SandboxVars.ParadiseZ and SandboxVars.ParadiseZ.FactionActivityTracksMembers == true
+    local tracksMembers = SandboxVars and SandboxVars.UnwrittenChroniclesZ and SandboxVars.UnwrittenChroniclesZ.FactionActivityTracksMembers == true
     if faction:getOwner() ~= pl:getUsername() and not tracksMembers then return end
     local data = FactionManager.getData()
     local record = data.factions[faction:getName()]

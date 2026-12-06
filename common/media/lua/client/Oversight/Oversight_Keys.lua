@@ -20,9 +20,9 @@
 ----------------------------------------------------------------
 
 
-ParadiseZ = ParadiseZ or {}
+UnwrittenChroniclesZ = UnwrittenChroniclesZ or {}
 
-function ParadiseZ.getNextPl(currentPl, forward)
+function UnwrittenChroniclesZ.getNextPl(currentPl, forward)
     if not ISMiniScoreboardUI.instance then return nil end
     if not ISMiniScoreboardUI.instance.scoreboard then return nil end
     
@@ -54,18 +54,18 @@ function ParadiseZ.getNextPl(currentPl, forward)
     return playerList[1]
 end
 
-function ParadiseZ.getPrevPl(currentPl)
-    return ParadiseZ.getNextPl(currentPl, false)
+function UnwrittenChroniclesZ.getPrevPl(currentPl)
+    return UnwrittenChroniclesZ.getNextPl(currentPl, false)
 end
 
 
-function ParadiseZ.setSpectateOffset(key)
+function UnwrittenChroniclesZ.setSpectateOffset(key)
     local pl = getPlayer()
     if not pl then return key end
-    if not ParadiseZ.isSpectating(pl) then return key end
+    if not UnwrittenChroniclesZ.isSpectating(pl) then return key end
 
     local md = pl:getModData()
-    local off = md.ParadiseZSpectateOffset
+    local off = md.UnwrittenChroniclesZSpectateOffset
     if not off then return key end
     
     local core = getCore()
@@ -89,25 +89,25 @@ function ParadiseZ.setSpectateOffset(key)
     elseif key == offsetRight then
         off.x = off.x + 1
     elseif key == stopSpectate or key == mapKey then
-        ParadiseZ.stopSpectate()
+        UnwrittenChroniclesZ.stopSpectate()
     elseif key == offsetUp then
         off.z = math.min(7, math.max(0, off.z + 1))
     elseif key == offsetDown then
         off.z = math.min(7, math.max(0, off.z - 1))
     elseif key == selectPrev then
-        local currentTargetUser = ParadiseZ.getSpectateTargUser(pl)
+        local currentTargetUser = UnwrittenChroniclesZ.getSpectateTargUser(pl)
         if currentTargetUser then
-            local prevPl = ParadiseZ.getPrevPl(currentTargetUser)
+            local prevPl = UnwrittenChroniclesZ.getPrevPl(currentTargetUser)
             if prevPl then
-                ParadiseZ.setSpectate(prevPl)
+                UnwrittenChroniclesZ.setSpectate(prevPl)
             end
         end
     elseif key == selectNext then
-        local currentTargetUser = ParadiseZ.getSpectateTargUser(pl)
+        local currentTargetUser = UnwrittenChroniclesZ.getSpectateTargUser(pl)
         if currentTargetUser then
-            local nextPl = ParadiseZ.getNextPl(currentTargetUser, true)
+            local nextPl = UnwrittenChroniclesZ.getNextPl(currentTargetUser, true)
             if nextPl then
-                ParadiseZ.setSpectate(nextPl)
+                UnwrittenChroniclesZ.setSpectate(nextPl)
             end
         end
     end
@@ -115,5 +115,5 @@ function ParadiseZ.setSpectateOffset(key)
     return key
 end
 
-Events.OnKeyPressed.Remove(ParadiseZ.setSpectateOffset)
-Events.OnKeyPressed.Add(ParadiseZ.setSpectateOffset)
+Events.OnKeyPressed.Remove(UnwrittenChroniclesZ.setSpectateOffset)
+Events.OnKeyPressed.Add(UnwrittenChroniclesZ.setSpectateOffset)

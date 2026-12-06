@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel></m_MaleModel>
+	<m_FemaleModel></m_FemaleModel>
+	<m_GUID>8c16a036-e650-485f-8ac0-3efdf95004bf</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_2Fa</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Blaze</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Bomb</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Client</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Explode</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Frost</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_HQ</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Hunt</m_BaseTextures>
+        <m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Jaynie</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Jim</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_JimSteam</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_JimSteam2</m_BaseTextures>
+
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Light</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Lvl</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_MineField</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Modder</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_NoCamp</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Party</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_PvE</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_PvP</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Rad</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Rally</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Reset</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_RIP</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Safe</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Server</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Sprint</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Sync</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Trade</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Traits</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Trash</m_BaseTextures>
+	<m_BaseTextures>Clothes\Shirt_Tshirt_Textures\Tshirt_UnwrittenChroniclesZ_Wash</m_BaseTextures>
+</clothingItem>

@@ -1,0 +1,194 @@
+require "ISUI/ISCollapsableWindow"
+require "ISUI/ISButton"
+require "ISUI/ISPanel"
+
+UnwrittenChroniclesAdminHub = UnwrittenChroniclesAdminHub or {}
+
+function UnwrittenChroniclesAdminHub.canOpen()
+    return UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.isAdm and UnwrittenChroniclesRestore.isAdm(getPlayer()) or false
+end
+
+function UnwrittenChroniclesAdminHub.getEntries()
+    local list = {}
+    local function add(label, open)
+        list[#list + 1] = { label = label, open = open }
+    end
+
+    if UnwrittenChroniclesEconomy and UnwrittenChroniclesEconomy.isEnabled and UnwrittenChroniclesEconomy.isEnabled() then
+        if UnwrittenChroniclesEconomy.OpenPanel then
+            add("Finance", function() UnwrittenChroniclesEconomy.OpenPanel() end)
+        end
+        if UnwrittenChroniclesEconomy.AccountBrowser and UnwrittenChroniclesEconomy.AccountBrowser.OpenPanel then
+            add("Economy Accounts Browser", function() UnwrittenChroniclesEconomy.AccountBrowser.OpenPanel() end)
+        end
+        if UnwrittenChroniclesEconomy.AdminPanel and UnwrittenChroniclesEconomy.AdminPanel.OpenPanel then
+            add("Economy Admin", function() UnwrittenChroniclesEconomy.AdminPanel.OpenPanel() end)
+        end
+        if UnwrittenChroniclesEconomy.TablesPanel and UnwrittenChroniclesEconomy.TablesPanel.OpenPanel then
+            add("Economy Data", function() UnwrittenChroniclesEconomy.TablesPanel.OpenPanel() end)
+        end
+        if UnwrittenChroniclesEconomy.MartPanel and UnwrittenChroniclesEconomy.MartPanel.OpenPanel then
+            add("Tradeshop", function() UnwrittenChroniclesEconomy.MartPanel.OpenPanel() end)
+        end
+        if UnwrittenChroniclesEconomy.TradeManagementPanel and UnwrittenChroniclesEconomy.TradeManagementPanel.OpenPanel
+            and UnwrittenChroniclesEconomy.canManageTradeZones and UnwrittenChroniclesEconomy.canManageTradeZones() then
+            add("Trade Management", function() UnwrittenChroniclesEconomy.TradeManagementPanel.OpenPanel() end)
+        end
+    end
+    if RecordsPanel and RecordsPanel.OpenPanel then
+        add("Records", function() RecordsPanel.OpenPanel() end)
+    end
+    if UnwrittenChroniclesDev and UnwrittenChroniclesDev.PlayerCleanup and UnwrittenChroniclesDev.PlayerCleanup.OpenPanel then
+        add("Player Cleanup", function() UnwrittenChroniclesDev.PlayerCleanup.OpenPanel() end)
+    end
+
+    if UnwrittenChroniclesDev and UnwrittenChroniclesDev.Context and UnwrittenChroniclesDev.Context.OpenPanel then
+        add("Clear Panel", function() UnwrittenChroniclesDev.Context.OpenPanel() end)
+    end
+    if UnwrittenChroniclesDev and UnwrittenChroniclesDev.ClearAndSave and UnwrittenChroniclesDev.ClearAndSave.openDelayPrompt then
+        add("Clear and Save", function() UnwrittenChroniclesDev.ClearAndSave.openDelayPrompt() end)
+    end
+    if UnwrittenChroniclesNotesAuditPanel and UnwrittenChroniclesNotesAuditPanel.OpenPanel then
+        add("Notes Admin", function() UnwrittenChroniclesNotesAuditPanel.OpenPanel() end)
+    end
+    if UnwrittenChroniclesMail and UnwrittenChroniclesMail.AdminPanel and UnwrittenChroniclesMail.AdminPanel.OpenPanel then
+        add("Mail", function() UnwrittenChroniclesMail.AdminPanel.OpenPanel() end)
+    end
+    if UnwrittenChroniclesWhips and UnwrittenChroniclesWhips.AdminPanel and UnwrittenChroniclesWhips.AdminPanel.OpenPanel then
+        add("UnwrittenChronicles Whips", function() UnwrittenChroniclesWhips.AdminPanel.OpenPanel() end)
+    end
+    if UnwrittenChroniclesPromo and UnwrittenChroniclesPromo.AdminPanel and UnwrittenChroniclesPromo.AdminPanel.OpenPanel then
+        add("Promo Codes", function() UnwrittenChroniclesPromo.AdminPanel.OpenPanel() end)
+    end
+    if UnwrittenChroniclesDev and UnwrittenChroniclesDev.Builder and UnwrittenChroniclesDev.Builder.OpenPanel then
+        add("UI Builder", function() UnwrittenChroniclesDev.Builder.OpenPanel() end)
+    end
+
+
+    if UnwrittenChroniclesDev and UnwrittenChroniclesDev.SafehouseAdmin and UnwrittenChroniclesDev.SafehouseAdmin.OpenPanel then
+        add("Safehouse Records", function() UnwrittenChroniclesDev.SafehouseAdmin.OpenPanel(getPlayer()) end)
+    end
+    if JimsRulesAdmin and JimsRulesAdmin.OpenPanel then
+        add("Server Rules", function() JimsRulesAdmin.OpenPanel() end)
+    end
+    if UnwrittenChroniclesThemes and UnwrittenChroniclesThemes.Admin and UnwrittenChroniclesThemes.Admin.OpenPanel then
+        add("Theme Editor", function() UnwrittenChroniclesThemes.Admin.OpenPanel() end)
+    end
+    if FactionManager and FactionManager.OpenPanel then
+        add("Factions", function() FactionManager.OpenPanel() end)
+    end
+    if UnwrittenChroniclesDev and UnwrittenChroniclesDev.Zones and UnwrittenChroniclesDev.Zones.OpenPanel then
+        add("Zone Editor", function() UnwrittenChroniclesDev.Zones.OpenPanel() end)
+    end
+    if UnwrittenChroniclesSpecialEventsOrganizer and UnwrittenChroniclesSpecialEventsOrganizer.OpenPanel then
+        add("Special Events", function() UnwrittenChroniclesSpecialEventsOrganizer.OpenPanel() end)
+    end
+    if UnwrittenChroniclesPOI and UnwrittenChroniclesPOI.OpenPanel then
+        add("POI Manager", function() UnwrittenChroniclesPOI.OpenPanel() end)
+    end
+    if UnwrittenChroniclesPOIBuilder and UnwrittenChroniclesPOIBuilder.OpenPanel then
+        add("POI Builder", function() UnwrittenChroniclesPOIBuilder.OpenPanel() end)
+    end
+    if WaveCasterPanel and WaveCasterPanel.OpenPanel then
+        add("WaveCaster", function() WaveCasterPanel.OpenPanel() end)
+    end
+    if UnwrittenChroniclesDev and UnwrittenChroniclesDev.ZedController and UnwrittenChroniclesDev.ZedController.OpenPanel then
+        add("Zed Control", function() UnwrittenChroniclesDev.ZedController.OpenPanel() end)
+    end
+    if UnwrittenChroniclesZTrailingLights and UnwrittenChroniclesZTrailingLights.OpenPanel then
+        add("Trailing Lights", function() UnwrittenChroniclesZTrailingLights.OpenPanel() end)
+    end
+    if UnwrittenChroniclesDev and UnwrittenChroniclesDev.PlayerDataSyncer and UnwrittenChroniclesDev.PlayerDataSyncer.OpenPanel then
+        add("Player Data Syncer", function() UnwrittenChroniclesDev.PlayerDataSyncer.OpenPanel() end)
+    end
+    if UnwrittenChroniclesDev and UnwrittenChroniclesDev.Panels and UnwrittenChroniclesDev.Panels.MediaSpawner and UnwrittenChroniclesDev.Panels.MediaSpawner.OpenPanel then
+        add("Media Spawner", function() UnwrittenChroniclesDev.Panels.MediaSpawner.OpenPanel() end)
+    end
+    if UnwrittenChroniclesDev and UnwrittenChroniclesDev.Panels and UnwrittenChroniclesDev.Panels.GlobalModData and UnwrittenChroniclesDev.Panels.GlobalModData.OpenPanel then
+        add("Global ModData", function() UnwrittenChroniclesDev.Panels.GlobalModData.OpenPanel() end)
+    end
+    if UnwrittenChroniclesDev and UnwrittenChroniclesDev.Panels and UnwrittenChroniclesDev.Panels.PlaytimeCheck and UnwrittenChroniclesDev.Panels.PlaytimeCheck.OpenPanel then
+        add("Playtime", function() UnwrittenChroniclesDev.Panels.PlaytimeCheck.OpenPanel() end)
+    end
+    if UnwrittenChroniclesDev and UnwrittenChroniclesDev.Sniffer and UnwrittenChroniclesDev.Sniffer.startPick then
+        add("Sniffer", function() UnwrittenChroniclesDev.Sniffer.startPick() end)
+    end
+    if UnwrittenChroniclesDev and UnwrittenChroniclesDev.ScriptDB and UnwrittenChroniclesDev.ScriptDB.OpenPanel then
+        add("Script DB", function() UnwrittenChroniclesDev.ScriptDB.OpenPanel() end)
+    end
+    if UnwrittenChroniclesDev and UnwrittenChroniclesDev.Scoreboard and UnwrittenChroniclesDev.Scoreboard.OpenPanel then
+        add("Scoreboard", function() UnwrittenChroniclesDev.Scoreboard.OpenPanel() end)
+    end
+    if UnwrittenChroniclesProductionDiagnostics and UnwrittenChroniclesProductionDiagnostics.isEnabled and UnwrittenChroniclesProductionDiagnostics.isEnabled() then
+        if UnwrittenChroniclesDev and UnwrittenChroniclesDev.Panels and UnwrittenChroniclesDev.Panels.ModActiveCheck and UnwrittenChroniclesDev.Panels.ModActiveCheck.OpenPanel then
+            add("Mod Check", function() UnwrittenChroniclesDev.Panels.ModActiveCheck.OpenPanel() end)
+        end
+        if LuaResetTool and LuaResetTool.OpenPanel then
+            add("Lua Reset", function() LuaResetTool.OpenPanel() end)
+        end
+    end
+    if UnwrittenChroniclesManual and UnwrittenChroniclesManual.OpenPanel then
+        add("Manual", function() UnwrittenChroniclesManual.OpenPanel("admin") end)
+    end
+    if UnwrittenChroniclesPanels and UnwrittenChroniclesPanels.CloseAdminPanels then
+        add("Close All Panels", function() UnwrittenChroniclesPanels.CloseAdminPanels() end)
+    end
+
+    return list
+end
+
+function UnwrittenChroniclesAdminHub.getSize()
+    local rows = math.ceil(#UnwrittenChroniclesAdminHub.getEntries() / 2)
+    return 560, rows * 36 + 74
+end
+
+function UnwrittenChroniclesAdminHub.runEntry(entry)
+    if not entry or not entry.open then return end
+    entry.open()
+end
+
+UnwrittenChroniclesAdminHub.Panel = ISCollapsableWindow:derive("UnwrittenChroniclesAdminHub.Panel")
+
+function UnwrittenChroniclesAdminHub.Panel:createChildren()
+    ISCollapsableWindow.createChildren(self)
+
+    local entries = UnwrittenChroniclesAdminHub.getEntries()
+    local top = self:titleBarHeight() + 10
+    local gap = 8
+    local rowH = 28
+    local rowGap = 6
+    local columns = 2
+    local contentW = self.width - 24
+    local colW = math.floor((contentW - gap * (columns - 1)) / columns)
+
+    for index, entry in ipairs(entries) do
+        local col = (index - 1) % columns
+        local row = math.floor((index - 1) / columns)
+        local button = ISButton:new(12 + col * (colW + gap), top + row * (rowH + rowGap), colW, rowH, entry.label, self, UnwrittenChroniclesAdminHub.Panel.onEntry)
+        button.hubEntry = entry
+        button:initialise()
+        button:instantiate()
+        if UnwrittenChroniclesEconomy and UnwrittenChroniclesEconomy.styleButton then UnwrittenChroniclesEconomy.styleButton(button) end
+        self:addChild(button)
+    end
+end
+
+function UnwrittenChroniclesAdminHub.Panel:onEntry(button)
+    UnwrittenChroniclesAdminHub.runEntry(button and button.hubEntry)
+end
+
+function UnwrittenChroniclesAdminHub.Panel:close()
+    UnwrittenChroniclesAdminHub.ClosePanel()
+end
+
+function UnwrittenChroniclesAdminHub.Panel:new(x, y, width, height)
+    local panel = ISCollapsableWindow:new(x, y, width, height)
+    setmetatable(panel, self)
+    self.__index = self
+    panel.title = "UnwrittenChronicles Admin Hub"
+    panel.resizable = false
+    panel.minimumWidth = 360
+    panel.minimumHeight = 200
+    if UnwrittenChroniclesEconomy and UnwrittenChroniclesEconomy.styleWindow then UnwrittenChroniclesEconomy.styleWindow(panel) end
+    return panel
+end

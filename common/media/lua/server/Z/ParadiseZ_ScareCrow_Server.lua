@@ -1,1 +1,0 @@
-ParadiseZ = ParadiseZ or {}

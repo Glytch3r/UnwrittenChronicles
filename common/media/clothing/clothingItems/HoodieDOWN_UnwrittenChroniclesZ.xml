@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>skinned\clothes\bob_hoodiedown</m_MaleModel>
+	<m_FemaleModel>skinned\clothes\kate_hoodiedown</m_FemaleModel>
+	<m_GUID>80fd5c12-ca9b-4295-9d70-6c744a21f225</m_GUID>
+
+
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>true</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_Masks>12</m_Masks>
+	<m_Masks>13</m_Masks>
+	<m_Masks>14</m_Masks>
+	<m_Masks>3</m_Masks>
+	<m_Masks>5</m_Masks>
+	<m_MasksFolder>media/textures/Clothes/Hoodie/Masks_Down</m_MasksFolder>
+	<m_UnderlayMasksFolder>media/textures/Clothes/Hoodie/Masks_Down</m_UnderlayMasksFolder>
+	<textureChoices>Clothes\Hoodie\HoodieDOWN_UnwrittenChroniclesZ</textureChoices>
+    <textureChoices>Clothes\Hoodie\HoodieDOWN_Jaynie</textureChoices>
+
+</clothingItem>

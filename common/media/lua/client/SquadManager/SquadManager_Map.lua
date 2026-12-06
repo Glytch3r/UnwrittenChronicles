@@ -148,13 +148,13 @@ end
 
 function M.install()
     if M.installed then return end
-    if not ParadiseDev or not ParadiseDev.Map or not ParadiseDev.Map.addOverlayHook then return end
-    M.installed = ParadiseDev.Map.addOverlayHook(M.draw) == true
+    if not UnwrittenChroniclesDev or not UnwrittenChroniclesDev.Map or not UnwrittenChroniclesDev.Map.addOverlayHook then return end
+    M.installed = UnwrittenChroniclesDev.Map.addOverlayHook(M.draw) == true
 end
 
 function M.uninstall()
     if not M.installed then return end
-    ParadiseDev.Map.removeOverlayHook(M.draw)
+    UnwrittenChroniclesDev.Map.removeOverlayHook(M.draw)
     M.installed = false
 end
 

@@ -2,7 +2,7 @@ if isClient() then return end
 
 SoulCatcher = SoulCatcher or {}
 SoulCatcher.dir = "SoulCatcher"
-SoulCatcher.StoreName = "ParadiseSoulCatcher"
+SoulCatcher.StoreName = "UnwrittenChroniclesSoulCatcher"
 
 function SoulCatcher.isSteamMode()
     return getSteamModeActive and getSteamModeActive() or false
@@ -97,7 +97,7 @@ end
 
 function SoulCatcher.isReincarnating(pl)
     local user = SoulCatcher.getUsername(pl)
-    local tab = ParadiseDev and ParadiseDev.Reincarnate and ParadiseDev.Reincarnate.serverReincarnating or nil
+    local tab = UnwrittenChroniclesDev and UnwrittenChroniclesDev.Reincarnate and UnwrittenChroniclesDev.Reincarnate.serverReincarnating or nil
     return user and tab and tab[user] == true or false
 end
 
@@ -131,7 +131,7 @@ function SoulCatcher.writeLog(pl, soul, reportMsg)
 end
 
 function SoulCatcher.isEventLife(pl)
-    local C = ParadiseSpecialEvents
+    local C = UnwrittenChroniclesSpecialEvents
     if not C then return false end
     if C.isParticipant and C.isParticipant(pl) then return true end
     local zones = C.Zones
@@ -140,7 +140,7 @@ end
 
 function SoulCatcher.recordSpawn(pl)
     if SoulCatcher.isEventLife(pl) then return false end
-    if ParadiseDev and ParadiseDev.LifeProfilesServer and ParadiseDev.Reincarnate.isShouldReincarnate() then return false end
+    if UnwrittenChroniclesDev and UnwrittenChroniclesDev.LifeProfilesServer and UnwrittenChroniclesDev.Reincarnate.isShouldReincarnate() then return false end
     local reincarnating = SoulCatcher.isReincarnating(pl)
     local soul = reincarnating and SoulCatcher.getCurrentSoul(pl) or nil
     if not soul then soul = SoulCatcher.createSoul(pl) end
@@ -153,12 +153,12 @@ end
 
 function SoulCatcher.recordDeath(pl)
     if SoulCatcher.isEventLife(pl) then return false end
-    if ParadiseDev and ParadiseDev.LifeProfilesServer and ParadiseDev.Reincarnate.isShouldReincarnate() then return false end
+    if UnwrittenChroniclesDev and UnwrittenChroniclesDev.LifeProfilesServer and UnwrittenChroniclesDev.Reincarnate.isShouldReincarnate() then return false end
     local soul = SoulCatcher.getCurrentSoul(pl) or SoulCatcher.createSoul(pl)
     if not soul then return false end
     local hours = pl and pl.getHoursSurvived and tonumber(pl:getHoursSurvived()) or 0
     hours = math.max(0, hours or 0)
-    local keepTime = SandboxVars and SandboxVars.ParadiseZ and SandboxVars.ParadiseZ.ReincarnateKeepSurvivalTime == true
+    local keepTime = SandboxVars and SandboxVars.UnwrittenChroniclesZ and SandboxVars.UnwrittenChroniclesZ.ReincarnateKeepSurvivalTime == true
     local lifeHours = keepTime and math.max(0, hours - (tonumber(soul.lastRecordedHours) or 0)) or hours
     soul.lifeHours = lifeHours
     soul.totalHours = (tonumber(soul.totalHours) or 0) + lifeHours

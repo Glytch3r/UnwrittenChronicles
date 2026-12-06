@@ -7,7 +7,7 @@ if SquadManager.isB41() then return end
 
 SquadManager.module = "SquadManager"
 SquadManager.storeName = "SquadManager_Data"
-SquadManager.bindId = "ParadiseRestoreSquadActionCall"
+SquadManager.bindId = "UnwrittenChroniclesRestoreSquadActionCall"
 SquadManager.tabTitle = "Squad"
 SquadManager.tabID = 9001
 

@@ -20,10 +20,10 @@
 -----  ▀▀▀    ▀▀▀   ▀   ▀   ▀▀▀   ▀▀▀▀▀  ▀   ▀    ▀   ▀▀▀  -----
 ----------------------------------------------------------------
 
-ParadiseZ = ParadiseZ or {}
-require "Dev/Zones/ParadiseDev_ZoneNoFire"
+UnwrittenChroniclesZ = UnwrittenChroniclesZ or {}
+require "Dev/Zones/UnwrittenChroniclesDev_ZoneNoFire"
 
-function ParadiseZ.promptSlider(text, min, max, current, callback, target, player, param1, param2)
+function UnwrittenChroniclesZ.promptSlider(text, min, max, current, callback, target, player, param1, param2)
     local slider = nil
     local valueLabel = nil
     local lastValue = current
@@ -71,26 +71,26 @@ function ParadiseZ.promptSlider(text, min, max, current, callback, target, playe
     return modal
 end
 --[[ 
-ParadiseZ.promptSlider("Enter value:", function(target, value)
+UnwrittenChroniclesZ.promptSlider("Enter value:", function(target, value)
     print(value)
 end) ]]
 
 
-function ParadiseZ.closeModal()
-    if ParadiseZ.ClearModalInstance then
-        ParadiseZ.ClearModalInstance:destroy()
-        ParadiseZ.ClearModalInstance = nil
+function UnwrittenChroniclesZ.closeModal()
+    if UnwrittenChroniclesZ.ClearModalInstance then
+        UnwrittenChroniclesZ.ClearModalInstance:destroy()
+        UnwrittenChroniclesZ.ClearModalInstance = nil
     end
 end
 
-function ParadiseZ.popup(title, text, yesFn, yesTitle)
-    if ParadiseZ.ClearModalInstance then ParadiseZ.closeModal() end
+function UnwrittenChroniclesZ.popup(title, text, yesFn, yesTitle)
+    if UnwrittenChroniclesZ.ClearModalInstance then UnwrittenChroniclesZ.closeModal() end
 
     local pl = getPlayer()
     if not pl then return end
     local plNum = pl:getPlayerNum()
     
-    ParadiseZ.ClearModalInstance = ISModalDialog:new(
+    UnwrittenChroniclesZ.ClearModalInstance = ISModalDialog:new(
         0,
         0,
         300,
@@ -99,27 +99,27 @@ function ParadiseZ.popup(title, text, yesFn, yesTitle)
         true,
         nil,
         function(_, button)
-            if button == ParadiseZ.ClearModalInstance.yes then
+            if button == UnwrittenChroniclesZ.ClearModalInstance.yes then
                 if yesFn then
                     local pl = getSpecificPlayer(plNum)
                     if pl then yesFn(pl) end
                 end
             end
-            ParadiseZ.closeModal()
+            UnwrittenChroniclesZ.closeModal()
         end,
         plNum
     )
 
-    ParadiseZ.ClearModalInstance.yes = yesTitle and tostring(yesTitle) or getText("UI_Yes")
-    ParadiseZ.ClearModalInstance.no  = getText("UI_Cancel")
-    ParadiseZ.ClearModalInstance.title = title or ""
+    UnwrittenChroniclesZ.ClearModalInstance.yes = yesTitle and tostring(yesTitle) or getText("UI_Yes")
+    UnwrittenChroniclesZ.ClearModalInstance.no  = getText("UI_Cancel")
+    UnwrittenChroniclesZ.ClearModalInstance.title = title or ""
 
-    ParadiseZ.ClearModalInstance.onRightMouseUp = function()
-        ParadiseZ.closeModal()
+    UnwrittenChroniclesZ.ClearModalInstance.onRightMouseUp = function()
+        UnwrittenChroniclesZ.closeModal()
     end
 
-    ParadiseZ.ClearModalInstance:initialise()
-    ParadiseZ.ClearModalInstance:addToUIManager()
+    UnwrittenChroniclesZ.ClearModalInstance:initialise()
+    UnwrittenChroniclesZ.ClearModalInstance:addToUIManager()
 end
 
 
@@ -142,7 +142,7 @@ end
     modal:initialise();
     modal:addToUIManager();
 end ]]
-function ParadiseZ.ClearFloorItems(pl)
+function UnwrittenChroniclesZ.ClearFloorItems(pl)
     pl = pl or getPlayer() 
     if not pl then return end
 
@@ -164,12 +164,12 @@ function ParadiseZ.ClearFloorItems(pl)
     getPlayerLoot(plNum):refreshBackpacks()
 end
 
-function ParadiseZ.ClearFloorItems2(pl, rad)
+function UnwrittenChroniclesZ.ClearFloorItems2(pl, rad)
     pl = pl or getPlayer() 
     if not pl then return end
 
     local itemBuffer = {}
-    rad = rad or SandboxVars.ParadiseZ.ClearRadius or 15       
+    rad = rad or SandboxVars.UnwrittenChroniclesZ.ClearRadius or 15       
 
     local cell = pl:getCell()
     local sq = pl:getCurrentSquare()
@@ -203,16 +203,16 @@ function ParadiseZ.ClearFloorItems2(pl, rad)
     ISInventoryPage.renderDirty = true
 end
 
-function ParadiseZ.StopFire(pl, checkZone)
+function UnwrittenChroniclesZ.StopFire(pl, checkZone)
     pl = pl or getPlayer() 
     if not pl then return end
-    local NoFire = ParadiseDev and ParadiseDev.Zones and ParadiseDev.Zones.NoFire
+    local NoFire = UnwrittenChroniclesDev and UnwrittenChroniclesDev.Zones and UnwrittenChroniclesDev.Zones.NoFire
     if not NoFire then return end
     if checkZone then
         return NoFire.sweepAround(pl)
     end
 
-    local rad = SandboxVars.ParadiseZ.ClearRadius or 15
+    local rad = SandboxVars.UnwrittenChroniclesZ.ClearRadius or 15
     local cell = pl:getCell()
     local sq = pl:getCurrentSquare()
     if not cell or not sq then return end
@@ -229,10 +229,10 @@ function ParadiseZ.StopFire(pl, checkZone)
     --pl:addLineChatElement("Stopped Fire")
 end
 --car*
-function ParadiseZ.DespawnCars(pl, rad)
+function UnwrittenChroniclesZ.DespawnCars(pl, rad)
     pl = pl or getPlayer() 
     if not pl then return end
-    rad = rad or SandboxVars.ParadiseZ.ClearRadius or 15       
+    rad = rad or SandboxVars.UnwrittenChroniclesZ.ClearRadius or 15       
 
     local cell = pl:getCell()
     local sq = pl:getCurrentSquare()
@@ -247,7 +247,7 @@ function ParadiseZ.DespawnCars(pl, rad)
                 local car = targetSq:getVehicleContainer()
                 if car then
                     count = count + 1
-                    ParadiseZ.DespawnCar(pl, car)
+                    UnwrittenChroniclesZ.DespawnCar(pl, car)
                 end
             end
         end
@@ -257,11 +257,11 @@ function ParadiseZ.DespawnCars(pl, rad)
     pl:addLineChatElement("Removed "..tostring(count)..' Vehicle'..s)
 end
 
-function ParadiseZ.DespawnCar(pl, car)
+function UnwrittenChroniclesZ.DespawnCar(pl, car)
     pl = pl or getPlayer()
     if not pl then return end
 
-    car = car or ParadiseZ.getCar()
+    car = car or UnwrittenChroniclesZ.getCar()
     if not car then
         pl:addLineChatElement("No vehicle found")
         return
@@ -278,10 +278,10 @@ function ParadiseZ.DespawnCar(pl, car)
     --pl:addLineChatElement("Removed Vehicle")
 end
 
-function ParadiseZ.DespawnPlants(pl, rad)
+function UnwrittenChroniclesZ.DespawnPlants(pl, rad)
     pl = pl or getPlayer() 
     if not pl then return end
-    rad = rad or SandboxVars.ParadiseZ.ClearRadius or 15       
+    rad = rad or SandboxVars.UnwrittenChroniclesZ.ClearRadius or 15       
 
     local cell = pl:getCell()
     local sq = pl:getCurrentSquare()
@@ -324,11 +324,11 @@ function ParadiseZ.DespawnPlants(pl, rad)
     pl:addLineChatElement("Removed "..tostring(count)..' grass, bushes, and vines')
 end
 
-function ParadiseZ.ClearTrees(pl, rad)
+function UnwrittenChroniclesZ.ClearTrees(pl, rad)
     pl = pl or getPlayer() 
     if not pl then return end
 
-    rad = rad or SandboxVars.ParadiseZ.ClearRadius or 15       
+    rad = rad or SandboxVars.UnwrittenChroniclesZ.ClearRadius or 15       
     local count = 0
     local cell = pl:getCell()
     if not cell then return end
@@ -360,7 +360,7 @@ function ParadiseZ.ClearTrees(pl, rad)
 end
 -----------------------            ---------------------------
 -----------------------            ---------------------------
-function ParadiseZ.cleanChar()
+function UnwrittenChroniclesZ.cleanChar()
     local pl = getPlayer()
     if not pl then return end
     pl:getHumanVisual():removeBlood()
@@ -387,8 +387,8 @@ function ParadiseZ.cleanChar()
     for i = 1, soapCount do
         local inventory = pl:getInventory()
         local soapItem = inventory and inventory:AddItem("Base.Soap2")
-        if inventory and ParadiseDev.Inventory and ParadiseDev.Inventory.syncAddedItem then
-            ParadiseDev.Inventory.syncAddedItem(inventory, soapItem)
+        if inventory and UnwrittenChroniclesDev.Inventory and UnwrittenChroniclesDev.Inventory.syncAddedItem then
+            UnwrittenChroniclesDev.Inventory.syncAddedItem(inventory, soapItem)
         end
         table.insert(soapList, soapItem)
     end
@@ -403,7 +403,7 @@ function ParadiseZ.cleanChar()
 end
 
 
-function ParadiseZ.washChar()
+function UnwrittenChroniclesZ.washChar()
     local pl = getPlayer() 
     if not pl or not pl:isAlive() then return end
 
@@ -448,7 +448,7 @@ function ParadiseZ.washChar()
 end
 
 --[[ 
-function ParadiseZ.clearWeather()
+function UnwrittenChroniclesZ.clearWeather()
     if isClient() then
         getClimateManager():transmitStopWeather();
     else
@@ -498,7 +498,7 @@ function ParadiseZ.clearWeather()
 end
  ]]
 
-function ParadiseZ.clearWeather()
+function UnwrittenChroniclesZ.clearWeather()
     if isClient() then
         getClimateManager():transmitStopWeather()
     else
@@ -508,7 +508,7 @@ function ParadiseZ.clearWeather()
     if pl then pl:addLineChatElement("Stopped Weather") end
 end
 
-function ParadiseZ.clearFog()
+function UnwrittenChroniclesZ.clearFog()
     local clim = getClimateManager();
     --[[     
     local w = clim:getWeatherPeriod();
@@ -522,7 +522,7 @@ function ParadiseZ.clearFog()
     var:setOverride(0, 1);
 end
 
-function ParadiseZ.ClearMap()
+function UnwrittenChroniclesZ.ClearMap()
     local pl = getPlayer()
     if not pl then return end
     WorldMapVisited.getInstance():forget()
@@ -532,7 +532,7 @@ function ParadiseZ.ClearMap()
     pl:addLineChatElement("Map Records Deleted")
 end
 
-function ParadiseZ.ClearModData()
+function UnwrittenChroniclesZ.ClearModData()
     local pl = getPlayer() 
     if pl then
         local modData = pl:getModData()
@@ -541,7 +541,7 @@ function ParadiseZ.ClearModData()
         end
     end
 end
-function ParadiseZ.ClearLearned()
+function UnwrittenChroniclesZ.ClearLearned()
     local pl = getPlayer() 
     if not pl then return end
     pl:getKnownRecipes():clear()
@@ -549,21 +549,21 @@ function ParadiseZ.ClearLearned()
     pl:addLineChatElement("All Learned Recipes Removed")
 end
 
-function ParadiseZ.ClearTraits()
+function UnwrittenChroniclesZ.ClearTraits()
     local pl = getPlayer() 
     if not pl then return end
     for i = TraitFactory.getTraits():size()-1, 0, -1 do
         local trait = TraitFactory.getTraits():get(i)
         local tType = trait:getType()
         if tType and pl:hasTrait(tType) then
-            ParadiseDev.setTrait(tostring(tType), false, pl)
+            UnwrittenChroniclesDev.setTrait(tostring(tType), false, pl)
         end
     end
     pl:addLineChatElement("All Traits Removed")
     sendPlayerExtraInfo(pl)
 end
 
-function ParadiseZ.ClearPerks()
+function UnwrittenChroniclesZ.ClearPerks()
     local pl = getPlayer() 
     if not pl then return end
     for i = 0, Perks.getMaxIndex() - 1 do
@@ -578,7 +578,7 @@ function ParadiseZ.ClearPerks()
     sendPlayerExtraInfo(pl)
 end
 
-function ParadiseZ.ClearWornItems()
+function UnwrittenChroniclesZ.ClearWornItems()
     local pl = getPlayer() 
     if not pl then return end
     local plNum = pl:getPlayerNum() 
@@ -589,7 +589,7 @@ function ParadiseZ.ClearWornItems()
 end
 
 
-function ParadiseZ.lvlUp()
+function UnwrittenChroniclesZ.lvlUp()
     local pl = getPlayer()
     if not pl then return end
     for i = 0, Perks.getMaxIndex() - 1 do
@@ -605,10 +605,10 @@ function ParadiseZ.lvlUp()
         local tType = trait and trait:getType() or nil
         if tType and trait:getCost() >= 1 then
             if not pl:hasTrait(tType) then
-                ParadiseDev.setTrait(tostring(tType), true, pl)
+                UnwrittenChroniclesDev.setTrait(tostring(tType), true, pl)
             end
         elseif tType and pl:hasTrait(tType) then
-            ParadiseDev.setTrait(tostring(tType), false, pl)
+            UnwrittenChroniclesDev.setTrait(tostring(tType), false, pl)
         end
     end
     SyncXp(pl)
@@ -617,8 +617,8 @@ function ParadiseZ.lvlUp()
 end
 -----------------------            ---------------------------
 --[[ 
-function ParadiseZ.clearPrompt(title, text, yesFn, yesTitle, min, max, current)
-    if ParadiseZ.ClearModalInstance then ParadiseZ.closeModal() end
+function UnwrittenChroniclesZ.clearPrompt(title, text, yesFn, yesTitle, min, max, current)
+    if UnwrittenChroniclesZ.ClearModalInstance then UnwrittenChroniclesZ.closeModal() end
 
     local pl = getPlayer()
     if not pl then return end
@@ -674,7 +674,7 @@ function ParadiseZ.clearPrompt(title, text, yesFn, yesTitle, min, max, current)
 
     local okBtn = ISButton:new(120, 110, 100, 25, yesTitle or "OK", modal, function()
         onApply()
-        ParadiseZ.closeModal()
+        UnwrittenChroniclesZ.closeModal()
         modal:removeFromUIManager()
     end)
 
@@ -682,6 +682,6 @@ function ParadiseZ.clearPrompt(title, text, yesFn, yesTitle, min, max, current)
     okBtn:instantiate()
     modal:addChild(okBtn)
 
-    ParadiseZ.ClearModalInstance = modal
+    UnwrittenChroniclesZ.ClearModalInstance = modal
     return modal
 end ]]

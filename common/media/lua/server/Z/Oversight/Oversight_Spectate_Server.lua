@@ -1,7 +1,7 @@
 -- Server authority and state relay for B42.20 Oversight spectating.
-ParadiseZ = ParadiseZ or {}
-ParadiseZ.Oversight = ParadiseZ.Oversight or {}
-local MODULE = "ParadiseZOversight"
+UnwrittenChroniclesZ = UnwrittenChroniclesZ or {}
+UnwrittenChroniclesZ.Oversight = UnwrittenChroniclesZ.Oversight or {}
+local MODULE = "UnwrittenChroniclesZOversight"
 
 local function canSpectate(player)
     local role = player and player:getRole()
@@ -24,7 +24,7 @@ local function sendHideState(player)
     local players = getOnlinePlayers()
     for index = 0, players:size() - 1 do
         local candidate = players:get(index)
-        local hidden = candidate:getModData().ParadiseZHideModel == true
+        local hidden = candidate:getModData().UnwrittenChroniclesZHideModel == true
         if hidden then
             entries[#entries + 1] = { username = candidate:getUsername(), hidden = true }
         end
@@ -32,7 +32,7 @@ local function sendHideState(player)
     sendServerCommand(player, MODULE, "hideState", { entries = entries })
 end
 
-function ParadiseZ.Oversight.onClientCommand(module, command, player, args)
+function UnwrittenChroniclesZ.Oversight.onClientCommand(module, command, player, args)
     if module ~= MODULE then return end
 
     if command == "requestHideState" then
@@ -42,16 +42,16 @@ function ParadiseZ.Oversight.onClientCommand(module, command, player, args)
     if command == "setHideModel" then
         local hidden = args and args.hidden == true
         if hidden and not canSpectate(player) then return end
-        player:getModData().ParadiseZHideModel = hidden
+        player:getModData().UnwrittenChroniclesZHideModel = hidden
         sendServerCommand(MODULE, "hideModel", { username = player:getUsername(), hidden = hidden })
     elseif command == "follow" then
         if not canSpectate(player) then return end
         local target = findPlayer(args and args.username)
         if not target or target == player or (target.isDead and target:isDead()) then return end
-        if ParadiseDev and ParadiseDev.TP then
-            ParadiseDev.TP.teleportPlayer(player, target:getX() + (tonumber(args and args.x) or 0), target:getY() + (tonumber(args and args.y) or 0), target:getZ() + (tonumber(args and args.z) or 0))
+        if UnwrittenChroniclesDev and UnwrittenChroniclesDev.TP then
+            UnwrittenChroniclesDev.TP.teleportPlayer(player, target:getX() + (tonumber(args and args.x) or 0), target:getY() + (tonumber(args and args.y) or 0), target:getZ() + (tonumber(args and args.z) or 0))
         end
     end
 end
-Events.OnClientCommand.Remove(ParadiseZ.Oversight.onClientCommand)
-Events.OnClientCommand.Add(ParadiseZ.Oversight.onClientCommand)
+Events.OnClientCommand.Remove(UnwrittenChroniclesZ.Oversight.onClientCommand)
+Events.OnClientCommand.Add(UnwrittenChroniclesZ.Oversight.onClientCommand)

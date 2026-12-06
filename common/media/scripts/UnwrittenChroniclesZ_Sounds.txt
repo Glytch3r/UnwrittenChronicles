@@ -1,0 +1,64 @@
+module Base
+{
+    /* Direct UnwrittenChroniclesZ sound ID retained for chat commands and debugging. */
+    sound UnwrittenChroniclesZ_Intro_2
+    {
+        category = UI,
+        clip
+        {
+            file = media/sound/UnwrittenChroniclesZ_Intro_2.ogg,
+            volume = 1.0,
+        }
+    }
+
+    sound UnwrittenChroniclesRestore_Squad_Ping_1
+    {
+        category = Object,
+        clip
+        {
+            file = media/sound/UnwrittenChroniclesRestore_Squad_Ping_1.ogg,
+            volume = 1.0,
+        }
+    }
+    sound UnwrittenChroniclesRestore_Squad_Ping_2
+    {
+        category = Object,
+        clip
+        {
+            file = media/sound/UnwrittenChroniclesRestore_Squad_Ping_2.ogg,
+            volume = 1.0,
+        }
+    }
+
+    sound UnwrittenChroniclesRestore_Squad_Out
+    {
+        category = Object,
+        clip
+        {
+            file = media/sound/UnwrittenChroniclesRestore_Squad_Out.ogg,
+            volume = 1.0,
+        }
+    }
+
+    sound UnwrittenChroniclesRestore_Squad_Tag
+    {
+        category = Object,
+        clip
+        {
+            file = media/sound/UnwrittenChroniclesRestore_Squad_Tag.ogg,
+            volume = 1.0,
+        }
+    }
+    sound UnwrittenChroniclesRestore_Squad_Death
+    {
+        category = Object,
+        clip
+        {
+            file = media/sound/UnwrittenChroniclesRestore_Squad_Death.ogg,
+            volume = 1.0,
+        }
+    }
+
+
+
+}

@@ -1,0 +1,1 @@
+UnwrittenChroniclesZ = UnwrittenChroniclesZ or {}

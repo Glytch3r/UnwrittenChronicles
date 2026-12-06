@@ -5,7 +5,7 @@ require "ISUI/ISButton"
 
 RecordsPanel = RecordsPanel or {}
 RecordsPanel.module = "RecordsPanel"
-RecordsPanel.loggerOrder = { "LimboTracker", "SoulCatcher", "ParadiseEconomy" }
+RecordsPanel.loggerOrder = { "LimboTracker", "SoulCatcher", "UnwrittenChroniclesEconomy" }
 RecordsPanel.loggers = {
     LimboTracker = {
         title = "Limbo Tracker",
@@ -40,8 +40,8 @@ RecordsPanel.loggers = {
             { key = "z", label = "Z", width = 35 },
         },
     },
-    ParadiseEconomy = {
-        title = "Paradise Economy",
+    UnwrittenChroniclesEconomy = {
+        title = "UnwrittenChronicles Economy",
         columns = {
             { key = "time", label = "Time", width = 72 },
             { key = "username", label = "Username", width = 110 },
@@ -96,7 +96,7 @@ function RecordsPanel.formatHours(hours)
 end
 
 function RecordsPanel.trimText(value, width, font)
-    return ParadiseZ.fitText(value, width, font)
+    return UnwrittenChroniclesZ.fitText(value, width, font)
 end
 
 function RecordsPanel.drawDateItem(list, y, item)
@@ -142,9 +142,9 @@ function RecordsPanel.Panel:createChildren()
     self.soulButton.internal = "SoulCatcher"
     self.soulButton:initialise()
     self:addChild(self.soulButton)
-    if ParadiseEconomy and ParadiseEconomy.isEnabled and ParadiseEconomy.isEnabled() then
-        self.economyButton = ISButton:new(308, top, 160, 28, "Paradise Economy", self, RecordsPanel.Panel.onLoggerButton)
-        self.economyButton.internal = "ParadiseEconomy"
+    if UnwrittenChroniclesEconomy and UnwrittenChroniclesEconomy.isEnabled and UnwrittenChroniclesEconomy.isEnabled() then
+        self.economyButton = ISButton:new(308, top, 160, 28, "UnwrittenChronicles Economy", self, RecordsPanel.Panel.onLoggerButton)
+        self.economyButton.internal = "UnwrittenChroniclesEconomy"
         self.economyButton:initialise()
         self:addChild(self.economyButton)
     end
@@ -194,7 +194,7 @@ function RecordsPanel.Panel:setLoggerColumns()
 end
 
 function RecordsPanel.Panel:updateTitle()
-    self.title = "Paradise Records - " .. RecordsPanel.loggers[self.loggerTag].title
+    self.title = "UnwrittenChronicles Records - " .. RecordsPanel.loggers[self.loggerTag].title
     if self.selectedDate then self.title = self.title .. " - " .. self.selectedDate end
 end
 
@@ -204,7 +204,7 @@ function RecordsPanel.Panel:updateTabButtons()
     self.limboButton.backgroundColor = self.loggerTag == "LimboTracker" and active or inactive
     self.soulButton.backgroundColor = self.loggerTag == "SoulCatcher" and active or inactive
     if self.economyButton then
-        self.economyButton.backgroundColor = self.loggerTag == "ParadiseEconomy" and active or inactive
+        self.economyButton.backgroundColor = self.loggerTag == "UnwrittenChroniclesEconomy" and active or inactive
     end
 end
 
@@ -282,7 +282,7 @@ end
 
 function RecordsPanel.Panel:new(x, y, width, height)
     local panel = ISCollapsableWindow.new(self, x, y, width, height)
-    panel.title = "Paradise Records"
+    panel.title = "UnwrittenChronicles Records"
     panel.resizable = false
     return panel
 end

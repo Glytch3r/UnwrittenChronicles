@@ -5,7 +5,7 @@ RecordsPanel.module = "RecordsPanel"
 RecordsPanel.loggers = {
     LimboTracker = {
         title = "Limbo Tracker",
-        dir = "ParadiseLimboTracker",
+        dir = "UnwrittenChroniclesLimboTracker",
         columns = { "time", "key", "username", "firstname", "surname", "profKey", "fps", "ping", "exitMode", "exitLabel" },
     },
     SoulCatcher = {
@@ -13,9 +13,9 @@ RecordsPanel.loggers = {
         dir = "SoulCatcher",
         columns = { "time", "key", "username", "firstname", "surname", "profKey", "reportMsg", "reincarnatedTimes", "lifeHours", "totalHours", "x", "y", "z" },
     },
-    ParadiseEconomy = {
-        title = "Paradise Economy",
-        dir = "ParadiseEconomy",
+    UnwrittenChroniclesEconomy = {
+        title = "UnwrittenChronicles Economy",
+        dir = "UnwrittenChroniclesEconomy",
         columns = { "time", "username", "steamid", "action", "currency", "amount", "from", "to", "detail" },
     },
 }
@@ -133,7 +133,7 @@ function RecordsPanel.isCompleteLabeledRow(loggerTag, row)
             and row.lifeHours ~= nil and row.totalHours ~= nil
             and row.x ~= nil and row.y ~= nil and row.z ~= nil
     end
-    if loggerTag == "ParadiseEconomy" then
+    if loggerTag == "UnwrittenChroniclesEconomy" then
         return row.time ~= nil and row.username ~= nil and row.steamid ~= nil and row.action ~= nil
             and row.currency ~= nil and row.amount ~= nil and row.from ~= nil and row.to ~= nil and row.detail ~= nil
     end
@@ -146,7 +146,7 @@ function RecordsPanel.parseLine(loggerTag, line)
     if row then return row.loggerTag == loggerTag and RecordsPanel.isCompleteLabeledRow(loggerTag, row) and row or nil end
     if loggerTag == "LimboTracker" then return RecordsPanel.parseLegacyLimbo(line) end
     if loggerTag == "SoulCatcher" then return RecordsPanel.parseLegacySoul(line) end
-    if loggerTag == "ParadiseEconomy" then return nil end
+    if loggerTag == "UnwrittenChroniclesEconomy" then return nil end
     return nil
 end
 
@@ -220,7 +220,7 @@ end
 
 function RecordsPanel.onClientCommand(module, command, pl, args)
     if module ~= RecordsPanel.module then return end
-    if not ParadiseRestore or not ParadiseRestore.isAdm or not ParadiseRestore.isAdm(pl) then return end
+    if not UnwrittenChroniclesRestore or not UnwrittenChroniclesRestore.isAdm or not UnwrittenChroniclesRestore.isAdm(pl) then return end
     local loggerTag = args and args.loggerTag or nil
     local logger = RecordsPanel.loggers[loggerTag]
     if not logger then RecordsPanel.sendError(pl, "Invalid records logger.") return end
