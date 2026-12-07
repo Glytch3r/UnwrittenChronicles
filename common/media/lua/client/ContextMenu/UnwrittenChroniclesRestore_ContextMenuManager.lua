@@ -324,7 +324,17 @@ function UnwrittenChroniclesRestore.ContextMenuManager.cloneSnapshot(sourceOptio
     option.iconTexture = sourceOption.iconTexture
     option.checkMark = sourceOption.checkMark
     option.notAvailable = sourceOption.notAvailable
-    option.toolTip = sourceOption.toolTip
+    -- Never clone a pooled tooltip object into a new option: its methods may
+    -- already be dead after a reload/reopen. Recreate a live one instead.
+    local srcTip = sourceOption.toolTip
+    if type(srcTip) == "table" and type(srcTip.setVisible) == "function" and ISToolTip then
+        local tip = ISToolTip:new()
+        tip:initialise()
+        tip.description = srcTip.description
+        option.toolTip = tip
+    else
+        option.toolTip = nil
+    end
     if sourceOption.children then
         local targetSubMenu = ISContextMenu:getNew(targetMenu)
         targetMenu:addSubMenu(option, targetSubMenu)
@@ -656,6 +666,54 @@ function UnwrittenChroniclesRestore.ContextMenuManager.init()
     UnwrittenChroniclesRestore.ContextMenuManager.installHooks()
 end
 
+-- Vanilla pools root/sub menus (ISContextMenu.get/getNew/clear) but never
+-- clears the menu-level toolTip field. A pooled menu reused after its tooltip
+-- object died (Lua reload, manager reopen) keeps calling nil methods in
+-- hideToolTip/render every frame. Guard the two dereference sites once here:
+-- a tooltip that cannot answer setVisible is treated as absent.
+local function ucMenuToolTipLive(menu)
+    local tip = menu and menu.toolTip
+    return type(tip) == "table" and type(tip.setVisible) == "function"
+end
+
+function UnwrittenChroniclesRestore.ContextMenuManager.installToolTipGuard()
+    local manager = UnwrittenChroniclesRestore.ContextMenuManager
+    manager.toolTipGuard = manager.toolTipGuard or {}
+    local guard = manager.toolTipGuard
+    if guard.installed or not ISContextMenu then return end
+    guard.installed = true
+
+    local origHide = ISContextMenu.hideToolTip
+    if type(origHide) == "function" then
+        guard.hideToolTip = origHide
+        ISContextMenu.hideToolTip = function(self)
+            if not ucMenuToolTipLive(self) then
+                self.toolTip = nil
+                return
+            end
+            return origHide(self)
+        end
+    end
+
+    local origShow = ISContextMenu.showTooltip
+    if type(origShow) == "function" then
+        guard.showTooltip = origShow
+        ISContextMenu.showTooltip = function(self, option)
+            if not ucMenuToolTipLive(self) then self.toolTip = nil end
+            return origShow(self, option)
+        end
+    end
+
+    local origRender = ISContextMenu.render
+    if type(origRender) == "function" then
+        guard.render = origRender
+        ISContextMenu.render = function(self)
+            if self.toolTip and not ucMenuToolTipLive(self) then self.toolTip = nil end
+            return origRender(self)
+        end
+    end
+end
+
 function UnwrittenChroniclesRestore.ContextMenuManager.installHooks()
     local manager = UnwrittenChroniclesRestore.ContextMenuManager
     manager.hooks = manager.hooks or {}
@@ -689,6 +747,7 @@ function UnwrittenChroniclesRestore.ContextMenuManager.installHooks()
     wrap(ISContextMenu, "get", "root")
     wrap(ISWorldObjectContextMenu, "createMenu", "world", "world")
     wrap(ISInventoryPaneContextMenu, "createMenu", "inventory", "inventory")
+    manager.installToolTipGuard()
 end
 
 -- Release bindings retained by a previous version during Lua hot reload.
@@ -710,3 +769,4 @@ if Events and Events.OnFillInventoryObjectContextMenu then
     Events.OnFillInventoryObjectContextMenu.Remove(UnwrittenChroniclesRestore.ContextMenuManager.addInventoryManager)
 end
 UnwrittenChroniclesRestore.ContextMenuManager.installHooks()
+UnwrittenChroniclesRestore.ContextMenuManager.installToolTipGuard()

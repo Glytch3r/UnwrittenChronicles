@@ -1,8 +1,5 @@
 VERSION = 1,
 
--- ============================================================================
--- UnwrittenChronicles Z — Core
--- ============================================================================
 
 option UnwrittenChroniclesZ.mp5SkinChanger
 {
@@ -25,9 +22,6 @@ option UnwrittenChroniclesZ.DrunkMaxSeconds
 
 
 
--- ============================================================================
--- UnwrittenChronicles Z — Notes
--- ============================================================================
 
 option UnwrittenChroniclesZnotes.EveryoneCanWriteNotes
 {
@@ -57,9 +51,6 @@ option UnwrittenChroniclesZnotes.NotesUpdateTicks
 
 
 
--- ============================================================================
--- UnwrittenChronicles Z — Core Utility
--- ============================================================================
 
 option UnwrittenChroniclesZ.ClonerDisplayName
 {
@@ -196,9 +187,6 @@ option UnwrittenChroniclesZ.DefaultCageReturnCoords
 	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_DefaultCageReturnCoords,
 }
 
--- ============================================================================
--- UnwrittenChronicles Z — Player Tags (drawn above players' heads)
--- ============================================================================
 
 option UnwrittenChroniclesZ.ShowPvETag
 {
@@ -235,9 +223,6 @@ option UnwrittenChroniclesZ.TagHandlerVisibilityDistance
 	type = integer, min = 1, max = 100, default = 40,
 	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_TagHandlerVisibilityDistance,
 }
--- ============================================================================
--- UnwrittenChronicles Z — Reincarnation & Death
--- ============================================================================
 
 option UnwrittenChroniclesZ.isShouldReincarnate
 {
@@ -272,9 +257,6 @@ option UnwrittenChroniclesZ.ShowModdedAdminTag
 }
 
 
--- ============================================================================
--- UnwrittenChronicles Z — Hiders & Radiation
--- ============================================================================
 
 option UnwrittenChroniclesZ.HiderList 
 {
@@ -360,9 +342,6 @@ option UnwrittenChroniclesZ.TempActive
 
 
 
--- ============================================================================
--- UnwrittenChronicles Z — Bombs & Scoreboard
--- ============================================================================
 
 option UnwrittenChroniclesZ.BombInterval
 {
@@ -423,9 +402,6 @@ option UnwrittenChroniclesZ.ScoreboardSlowerRefresh
 
 
 
--- ============================================================================
--- UnwrittenChronicles Zpvp — PvP
--- ============================================================================
 
 option UnwrittenChroniclesZpvp.PvPInjuryChance
 {
@@ -589,9 +565,6 @@ option UnwrittenChroniclesZpvp.MeleePvpDmg
 
 
 
--- ============================================================================
--- Burst Anim & TheRange
--- ============================================================================
 
 option BurstAnim.ExplosionRadius
 {
@@ -651,9 +624,6 @@ option TheRange.ExchangePercent
 
 
 
--- ============================================================================
--- UnwrittenChronicles Zcolor — Zone Colors
--- ============================================================================
 
 option UnwrittenChroniclesZcolor.Outside
 {
@@ -816,9 +786,6 @@ option UnwrittenChroniclesZcolor.Typeless
 }
 
 
--- ============================================================================
--- UnwrittenChronicles ZmapVisual — Map Visual
--- ============================================================================
 
 option UnwrittenChroniclesZmapVisual.offsetX
 {
@@ -860,9 +827,6 @@ option UnwrittenChroniclesZmapVisual.isInvertedY
 }
 
 
--- ============================================================================
--- UnwrittenChronicles Z — Auto Farm
--- ============================================================================
 
 option UnwrittenChroniclesZ.AutoFarmEnabled
 {
@@ -919,9 +883,6 @@ option UnwrittenChroniclesZ.AutoFarmDisableAutoClearReceding
     page = UnwrittenChroniclesZ_AutoFarm, translation = UnwrittenChroniclesZ_AutoFarmDisableAutoClearReceding,
 }
 
--- ============================================================================
--- UnwrittenChronicles Z — Dead Tracker, Factions & Economy
--- ============================================================================
 
 option UnwrittenChroniclesZ.DeadTrackerCorpseColorR
 {
@@ -1007,9 +968,6 @@ option UnwrittenChroniclesZ.MerchantLeaseDays
     page = UnwrittenChroniclesEconomy, translation = UnwrittenChroniclesZ_MerchantLeaseDays,
 }
 
--- ============================================================================
--- UnwrittenChronicles Z — Profiles & Diagnostics
--- ============================================================================
 
 option UnwrittenChroniclesZ.ProductionDiagnostics
 {
@@ -1028,9 +986,6 @@ option UnwrittenChroniclesZ.LifeProfileSaveSeconds
     page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_LifeProfileSaveSeconds,
 }
 
--- ============================================================================
--- UnwrittenChronicles Zpvp — AimZ
--- ============================================================================
 
 option UnwrittenChroniclesZpvp.AimZMax
 {
@@ -1043,9 +998,6 @@ option UnwrittenChroniclesZpvp.AimZRequireSight
 	type = boolean, default = true,
 	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_AimZRequireSight,
 }
--- ============================================================================
--- SquadManager
--- ============================================================================
 
 option SquadManager.SquadSystemEnabled
 {
@@ -1095,9 +1047,6 @@ option SquadManager.TargetTagDuration
 	page = SquadManager, translation = SquadManager_TargetTagDuration,
 }
 
--- ============================================================================
--- UnwrittenChronicles Z — Misc
--- ============================================================================
 
 option UnwrittenChroniclesZ.ApplyItemEditorPatch
 {

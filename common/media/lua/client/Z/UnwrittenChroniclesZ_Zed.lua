@@ -19,6 +19,7 @@
 -----  ▀▀▀    ▀▀▀   ▀   ▀   ▀▀▀   ▀▀▀▀▀  ▀   ▀    ▀   ▀▀▀  -----
 ----------------------------------------------------------------
 UnwrittenChroniclesZ = UnwrittenChroniclesZ or {}
+if addVariableToSyncList then addVariableToSyncList("isScareCrow") end
 function UnwrittenChroniclesZ.ZedReactToScareCrow(zed)
     local targ = zed:getTarget()
     if targ then

@@ -255,7 +255,7 @@ function UnwrittenChronicles_POI_Manager:createChildren()
         self:addChild(label)
     end
 
-    self.targetLabel = ISLabel:new(270, 24, 674, 18, "Local (this account) - Save/Delete/TP target", 1, 1, 1, 1, UIFont.Small, true)
+    self.targetLabel = ISLabel:new(270, 24, 18, "Local (this account) - Save/Delete/TP target", 1, 1, 1, 1, UIFont.Small, true)
     self.targetLabel:initialise()
     self:addChild(self.targetLabel)
 
@@ -287,7 +287,7 @@ function UnwrittenChronicles_POI_Manager:createChildren()
     self.poiListShared.borderColor = { r = 0.35, g = 0.6, b = 1, a = 0.9 }
     self:addChild(self.poiListShared)
 
-    self.sharedLabel = ISLabel:new(612, 24, 332, 18, "Shared (all admins)", 1, 1, 1, 1, UIFont.Small, true)
+    self.sharedLabel = ISLabel:new(612, 24, 18, "Shared (all admins)", 1, 1, 1, 1, UIFont.Small, true)
     self.sharedLabel:initialise()
     self:addChild(self.sharedLabel)
 

@@ -92,6 +92,24 @@ local function borderTint(v)
 	return S.frame
 end
 
+-- Resolve a draw method the way Lua dispatch does (instance chain, then class
+-- chain). Caching obj.method at skin time freezes whatever the class table
+-- held then; if the class is later redefined or the instance field was nil,
+-- the wrapper calls nil and the panel dies silently.
+local function resolveMethod(obj, name)
+	local v = obj[name]
+	if v ~= nil then return v end
+	local cls = obj.SuperType
+	local hops = 0
+	while cls and hops < 12 do
+		v = cls[name]
+		if v ~= nil then return v end
+		cls = cls.SuperType
+		hops = hops + 1
+	end
+	return nil
+end
+
 Brand.textFns = { "drawText", "drawTextRight", "drawTextCentre", "drawTextUntrimmed", "drawTextStatic", "drawTextCentreStatic", "drawTextRightStatic" }
 Brand.fillFns = { "drawRect", "drawRectStatic" }
 Brand.borderFns = { "drawRectBorder", "drawRectBorderStatic" }
@@ -277,27 +295,30 @@ end
 function Brand.remapText(obj)
 	if obj.brandText then return end
 	obj.brandText = true
-	local dText = obj.drawText
-	local dRight = obj.drawTextRight
-	local dCentre = obj.drawTextCentre
+	local dText = resolveMethod(obj, "drawText")
+	local dRight = resolveMethod(obj, "drawTextRight")
+	local dCentre = resolveMethod(obj, "drawTextCentre")
 	obj.drawText = function(self, text, x, y, r, g, b, a, font)
+		if not dText then return end
 		if r == 1 and g == 1 and b == 1 then
 			local c = Brand.shadeText(font, a)
-			return dText(self, text, x, y, c.r, c.g, c.b, a, font)
+			if c then return dText(self, text, x, y, c.r, c.g, c.b, a, font) end
 		end
 		return dText(self, text, x, y, r, g, b, a, font)
 	end
 	obj.drawTextRight = function(self, text, x, y, r, g, b, a, font)
+		if not dRight then return end
 		if r == 1 and g == 1 and b == 1 then
 			local c = Brand.shadeText(font, a)
-			return dRight(self, text, x, y, c.r, c.g, c.b, a, font)
+			if c then return dRight(self, text, x, y, c.r, c.g, c.b, a, font) end
 		end
 		return dRight(self, text, x, y, r, g, b, a, font)
 	end
 	obj.drawTextCentre = function(self, text, x, y, r, g, b, a, font)
+		if not dCentre then return end
 		if r == 1 and g == 1 and b == 1 then
 			local c = Brand.shadeText(font, a)
-			return dCentre(self, text, x, y, c.r, c.g, c.b, a, font)
+			if c then return dCentre(self, text, x, y, c.r, c.g, c.b, a, font) end
 		end
 		return dCentre(self, text, x, y, r, g, b, a, font)
 	end
@@ -306,19 +327,21 @@ end
 function Brand.remapRects(obj)
 	if obj.brandRects then return end
 	obj.brandRects = true
-	local dBorder = obj.drawRectBorder
-	local dRect = obj.drawRect
+	local dBorder = resolveMethod(obj, "drawRectBorder")
+	local dRect = resolveMethod(obj, "drawRect")
 	obj.drawRectBorder = function(self, x, y, w, h, a, r, g, b)
+		if not dBorder then return end
 		if r == g and g == b then
 			local c = S.c["divider"]
-			return dBorder(self, x, y, w, h, a, c.r, c.g, c.b)
+			if c then return dBorder(self, x, y, w, h, a, c.r, c.g, c.b) end
 		end
 		return dBorder(self, x, y, w, h, a, r, g, b)
 	end
 	obj.drawRect = function(self, x, y, w, h, a, r, g, b)
+		if not dRect then return end
 		if r == g and g == b then
 			local c = S.c["accent.primary"]
-			return dRect(self, x, y, w, h, a, c.r, c.g, c.b)
+			if c then return dRect(self, x, y, w, h, a, c.r, c.g, c.b) end
 		end
 		return dRect(self, x, y, w, h, a, r, g, b)
 	end
@@ -327,11 +350,12 @@ end
 function Brand.remapTextures(obj)
 	if obj.brandTex then return end
 	obj.brandTex = true
-	local dScaled = obj.drawTextureScaled
+	local dScaled = resolveMethod(obj, "drawTextureScaled")
 	obj.drawTextureScaled = function(self, tex, x, y, w, h, a, r, g, b)
+		if not dScaled then return end
 		if r == g and g == b then
 			local c = S.portraitTint
-			return dScaled(self, tex, x, y, w, h, a, c.r, c.g, c.b)
+			if c then return dScaled(self, tex, x, y, w, h, a, c.r, c.g, c.b) end
 		end
 		return dScaled(self, tex, x, y, w, h, a, r, g, b)
 	end
@@ -340,48 +364,52 @@ end
 function Brand.skinTabs(panel)
 	if panel.unwrittenchroniclesTabs then return end
 	panel.unwrittenchroniclesTabs = true
-	local dScaled = panel.drawTextureScaled
-	local dRect = panel.drawRect
-	local dBorder = panel.drawRectBorder
-	local dText = panel.drawTextCentre
+	local dScaled = resolveMethod(panel, "drawTextureScaled")
+	local dRect = resolveMethod(panel, "drawRect")
+	local dBorder = resolveMethod(panel, "drawRectBorder")
+	local dText = resolveMethod(panel, "drawTextCentre")
 	panel.drawTextureScaled = function(self, tex, x, y, w, h, a, r, g, b)
+		if not dScaled then return end
 		if tex == ISTabPanel.tabSelected then
 			local c = S.tabActive
-			return dScaled(self, tex, x, y, w, h, a, c.r, c.g, c.b)
+			if c then return dScaled(self, tex, x, y, w, h, a, c.r, c.g, c.b) end
 		elseif tex == ISTabPanel.tabUnSelected then
 			local c = S.tabIdle
-			return dScaled(self, tex, x, y, w, h, a, c.r, c.g, c.b)
+			if c then return dScaled(self, tex, x, y, w, h, a, c.r, c.g, c.b) end
 		end
 		return dScaled(self, tex, x, y, w, h, a, r, g, b)
 	end
 	panel.drawRect = function(self, x, y, w, h, a, r, g, b)
+		if not dRect then return end
 		if r == 1 and g == 1 and b == 1 then
 			local c = S.wash
-			return dRect(self, x, y, w, h, a * 0.35, c.r, c.g, c.b)
+			if c then return dRect(self, x, y, w, h, a * 0.35, c.r, c.g, c.b) end
 		end
 		return dRect(self, x, y, w, h, a, r, g, b)
 	end
 	panel.drawRectBorder = function(self, x, y, w, h, a, r, g, b)
+		if not dBorder then return end
 		if r == 1 and g == 1 and b == 1 then
 			local c = S.c["accent.glow"]
-			return dBorder(self, x, y, w, h, a, c.r, c.g, c.b)
+			if c then return dBorder(self, x, y, w, h, a, c.r, c.g, c.b) end
 		end
 		return dBorder(self, x, y, w, h, a, r, g, b)
 	end
 	panel.drawTextCentre = function(self, text, x, y, r, g, b, a, font)
+		if not dText then return end
 		if r == 1 and g == 1 and b == 1 then
 			local active = self.activeView and self.activeView.name == text
 			local c = active and S.c["tab.textActive"] or S.c["tab.text"]
-			return dText(self, text, x, y, c.r, c.g, c.b, a, font)
+			if c then return dText(self, text, x, y, c.r, c.g, c.b, a, font) end
 		end
 		return dText(self, text, x, y, r, g, b, a, font)
 	end
-	local dPre = panel.prerender
+	local dPre = resolveMethod(panel, "prerender")
 	panel.prerender = function(self)
-		dPre(self)
+		if dPre then dPre(self) end
 		if not S.on then return end
 		local c = S.surface
-		dRect(self, 0, 0, self.width, self.height, c.a, c.r, c.g, c.b)
+		if c and dRect then dRect(self, 0, 0, self.width, self.height, c.a, c.r, c.g, c.b) end
 	end
 	Brand.chrome(panel, Brand.panelSpec)
 end
@@ -394,9 +422,10 @@ function Brand.skinButton(btn)
 	end
 	btn.unwrittenchroniclesSkin = true
 	Brand.applyButtonColors(btn)
-	local dText = btn.drawText
-	local dBorder = btn.drawRectBorder
+	local dText = resolveMethod(btn, "drawText")
+	local dBorder = resolveMethod(btn, "drawRectBorder")
 	btn.drawText = function(self, text, x, y, r, g, b, a, font)
+		if not dText then return end
 		if S.on and self.unwrittenchroniclesSkin and text == self.title then
 			local c
 			if not self.enable then
@@ -406,14 +435,15 @@ function Brand.skinButton(btn)
 			else
 				c = S.btnText
 			end
-			return dText(self, text, x, y, c.r, c.g, c.b, a, font)
+			if c then return dText(self, text, x, y, c.r, c.g, c.b, a, font) end
 		end
 		return dText(self, text, x, y, r, g, b, a, font)
 	end
 	btn.drawRectBorder = function(self, x, y, w, h, a, r, g, b)
+		if not dBorder then return end
 		if S.on and self.unwrittenchroniclesSkin then
 			local c = self.mouseOver and S.c["button.borderHover"] or S.c["button.border"]
-			return dBorder(self, x, y, w, h, a, c.r, c.g, c.b)
+			if c then return dBorder(self, x, y, w, h, a, c.r, c.g, c.b) end
 		end
 		return dBorder(self, x, y, w, h, a, r, g, b)
 	end
@@ -422,29 +452,29 @@ end
 function Brand.skinWindow(win)
 	if not win.unwrittenchroniclesSkin then
 		win.unwrittenchroniclesSkin = true
-		local dTex = win.drawTextureScaled
+		local dTex = resolveMethod(win, "drawTextureScaled")
 		win.drawTextureScaled = function(self, tex, x, y, w, h, a, r, g, b)
 			if S.on and tex ~= nil and tex == self.titlebarbkg then return end
-			return dTex(self, tex, x, y, w, h, a, r, g, b)
+			if dTex then return dTex(self, tex, x, y, w, h, a, r, g, b) end
 		end
-		local dText = win.drawTextCentre
+		local dText = resolveMethod(win, "drawTextCentre")
 		win.drawTextCentre = function(self, text, x, y, r, g, b, a, font)
 			if S.on and r == 1 and g == 1 and b == 1 then
 				local c = S.titleText
-				return dText(self, text, x, y, c.r, c.g, c.b, a, font)
+				if c and dText then return dText(self, text, x, y, c.r, c.g, c.b, a, font) end
 			end
-			return dText(self, text, x, y, r, g, b, a, font)
+			if dText then return dText(self, text, x, y, r, g, b, a, font) end
 		end
-		local dPre = win.prerender
+		local dPre = resolveMethod(win, "prerender")
 		win.prerender = function(self)
-			dPre(self)
+			if dPre then dPre(self) end
 			if not S.on then return end
 			local tbh = self:titleBarHeight()
 			if self.drawFrame ~= false and tbh > 0 then
 				local bg = S.titleBg
-				self:drawRect(0, 0, self:getWidth(), tbh, bg.a, bg.r, bg.g, bg.b)
+				if bg then self:drawRect(0, 0, self:getWidth(), tbh, bg.a, bg.r, bg.g, bg.b) end
 				local rule = S.titleRule
-				self:drawRect(8, tbh - 3, self:getWidth() - 16, 1, 0.9, rule.r, rule.g, rule.b)
+				if rule then self:drawRect(8, tbh - 3, self:getWidth() - 16, 1, 0.9, rule.r, rule.g, rule.b) end
 				if self.title ~= nil then
 					self:drawTextCentre(self.title, self:getWidth() / 2, 1, 1, 1, 1, 1, self.titleBarFont)
 				end
