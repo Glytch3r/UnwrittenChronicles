@@ -208,7 +208,7 @@ end
 UnwrittenChroniclesDev.ZoneHUD.SettingsPanel = ISPanel:derive("UnwrittenChroniclesDev.ZoneHUD.SettingsPanel")
 
 function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:new(pl)
-    local width, height = 360, 420
+    local width, height = 360, 470
     local panel = ISPanel:new((getCore():getScreenWidth() - width) / 2, (getCore():getScreenHeight() - height) / 2, width, height)
     setmetatable(panel, self)
     self.__index = self
@@ -286,6 +286,37 @@ function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:onWorldZoneVisualsChanged(
     if UnwrittenChroniclesDev.Zones and UnwrittenChroniclesDev.Zones.Visualization and UnwrittenChroniclesDev.Zones.Visualization.setPlayerEnabled then
         UnwrittenChroniclesDev.Zones.Visualization.setPlayerEnabled(self.player, enabled)
     end
+end
+
+function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:onGlobalPowerChanged(option, enabled)
+    local pl = self.player or getPlayer()
+    local brand = UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.Brand
+    if not pl or not brand or not brand.setGlobalPower then return end
+    local ok, err = brand.setGlobalPower(enabled == true)
+    if not ok then
+        self:setStatus("Global power: " .. tostring(err or "failed"))
+        if self.globalPower then self.globalPower.selected[1] = not (enabled == true) end
+        return
+    end
+    self:setStatus(enabled and "Global power: ON" or "Global power: OFF")
+end
+
+function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:onGlobalWaterChanged(option, enabled)
+    local pl = self.player or getPlayer()
+    local brand = UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.Brand
+    if not pl or not brand or not brand.setGlobalWater then return end
+    local ok, err = brand.setGlobalWater(enabled == true)
+    if not ok then
+        self:setStatus("Global water: " .. tostring(err or "failed"))
+        if self.globalWater then self.globalWater.selected[1] = not (enabled == true) end
+        return
+    end
+    self:setStatus(enabled and "Global water: ON" or "Global water: OFF")
+end
+
+function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:setStatus(text)
+    if not self.statusLabel then return end
+    self.statusLabel:setName(tostring(text or ""))
 end
 
 function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:onReset()
@@ -428,12 +459,29 @@ function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:createChildren()
         self.worldZoneVisuals:addOption("Show World Zone Visuals")
         self.worldZoneVisuals.selected[1] = UnwrittenChroniclesDev.Zones.Visualization.isEnabledForPlayer(self.player)
         self:addChild(self.worldZoneVisuals)
+        local brand = UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.Brand
+        self.globalPower = ISTickBox:new(12, 372, self.width - 24, 22, "", self, UnwrittenChroniclesDev.ZoneHUD.SettingsPanel.onGlobalPowerChanged)
+        self.globalPower:initialise()
+        self.globalPower:instantiate()
+        self.globalPower:addOption("Global Power On/Off")
+        self.globalPower.selected[1] = brand and brand.getGlobalPower and brand.getGlobalPower() == 2147483647
+        self:addChild(self.globalPower)
+        self.globalWater = ISTickBox:new(12, 398, self.width - 24, 22, "", self, UnwrittenChroniclesDev.ZoneHUD.SettingsPanel.onGlobalWaterChanged)
+        self.globalWater:initialise()
+        self.globalWater:instantiate()
+        self.globalWater:addOption("Global Water On/Off")
+        self.globalWater.selected[1] = brand and brand.getGlobalWater and brand.getGlobalWater() == 2147483647
+        self:addChild(self.globalWater)
     end
-    self.resetButton = ISButton:new(12, 380, 120, 26, "Reset", self, UnwrittenChroniclesDev.ZoneHUD.SettingsPanel.onReset)
+    self.statusLabel = ISLabel:new(12, 412, self.width - 24, 18, "", 1, 1, 1, 1, UIFont.Small, true)
+    self.statusLabel:initialise()
+    self.statusLabel:instantiate()
+    self:addChild(self.statusLabel)
+    self.resetButton = ISButton:new(12, 430, 120, 26, "Reset", self, UnwrittenChroniclesDev.ZoneHUD.SettingsPanel.onReset)
     self.resetButton:initialise()
     self.resetButton:instantiate()
     self:addChild(self.resetButton)
-    self.closeButton = ISButton:new(self.width - 132, 380, 120, 26, "Close", self, UnwrittenChroniclesDev.ZoneHUD.SettingsPanel.onClose)
+    self.closeButton = ISButton:new(self.width - 132, 430, 120, 26, "Close", self, UnwrittenChroniclesDev.ZoneHUD.SettingsPanel.onClose)
     self.closeButton:initialise()
     self.closeButton:instantiate()
     self:addChild(self.closeButton)

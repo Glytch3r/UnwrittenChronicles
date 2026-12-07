@@ -141,7 +141,7 @@ local function defaultWrite(path, data)
     return true
 end
 
--- Injectable only by the server/test harness. Production uses game cache-file APIs.
+-- Injectable only by the server. Production uses game cache-file APIs.
 S.io = S.io or { read = defaultRead, write = defaultWrite }
 
 local function envelope(account)

@@ -1,5 +1,8 @@
 if isClient() then return end
 
+require "Dev/UnwrittenChroniclesDev_Skin"
+require "Dev/Zones/UnwrittenChroniclesDev_ZoneEngine"
+
 UnwrittenChroniclesRestore = UnwrittenChroniclesRestore or {}
 UnwrittenChroniclesRestore.Sentinel = UnwrittenChroniclesRestore.Sentinel or {}
 

@@ -10,6 +10,12 @@ require "RadioCom/ISUIRadio/ISSliderPanel"
 require "ISUI/ISModalDialog"
 require "ISUI/ISTextBox"
 
+local function ensurePanelsMain()
+    if UnwrittenChroniclesPanels and UnwrittenChroniclesPanels.Open then return true end
+    local ok = pcall(require, "Panels/UnwrittenChroniclesPanels_Main")
+    return ok and UnwrittenChroniclesPanels and UnwrittenChroniclesPanels.Open == true
+end
+
 UnwrittenChroniclesWhips = UnwrittenChroniclesWhips or {}
 UnwrittenChroniclesWhips.AdminPanel = UnwrittenChroniclesWhips.AdminPanel or {}
 UnwrittenChroniclesWhips.adminData = UnwrittenChroniclesWhips.adminData or { whips = {}, scripts = {} }
@@ -27,7 +33,9 @@ function Whips.onServerCommand(module, command, args)
     if module ~= Whips.module then return end
     args = type(args) == "table" and args or {}
     if command == "state" then
-        Whips.adminData = args
+        Whips.adminData = Whips.adminData or { whips = {}, scripts = {} }
+        if args.whips then Whips.adminData.whips = args.whips end
+        if args.scripts then Whips.adminData.scripts = args.scripts end
         if args.capture then
             Whips.adminData.capture = args.capture
             if Whips.adminInstance then Whips.adminInstance:loadCapture(args.capture) end
@@ -35,7 +43,7 @@ function Whips.onServerCommand(module, command, args)
             Whips.adminInstance:refreshFromData()
         end
     elseif command == "result" and Whips.adminInstance then
-        Whips.adminInstance:setStatus(args.ok == true and "Done" or (tostring(args.error or "Action failed")), args.ok == true)
+        Whips.adminInstance:setStatus(args.ok == true and (args.action == "capture" and "Vehicle captured" or "Done") or (tostring(args.error or "Action failed")), args.ok == true)
     end
 end
 Events.OnServerCommand.Remove(Whips.onServerCommand)
@@ -45,7 +53,7 @@ function Panel:new(x, y, width, height)
     local obj = ISCollapsableWindow:new(x, y, width, height)
     setmetatable(obj, self)
     self.__index = self
-    obj.title = "UnwrittenChronicles Advance Vehicle Spawner"
+    obj.title = "Whips"
     obj.minimumWidth, obj.minimumHeight = 860, 580
     obj.resizable = true
     obj.whip = nil
@@ -67,7 +75,8 @@ function Panel:createChildren()
     self:addButton("Spawn", leftX + 70, self.height - 116, 66, "spawnWhip")
     self:addButton("Delete", leftX + 142, self.height - 116, 64, "deleteWhip")
     self:addButton("Rename", leftX, self.height - 84, 64, "renameWhip")
-    self:addButton("Exit", leftX + 142, self.height - 84, 64, "exit")
+    self:addButton("Capture Vehicle", leftX + 70, self.height - 84, 100, "captureCurrent")
+    self:addButton("Exit", leftX + 174, self.height - 84, 64, "exit")
 
     local x = leftX + leftW + 14
     local right = self.width - 14
@@ -514,6 +523,15 @@ function Panel:onButtonClick(button)
     local action = button.internal
     if action == "exit" then Whips.AdminPanel.ClosePanel()
     elseif action == "refresh" then Whips.send("requestState")
+    elseif action == "captureCurrent" then
+        local pl = getSpecificPlayer(0)
+        local vehicle = pl and pl.getVehicle and pl:getVehicle() or nil
+        if not vehicle or not vehicle.getId then
+            self:setStatus("Enter a vehicle before capturing", false)
+            return
+        end
+        self:setStatus("Capturing current vehicle...", true)
+        Whips.send("capture", { vehicleId = vehicle:getId() })
     elseif action == "loadWhip" then self:loadWhip()
     elseif action == "spawnWhip" then
         local whip = self:selectedWhip()
@@ -553,6 +571,74 @@ function Panel:renameSelected()
 end
 
 function Panel:onAction(action) self:onButtonClick({ internal = action }) end
+
+local function whipsRegistryEntry()
+    if not UnwrittenChroniclesPanels or not UnwrittenChroniclesPanels.table then return nil end
+    for _, entry in ipairs(UnwrittenChroniclesPanels.table) do
+        if entry.key == "unwrittenchroniclesWhips" then return entry end
+    end
+    return nil
+end
+
+function Whips.AdminPanel.OpenPanel(...)
+    ensurePanelsMain()
+    local entry = whipsRegistryEntry()
+    if entry and UnwrittenChroniclesPanels and UnwrittenChroniclesPanels.Open then
+        return UnwrittenChroniclesPanels.Open(entry, ...)
+    end
+end
+
+function Whips.AdminPanel.ClosePanel()
+    local entry = whipsRegistryEntry()
+    if entry and UnwrittenChroniclesPanels and UnwrittenChroniclesPanels.Close then
+        UnwrittenChroniclesPanels.Close(entry)
+        return
+    end
+    if UnwrittenChroniclesWhips.AdminPanel.instance then
+        UnwrittenChroniclesWhips.AdminPanel.instance:close()
+    end
+end
+
+function Whips.AdminPanel.TogglePanel(...)
+    local entry = whipsRegistryEntry()
+    if entry and UnwrittenChroniclesPanels and UnwrittenChroniclesPanels.Toggle then
+        return UnwrittenChroniclesPanels.Toggle(entry, ...)
+    end
+end
+
+local function whipsFallbackOpen()
+    ensurePanelsMain()
+    local panel = UnwrittenChroniclesWhips.AdminPanel.instance
+    if not panel then
+        local core = getCore()
+        local width = math.min(1000, core:getScreenWidth() - 40)
+        local height = math.min(700, core:getScreenHeight() - 40)
+        panel = UnwrittenChroniclesWhips_Admin_Panel:new(
+            math.max(20, (core:getScreenWidth() - width) / 2),
+            math.max(20, (core:getScreenHeight() - height) / 2),
+            width, height
+        )
+        UnwrittenChroniclesWhips.AdminPanel.instance = panel
+    end
+    panel:addToUIManager()
+    panel:setVisible(true)
+    panel:bringToTop()
+end
+
+function Whips.AdminPanel.Open()
+    local entry = whipsRegistryEntry()
+    if entry and UnwrittenChroniclesPanels and UnwrittenChroniclesPanels.Open then
+        UnwrittenChroniclesPanels.Open(entry)
+    else
+        whipsFallbackOpen()
+    end
+end
+
+function Whips.AdminPanel:close()
+    if UnwrittenChroniclesWhips.AdminPanel.instance then
+        UnwrittenChroniclesWhips.AdminPanel.instance:close()
+    end
+end
 
 function Panel:close()
     Whips.AdminPanel.ClosePanel()

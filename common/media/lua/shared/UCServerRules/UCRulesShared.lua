@@ -1,28 +1,28 @@
-JimsServerRules = JimsServerRules or {}
+UCServerRules = UCServerRules or {}
 
-JimsServerRules.MODULE = "JimsServerRules"
+UCServerRules.MODULE = "UCServerRules"
 
-JimsServerRules.COMMAND_REQUEST = "RequestRules"
-JimsServerRules.COMMAND_VIEW = "ViewRules"
-JimsServerRules.COMMAND_ACCEPT = "AcceptRules"
-JimsServerRules.COMMAND_SHOW = "ShowRules"
-JimsServerRules.COMMAND_ALREADY_ACCEPTED = "AlreadyAccepted"
-JimsServerRules.COMMAND_ACCEPTED = "RulesAccepted"
-JimsServerRules.COMMAND_ERROR = "RulesError"
-JimsServerRules.COMMAND_ADMIN_REQUEST = "AdminRequestRules"
-JimsServerRules.COMMAND_ADMIN_SAVE = "AdminSaveRules"
-JimsServerRules.COMMAND_ADMIN_RESET = "AdminResetRules"
-JimsServerRules.COMMAND_ADMIN_DATA = "AdminRulesData"
-JimsServerRules.COMMAND_ADMIN_ERROR = "AdminRulesError"
+UCServerRules.COMMAND_REQUEST = "RequestRules"
+UCServerRules.COMMAND_VIEW = "ViewRules"
+UCServerRules.COMMAND_ACCEPT = "AcceptRules"
+UCServerRules.COMMAND_SHOW = "ShowRules"
+UCServerRules.COMMAND_ALREADY_ACCEPTED = "AlreadyAccepted"
+UCServerRules.COMMAND_ACCEPTED = "RulesAccepted"
+UCServerRules.COMMAND_ERROR = "RulesError"
+UCServerRules.COMMAND_ADMIN_REQUEST = "AdminRequestRules"
+UCServerRules.COMMAND_ADMIN_SAVE = "AdminSaveRules"
+UCServerRules.COMMAND_ADMIN_RESET = "AdminResetRules"
+UCServerRules.COMMAND_ADMIN_DATA = "AdminRulesData"
+UCServerRules.COMMAND_ADMIN_ERROR = "AdminRulesError"
 
 -- These files are created in the server's Zomboid/Lua directory.
-JimsServerRules.RULES_FILE = "JimsServerRules.json"
-JimsServerRules.ACCEPTED_USERS_FILE = "JimsServerRules_accepted_users.txt"
+UCServerRules.RULES_FILE = "UCServerRules.json"
+UCServerRules.ACCEPTED_USERS_FILE = "UCServerRules_accepted_users.txt"
 
-JimsServerRules.TITLE = "UNWRITTEN CHRONICLES"
-JimsServerRules.SUBTITLE = "Striking the balance between a brutal apocalypse and fair play."
+UCServerRules.TITLE = "UNWRITTEN CHRONICLES"
+UCServerRules.SUBTITLE = "Striking the balance between a brutal apocalypse and fair play."
 
-JimsServerRules.DEFAULT_RULES = [[# SECTION 1 - WORLD, THEME & SETTING
+UCServerRules.DEFAULT_RULES = [[# SECTION 1 - WORLD, THEME & SETTING
 ## 1. World & Setting
 This is a brutal world, but it is still meant to be fun. The rules below exist to keep things harsh in-game without letting it turn miserable outside the screen.
 

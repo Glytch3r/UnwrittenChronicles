@@ -2,8 +2,8 @@ require "ISUI/ISCollapsableWindow"
 require "ISUI/ISTextEntryBox"
 require "ISUI/ISButton"
 
-JimsRulesAdmin = JimsRulesAdmin or {}
-JimsRulesAdmin.Panel = ISCollapsableWindow:derive("JimsRulesAdminPanel")
+UCRulesAdmin = UCRulesAdmin or {}
+UCRulesAdmin.Panel = ISCollapsableWindow:derive("UCRulesAdminPanel")
 
 -- UITextBox2's keyboard input stops at 2,000 characters independently of
 -- setMaxTextLength. Keep editable pages smaller; never truncate the document.
@@ -32,32 +32,32 @@ local function splitRules(text)
     return pages
 end
 
-function JimsRulesAdmin.send(command, args)
+function UCRulesAdmin.send(command, args)
     local pl = getPlayer()
     if not pl then return false end
-    sendClientCommand(pl, JimsServerRules.MODULE, command, args or {})
+    sendClientCommand(pl, UCServerRules.MODULE, command, args or {})
     return true
 end
 
-function JimsRulesAdmin.requestRules()
-    local panel = JimsRulesAdmin.instance
-    if panel then panel:sendRequest(JimsServerRules.COMMAND_ADMIN_REQUEST) end
+function UCRulesAdmin.requestRules()
+    local panel = UCRulesAdmin.instance
+    if panel then panel:sendRequest(UCServerRules.COMMAND_ADMIN_REQUEST) end
 end
 
-function JimsRulesAdmin.Panel:createChildren()
+function UCRulesAdmin.Panel:createChildren()
     ISCollapsableWindow.createChildren(self)
     local pad = 10
     local buttonHeight = 28
     local buttonY = self.height - buttonHeight - pad
     local pageY = self:titleBarHeight() + pad
     local editorY = pageY + buttonHeight + pad
-    self.previousButton = ISButton:new(pad, pageY, 100, buttonHeight, "PREVIOUS", self, JimsRulesAdmin.Panel.onPrevious)
+    self.previousButton = ISButton:new(pad, pageY, 100, buttonHeight, "PREVIOUS", self, UCRulesAdmin.Panel.onPrevious)
     self.previousButton:initialise()
     self:addChild(self.previousButton)
-    self.nextButton = ISButton:new(120, pageY, 100, buttonHeight, "NEXT", self, JimsRulesAdmin.Panel.onNext)
+    self.nextButton = ISButton:new(120, pageY, 100, buttonHeight, "NEXT", self, UCRulesAdmin.Panel.onNext)
     self.nextButton:initialise()
     self:addChild(self.nextButton)
-    self.addPageButton = ISButton:new(230, pageY, 100, buttonHeight, "ADD PAGE", self, JimsRulesAdmin.Panel.onAddPage)
+    self.addPageButton = ISButton:new(230, pageY, 100, buttonHeight, "ADD PAGE", self, UCRulesAdmin.Panel.onAddPage)
     self.addPageButton:initialise()
     self:addChild(self.addPageButton)
 
@@ -71,24 +71,24 @@ function JimsRulesAdmin.Panel:createChildren()
     self.editor:addScrollBars()
     self:addChild(self.editor)
 
-    self.saveButton = ISButton:new(pad, buttonY, 100, buttonHeight, "SAVE", self, JimsRulesAdmin.Panel.onSave)
+    self.saveButton = ISButton:new(pad, buttonY, 100, buttonHeight, "SAVE", self, UCRulesAdmin.Panel.onSave)
     self.saveButton:initialise()
     self:addChild(self.saveButton)
 
-    self.reloadButton = ISButton:new(120, buttonY, 100, buttonHeight, "RELOAD", self, JimsRulesAdmin.Panel.onReload)
+    self.reloadButton = ISButton:new(120, buttonY, 100, buttonHeight, "RELOAD", self, UCRulesAdmin.Panel.onReload)
     self.reloadButton:initialise()
     self:addChild(self.reloadButton)
 
-    self.resetButton = ISButton:new(230, buttonY, 140, buttonHeight, "RESTORE DEFAULT", self, JimsRulesAdmin.Panel.onReset)
+    self.resetButton = ISButton:new(230, buttonY, 140, buttonHeight, "RESTORE DEFAULT", self, UCRulesAdmin.Panel.onReset)
     self.resetButton:initialise()
     self:addChild(self.resetButton)
-    self.copyButton = ISButton:new(380, buttonY, 110, buttonHeight, "COPY ALL", self, JimsRulesAdmin.Panel.onCopyAll)
+    self.copyButton = ISButton:new(380, buttonY, 110, buttonHeight, "COPY ALL", self, UCRulesAdmin.Panel.onCopyAll)
     self.copyButton:initialise()
     self:addChild(self.copyButton)
     self:setWaiting(false)
 end
 
-function JimsRulesAdmin.Panel:setWaiting(waiting)
+function UCRulesAdmin.Panel:setWaiting(waiting)
     self.waitingForServer = waiting
     local ready = self.loaded and not waiting
     self.editor:setEditable(ready == true)
@@ -101,19 +101,19 @@ function JimsRulesAdmin.Panel:setWaiting(waiting)
     self.copyButton:setEnable(self.loaded == true)
 end
 
-function JimsRulesAdmin.Panel:sendRequest(command, args)
+function UCRulesAdmin.Panel:sendRequest(command, args)
     if self.waitingForServer then return end
-    if self.needsReload and command ~= JimsServerRules.COMMAND_ADMIN_REQUEST then return end
+    if self.needsReload and command ~= UCServerRules.COMMAND_ADMIN_REQUEST then return end
     self.pendingCommand = command
     self.requestStarted = getTimestampMs()
     self:setWaiting(true)
-    if not JimsRulesAdmin.send(command, args) then
+    if not UCRulesAdmin.send(command, args) then
         self.pendingCommand = nil
         self:setWaiting(false)
     end
 end
 
-function JimsRulesAdmin.Panel:storePage()
+function UCRulesAdmin.Panel:storePage()
     -- Clipboard paste can exceed the native typing limit. Preserve every byte,
     -- and split that page on navigation/save so it remains editable afterwards.
     local parts = splitRules(self.editor:getInternalText())
@@ -124,7 +124,7 @@ function JimsRulesAdmin.Panel:storePage()
     return #parts
 end
 
-function JimsRulesAdmin.Panel:showPage(number)
+function UCRulesAdmin.Panel:showPage(number)
     self.pageNumber = math.max(1, math.min(number, #self.pages))
     self.editor:setText(self.pages[self.pageNumber])
     self.editor:setCursorPos(0)
@@ -132,21 +132,21 @@ function JimsRulesAdmin.Panel:showPage(number)
     self:setWaiting(false)
 end
 
-function JimsRulesAdmin.Panel:onPrevious()
+function UCRulesAdmin.Panel:onPrevious()
     if not self.loaded or self.waitingForServer or self.pageNumber <= 1 then return end
     self:storePage()
     self:showPage(self.pageNumber - 1)
     self.editor:focus()
 end
 
-function JimsRulesAdmin.Panel:onNext()
+function UCRulesAdmin.Panel:onNext()
     if not self.loaded or self.waitingForServer or self.pageNumber >= #self.pages then return end
     self:storePage()
     self:showPage(self.pageNumber + 1)
     self.editor:focus()
 end
 
-function JimsRulesAdmin.Panel:onAddPage()
+function UCRulesAdmin.Panel:onAddPage()
     if not self.loaded or self.waitingForServer then return end
     local count = self:storePage()
     local nextPage = self.pageNumber + count
@@ -155,23 +155,23 @@ function JimsRulesAdmin.Panel:onAddPage()
     self.editor:focus()
 end
 
-function JimsRulesAdmin.Panel:onSave()
+function UCRulesAdmin.Panel:onSave()
     if not self.loaded or self.waitingForServer or self.needsReload then return end
     self:storePage()
     local rules = table.concat(self.pages)
     self:showPage(self.pageNumber)
-    self:sendRequest(JimsServerRules.COMMAND_ADMIN_SAVE, { rules = rules })
+    self:sendRequest(UCServerRules.COMMAND_ADMIN_SAVE, { rules = rules })
 end
 
-function JimsRulesAdmin.Panel:onReload()
-    JimsRulesAdmin.requestRules()
+function UCRulesAdmin.Panel:onReload()
+    UCRulesAdmin.requestRules()
 end
 
-function JimsRulesAdmin.Panel:onReset()
-    self:sendRequest(JimsServerRules.COMMAND_ADMIN_RESET)
+function UCRulesAdmin.Panel:onReset()
+    self:sendRequest(UCServerRules.COMMAND_ADMIN_RESET)
 end
 
-function JimsRulesAdmin.Panel:onCopyAll()
+function UCRulesAdmin.Panel:onCopyAll()
     if not self.loaded then return end
     local pages = {}
     for index, page in ipairs(self.pages) do
@@ -180,7 +180,7 @@ function JimsRulesAdmin.Panel:onCopyAll()
     Clipboard.setClipboard(table.concat(pages))
 end
 
-function JimsRulesAdmin.Panel:setRules(rules, message)
+function UCRulesAdmin.Panel:setRules(rules, message)
     self.pendingCommand = nil
     self.needsReload = false
     self.pages = splitRules(tostring(rules or ""))
@@ -193,7 +193,7 @@ function JimsRulesAdmin.Panel:setRules(rules, message)
     end
 end
 
-function JimsRulesAdmin.Panel:update()
+function UCRulesAdmin.Panel:update()
     ISCollapsableWindow.update(self)
     if self.waitingForServer and getTimestampMs() - self.requestStarted >= REQUEST_TIMEOUT_MS then
         self.pendingCommand = nil
@@ -202,7 +202,7 @@ function JimsRulesAdmin.Panel:update()
     end
 end
 
-function JimsRulesAdmin.Panel:prerender()
+function UCRulesAdmin.Panel:prerender()
     ISCollapsableWindow.prerender(self)
     self:drawText("Page " .. self.pageNumber .. " of " .. #self.pages, 345, self:titleBarHeight() + 16, 1, 1, 1, 1, UIFont.Small)
     local status = "SAVE saves all pages. Page breaks do not add text."
@@ -218,17 +218,17 @@ function JimsRulesAdmin.Panel:prerender()
     self:drawText(status, 10, self.height - 60, 0.8, 0.8, 0.8, 1, UIFont.Small)
 end
 
-function JimsRulesAdmin.Panel:removeFromUIManager()
+function UCRulesAdmin.Panel:removeFromUIManager()
     -- The panel registry can remove us directly (including Close All Panels).
     if self.editor then self.editor:unfocus() end
     ISCollapsableWindow.removeFromUIManager(self)
 end
 
-function JimsRulesAdmin.Panel:close()
-    JimsRulesAdmin.ClosePanel()
+function UCRulesAdmin.Panel:close()
+    UCRulesAdmin.ClosePanel()
 end
 
-function JimsRulesAdmin.Panel:new(x, y, width, height)
+function UCRulesAdmin.Panel:new(x, y, width, height)
     local panel = ISCollapsableWindow.new(self, x, y, width, height)
     panel.title = "Server Rules Editor"
     panel.resizable = false
@@ -239,18 +239,18 @@ function JimsRulesAdmin.Panel:new(x, y, width, height)
     return panel
 end
 
-function JimsRulesAdmin.sync(module, command, args)
-    if module ~= JimsServerRules.MODULE then return end
-    local panel = JimsRulesAdmin.instance
+function UCRulesAdmin.sync(module, command, args)
+    if module ~= UCServerRules.MODULE then return end
+    local panel = UCRulesAdmin.instance
     if not panel or not panel.waitingForServer then return end
-    if command == JimsServerRules.COMMAND_ADMIN_DATA then
+    if command == UCServerRules.COMMAND_ADMIN_DATA then
         local message = args and args.message
-        local responseCommand = JimsServerRules.COMMAND_ADMIN_REQUEST
-        if message == "Server rules saved." then responseCommand = JimsServerRules.COMMAND_ADMIN_SAVE end
-        if message == "Default server rules restored." then responseCommand = JimsServerRules.COMMAND_ADMIN_RESET end
+        local responseCommand = UCServerRules.COMMAND_ADMIN_REQUEST
+        if message == "Server rules saved." then responseCommand = UCServerRules.COMMAND_ADMIN_SAVE end
+        if message == "Default server rules restored." then responseCommand = UCServerRules.COMMAND_ADMIN_RESET end
         if responseCommand ~= panel.pendingCommand then return end
         panel:setRules(args and args.rules, message)
-    elseif command == JimsServerRules.COMMAND_ADMIN_ERROR and args and args.message then
+    elseif command == UCServerRules.COMMAND_ADMIN_ERROR and args and args.message then
         panel.pendingCommand = nil
         panel.needsReload = false
         panel:setWaiting(false)
@@ -258,5 +258,5 @@ function JimsRulesAdmin.sync(module, command, args)
         if pl then pl:setHaloNote(tostring(args.message), 255, 100, 100, 300) end
     end
 end
-Events.OnServerCommand.Remove(JimsRulesAdmin.sync)
-Events.OnServerCommand.Add(JimsRulesAdmin.sync)
+Events.OnServerCommand.Remove(UCRulesAdmin.sync)
+Events.OnServerCommand.Add(UCRulesAdmin.sync)

@@ -60,7 +60,7 @@ function UnwrittenChroniclesMail.describeSet(set)
     local unbux = tonumber(money.unbux) or 0
     local survivorvoucher = tonumber(money.survivorvoucher) or 0
     if #set.items > 0 then parts[#parts + 1] = tostring(#set.items) .. " lines" end
-    if unbux > 0 then parts[#parts + 1] = tostring(unbux) .. " jim" end
+    if unbux > 0 then parts[#parts + 1] = tostring(unbux) .. " Unbux" end
     if survivorvoucher > 0 then parts[#parts + 1] = tostring(survivorvoucher) .. " para" end
     if #parts == 0 then return "empty" end
     return table.concat(parts, ", ")

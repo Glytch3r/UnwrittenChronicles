@@ -1,8 +1,12 @@
 VERSION = 1,
 
+-- ============================================================================
+-- UnwrittenChronicles Z — Core
+-- ============================================================================
+
 option UnwrittenChroniclesZ.mp5SkinChanger
 {
-	type = string, default = Glytch3r;Oldman Turtle;JimValentine,
+	type = string, default = Glytch3r;Oldman Turtle;UCValentine,
 	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_mp5SkinChanger,
 }
 
@@ -20,6 +24,10 @@ option UnwrittenChroniclesZ.DrunkMaxSeconds
 
 
 
+
+-- ============================================================================
+-- UnwrittenChronicles Z — Notes
+-- ============================================================================
 
 option UnwrittenChroniclesZnotes.EveryoneCanWriteNotes
 {
@@ -48,6 +56,10 @@ option UnwrittenChroniclesZnotes.NotesUpdateTicks
 
 
 
+
+-- ============================================================================
+-- UnwrittenChronicles Z — Core Utility
+-- ============================================================================
 
 option UnwrittenChroniclesZ.ClonerDisplayName
 {
@@ -184,10 +196,34 @@ option UnwrittenChroniclesZ.DefaultCageReturnCoords
 	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_DefaultCageReturnCoords,
 }
 
+-- ============================================================================
+-- UnwrittenChronicles Z — Player Tags (drawn above players' heads)
+-- ============================================================================
+
 option UnwrittenChroniclesZ.ShowPvETag
 {
 	type = boolean, default = true,
 	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ShowPvETag,
+}
+option UnwrittenChroniclesZ.ShowPlayerTags
+{
+	type = boolean, default = false,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ShowPlayerTags,
+}
+option UnwrittenChroniclesZ.ShowCagedTag
+{
+	type = boolean, default = true,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ShowCagedTag,
+}
+option UnwrittenChroniclesZ.ShowStaffTag
+{
+	type = boolean, default = true,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ShowStaffTag,
+}
+option UnwrittenChroniclesZ.ShowPressTag
+{
+	type = boolean, default = true,
+	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ShowPressTag,
 }
 option UnwrittenChroniclesZ.TagHandlerRefreshRate
 {
@@ -199,6 +235,10 @@ option UnwrittenChroniclesZ.TagHandlerVisibilityDistance
 	type = integer, min = 1, max = 100, default = 40,
 	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_TagHandlerVisibilityDistance,
 }
+-- ============================================================================
+-- UnwrittenChronicles Z — Reincarnation & Death
+-- ============================================================================
+
 option UnwrittenChroniclesZ.isShouldReincarnate
 {
     type = boolean, default = true,
@@ -231,6 +271,10 @@ option UnwrittenChroniclesZ.ShowModdedAdminTag
 	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ShowModdedAdminTag,
 }
 
+
+-- ============================================================================
+-- UnwrittenChronicles Z — Hiders & Radiation
+-- ============================================================================
 
 option UnwrittenChroniclesZ.HiderList 
 {
@@ -316,6 +360,10 @@ option UnwrittenChroniclesZ.TempActive
 
 
 
+-- ============================================================================
+-- UnwrittenChronicles Z — Bombs & Scoreboard
+-- ============================================================================
+
 option UnwrittenChroniclesZ.BombInterval
 {
 	type = integer, min = 1, max = 99999, default = 200,
@@ -374,6 +422,10 @@ option UnwrittenChroniclesZ.ScoreboardSlowerRefresh
 
 
 
+
+-- ============================================================================
+-- UnwrittenChronicles Zpvp — PvP
+-- ============================================================================
 
 option UnwrittenChroniclesZpvp.PvPInjuryChance
 {
@@ -537,6 +589,10 @@ option UnwrittenChroniclesZpvp.MeleePvpDmg
 
 
 
+-- ============================================================================
+-- Burst Anim & TheRange
+-- ============================================================================
+
 option BurstAnim.ExplosionRadius
 {
 	type = double,	 min = 0.00,  max = 6,  default = 2,
@@ -594,6 +650,10 @@ option TheRange.ExchangePercent
 
 
 
+
+-- ============================================================================
+-- UnwrittenChronicles Zcolor — Zone Colors
+-- ============================================================================
 
 option UnwrittenChroniclesZcolor.Outside
 {
@@ -756,6 +816,10 @@ option UnwrittenChroniclesZcolor.Typeless
 }
 
 
+-- ============================================================================
+-- UnwrittenChronicles ZmapVisual — Map Visual
+-- ============================================================================
+
 option UnwrittenChroniclesZmapVisual.offsetX
 {
 	type = double,	 min = 0,  max = 999999,  default = 32,
@@ -795,6 +859,10 @@ option UnwrittenChroniclesZmapVisual.isInvertedY
 
 }
 
+
+-- ============================================================================
+-- UnwrittenChronicles Z — Auto Farm
+-- ============================================================================
 
 option UnwrittenChroniclesZ.AutoFarmEnabled
 {
@@ -850,6 +918,10 @@ option UnwrittenChroniclesZ.AutoFarmDisableAutoClearReceding
     type = boolean, default = false,
     page = UnwrittenChroniclesZ_AutoFarm, translation = UnwrittenChroniclesZ_AutoFarmDisableAutoClearReceding,
 }
+
+-- ============================================================================
+-- UnwrittenChronicles Z — Dead Tracker, Factions & Economy
+-- ============================================================================
 
 option UnwrittenChroniclesZ.DeadTrackerCorpseColorR
 {
@@ -935,6 +1007,10 @@ option UnwrittenChroniclesZ.MerchantLeaseDays
     page = UnwrittenChroniclesEconomy, translation = UnwrittenChroniclesZ_MerchantLeaseDays,
 }
 
+-- ============================================================================
+-- UnwrittenChronicles Z — Profiles & Diagnostics
+-- ============================================================================
+
 option UnwrittenChroniclesZ.ProductionDiagnostics
 {
     type = boolean, default = false,
@@ -952,6 +1028,10 @@ option UnwrittenChroniclesZ.LifeProfileSaveSeconds
     page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_LifeProfileSaveSeconds,
 }
 
+-- ============================================================================
+-- UnwrittenChronicles Zpvp — AimZ
+-- ============================================================================
+
 option UnwrittenChroniclesZpvp.AimZMax
 {
 	type = integer,	 min = 0,  max = 4,  default = 2,
@@ -963,6 +1043,10 @@ option UnwrittenChroniclesZpvp.AimZRequireSight
 	type = boolean, default = true,
 	page = UnwrittenChroniclesZpvp, translation = UnwrittenChroniclesZpvp_AimZRequireSight,
 }
+-- ============================================================================
+-- SquadManager
+-- ============================================================================
+
 option SquadManager.SquadSystemEnabled
 {
 	type = boolean, default = true,
@@ -1010,6 +1094,10 @@ option SquadManager.TargetTagDuration
 	type = integer, min = 1, max = 120, default = 8,
 	page = SquadManager, translation = SquadManager_TargetTagDuration,
 }
+
+-- ============================================================================
+-- UnwrittenChronicles Z — Misc
+-- ============================================================================
 
 option UnwrittenChroniclesZ.ApplyItemEditorPatch
 {

@@ -54,8 +54,10 @@ function UnwrittenChroniclesAdminHub.getEntries()
     if UnwrittenChroniclesMail and UnwrittenChroniclesMail.AdminPanel and UnwrittenChroniclesMail.AdminPanel.OpenPanel then
         add("Mail", function() UnwrittenChroniclesMail.AdminPanel.OpenPanel() end)
     end
-    if UnwrittenChroniclesWhips and UnwrittenChroniclesWhips.AdminPanel and UnwrittenChroniclesWhips.AdminPanel.OpenPanel then
-        add("UnwrittenChronicles Whips", function() UnwrittenChroniclesWhips.AdminPanel.OpenPanel() end)
+    if UnwrittenChroniclesWhips and UnwrittenChroniclesWhips.AdminPanel and UnwrittenChroniclesWhips.AdminPanel.Open then
+        add("Whips", function() UnwrittenChroniclesWhips.AdminPanel.Open() end)
+    elseif UnwrittenChroniclesWhips and UnwrittenChroniclesWhips.AdminPanel and UnwrittenChroniclesWhips.AdminPanel.OpenPanel then
+        add("Whips", function() UnwrittenChroniclesWhips.AdminPanel.OpenPanel() end)
     end
     if UnwrittenChroniclesPromo and UnwrittenChroniclesPromo.AdminPanel and UnwrittenChroniclesPromo.AdminPanel.OpenPanel then
         add("Promo Codes", function() UnwrittenChroniclesPromo.AdminPanel.OpenPanel() end)
@@ -68,8 +70,8 @@ function UnwrittenChroniclesAdminHub.getEntries()
     if UnwrittenChroniclesDev and UnwrittenChroniclesDev.SafehouseAdmin and UnwrittenChroniclesDev.SafehouseAdmin.OpenPanel then
         add("Safehouse Records", function() UnwrittenChroniclesDev.SafehouseAdmin.OpenPanel(getPlayer()) end)
     end
-    if JimsRulesAdmin and JimsRulesAdmin.OpenPanel then
-        add("Server Rules", function() JimsRulesAdmin.OpenPanel() end)
+    if UCRulesAdmin and UCRulesAdmin.OpenPanel then
+        add("Server Rules", function() UCRulesAdmin.OpenPanel() end)
     end
     if UnwrittenChroniclesThemes and UnwrittenChroniclesThemes.Admin and UnwrittenChroniclesThemes.Admin.OpenPanel then
         add("Theme Editor", function() UnwrittenChroniclesThemes.Admin.OpenPanel() end)

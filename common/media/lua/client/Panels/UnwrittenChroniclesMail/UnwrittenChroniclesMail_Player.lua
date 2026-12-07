@@ -88,7 +88,7 @@ function UnwrittenChroniclesMail_Player_Panel:createChildren()
             .. "  " .. tostring(#(msg.items or {})) .. " lines (" .. tostring(copies) .. " items)"
         local unbux = tonumber(money.unbux) or 0
         local survivorvoucher = tonumber(money.survivorvoucher) or 0
-        if unbux > 0 then second = second .. ", " .. tostring(unbux) .. " jim" end
+        if unbux > 0 then second = second .. ", " .. tostring(unbux) .. " Unbux" end
         if survivorvoucher > 0 then second = second .. ", " .. tostring(survivorvoucher) .. " para" end
         if type(msg.vehicle) == "table" then second = second .. ", " .. tostring(msg.vehicle.name or msg.vehicle.script or "vehicle") end
         self:drawText(UnwrittenChroniclesZ.fitText(second, self.width - 20, self.font), 6, rowY + 18,

@@ -46,14 +46,14 @@ module UnwrittenChroniclesZ
         WorldStaticModel = SuitJacket_Ground,
     }
 
-    item Jacket_JimAdmin
+    item Jacket_UCAdmin
     {
         DisplayCategory = Clothing,
         ItemType = base:clothing,
-        ClothingItem = Jacket_JimAdmin,
+        ClothingItem = Jacket_UCAdmin,
         BodyLocation = base:jacketsuit,
         BloodLocation = Jacket,
-        Icon = JimAdmin,
+        Icon = UCAdmin,
         RunSpeedModifier = 0.95,
         CombatSpeedModifier = 0.95,
         ScratchDefense = 20,

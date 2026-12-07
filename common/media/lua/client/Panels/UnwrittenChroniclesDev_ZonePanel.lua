@@ -2,7 +2,7 @@ UnwrittenChroniclesDev = UnwrittenChroniclesDev or {}
 UnwrittenChroniclesDev.Zones = UnwrittenChroniclesDev.Zones or {}
 
 
-UnwrittenChroniclesDev.Zones.MODULE = UnwrittenChroniclesDev.Zones.MODULE or "PZZoneHarness"
+UnwrittenChroniclesDev.Zones.MODULE = UnwrittenChroniclesDev.Zones.MODULE or "UnwrittenChroniclesZoneAdmin"
 UnwrittenChroniclesDev.Zones.adminZones = UnwrittenChroniclesDev.Zones.adminZones or {}
 UnwrittenChroniclesDev.Zones.window = UnwrittenChroniclesDev.Zones.window or nil
 UnwrittenChroniclesDev.Zones.editorWindow = UnwrittenChroniclesDev.Zones.editorWindow or nil
@@ -963,7 +963,7 @@ function UnwrittenChroniclesDev.Zones.TestRemote:createChildren()
 
     y = y + ENTRY_HGT + GAP
     self.targetLabel = UnwrittenChroniclesDev.Zones.addLabel(self, "Target", x, y + 2)
-    self.targetUser = UnwrittenChroniclesDev.Zones.addEntry(self, getPlayer() and getPlayer():getUsername() or "Jim", x + 70, y, 180)
+    self.targetUser = UnwrittenChroniclesDev.Zones.addEntry(self, getPlayer() and getPlayer():getUsername() or "UC", x + 70, y, 180)
     y = y + ENTRY_HGT + GAP
     self.profileLabel = UnwrittenChroniclesDev.Zones.addLabel(self, "Profile", x, y + 2)
     self.profileCombo = ISComboBox:new(x + 70, y, 180, ENTRY_HGT, self, nil)

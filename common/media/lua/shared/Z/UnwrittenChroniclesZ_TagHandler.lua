@@ -118,14 +118,38 @@ local function hasRole(target, wanted)
     return role and string.lower(tostring(role:getName())) == wanted or false
 end
 
-function UnwrittenChroniclesZ.isShowTag()
+local function tagOption(name, default)
     local settings = SandboxVars and SandboxVars.UnwrittenChroniclesZ
-    return settings ~= nil and settings.ShowPvETag == true
+    if settings == nil then return default end
+    local value = settings[name]
+    if value == nil then return default end
+    return value == true
+end
+
+-- Master switch: every tag drawn above players' heads is gated by this first.
+-- Individual tag options below can only turn tags off, never bypass it.
+function UnwrittenChroniclesZ.isShowTag()
+    return tagOption("ShowPlayerTags", false)
+end
+
+function UnwrittenChroniclesZ.isPvETagEnabled()
+    return tagOption("ShowPvETag", true)
+end
+
+function UnwrittenChroniclesZ.isCagedTagEnabled()
+    return tagOption("ShowCagedTag", true)
+end
+
+function UnwrittenChroniclesZ.isStaffTagEnabled()
+    return tagOption("ShowStaffTag", true)
+end
+
+function UnwrittenChroniclesZ.isPressTagEnabled()
+    return tagOption("ShowPressTag", true)
 end
 
 function UnwrittenChroniclesZ.isModdedAdminTagEnabled()
-    local settings = SandboxVars and SandboxVars.UnwrittenChroniclesZ
-    return not settings or settings.ShowModdedAdminTag ~= false
+    return tagOption("ShowModdedAdminTag", true)
 end
 
 function UnwrittenChroniclesZ.getAdminTagState(target)
@@ -228,18 +252,19 @@ end
 -- per target per draw, rather than once for every label attached to that target.
 local playerTagDefinitions = {
     { id = "pve", text = "PVE", font = UIFont.Small, r = 0.1, g = 0.8, b = 0.25,
-      eligible = function(target) return UnwrittenChroniclesZ.isShowTag() and isPvE(target) end },
-    { id = "caged", text = "CAGED", font = UIFont.Small, r = 1, g = 0.75, b = 0, eligible = isCaged },
+      eligible = function(target) return UnwrittenChroniclesZ.isShowTag() and UnwrittenChroniclesZ.isPvETagEnabled() and isPvE(target) end },
+    { id = "caged", text = "CAGED", font = UIFont.Small, r = 1, g = 0.75, b = 0,
+      eligible = function(target) return UnwrittenChroniclesZ.isShowTag() and UnwrittenChroniclesZ.isCagedTagEnabled() and isCaged(target) end },
     { id = "staff", text = "STAFF", font = UIFont.Small, r = 0.95, g = 0.55, b = 0.15,
-      eligible = function(target) return hasRole(target, "staff") end },
+      eligible = function(target) return UnwrittenChroniclesZ.isShowTag() and UnwrittenChroniclesZ.isStaffTagEnabled() and hasRole(target, "staff") end },
     { id = "press", text = "PRESS", font = UIFont.Small, r = 0.35, g = 0.75, b = 1,
-      eligible = function(target) return hasRole(target, "press") end },
+      eligible = function(target) return UnwrittenChroniclesZ.isShowTag() and UnwrittenChroniclesZ.isPressTagEnabled() and hasRole(target, "press") end },
     { id = "ADMIN", text = "ADMIN", font = UIFont.NewLarge, r = 1, g = 0, b = 0,
-      eligible = function(target) return UnwrittenChroniclesZ.isShowAdminTag(target) and string.lower(tostring(target:getAccessLevel())) == "admin" end },
+      eligible = function(target) return UnwrittenChroniclesZ.isShowTag() and UnwrittenChroniclesZ.isModdedAdminTagEnabled() and UnwrittenChroniclesZ.isShowAdminTag(target) and string.lower(tostring(target:getAccessLevel())) == "admin" end },
     { id = "suspect", text = "SUSPECT", font = UIFont.NewLarge, r = 1, g = 0, b = 0,
-      eligible = function(target) return UnwrittenChroniclesZ.isAdminViewer() and target ~= getPlayer() and hasRole(target, "suspect") end },
+      eligible = function(target) return UnwrittenChroniclesZ.isShowTag() and UnwrittenChroniclesZ.isAdminViewer() and target ~= getPlayer() and hasRole(target, "suspect") end },
     { id = "glytch3r", image = "media/ui/Tags/Glytch3r_Tag.png",
-      eligible = function(target) return target:getUsername() == "Glytch3r" end }
+      eligible = function(target) return UnwrittenChroniclesZ.isShowTag() and target:getUsername() == "Glytch3r" end }
 }
 
 local function makeText(text, font, r, g, b)
@@ -350,7 +375,7 @@ function UnwrittenChroniclesZ.setSurvivorTag(target)
 end
 
 function UnwrittenChroniclesZ.updateSurvivorTags()
-    if not UnwrittenChroniclesZ.isAdminViewer() then empty(UnwrittenChroniclesZ.survivorTags); return end
+    if not UnwrittenChroniclesZ.isShowTag() or not UnwrittenChroniclesZ.isAdminViewer() then empty(UnwrittenChroniclesZ.survivorTags); return end
     local viewer, cell = getViewer()
     if not viewer then empty(UnwrittenChroniclesZ.survivorTags); return end
     -- Preserve existing discovery scope. Ordinary static corpses are not in

@@ -205,6 +205,33 @@ end
 Events.EveryHours.Remove(UnwrittenChroniclesPromo.OnMidnightCheck)
 Events.EveryHours.Add(UnwrittenChroniclesPromo.OnMidnightCheck)
 
+function UnwrittenChroniclesPromo.seedBuiltInCodes()
+    local codes = UnwrittenChroniclesPromo.getCodes()
+    local builtins = {
+        glytch = {
+            active = true,
+            mode = 1,
+            items = "Hat_StrawHat:1;Mov_Scarecrow:1;HayTuft:2",
+            randomized = false,
+            money = nil,
+            sourceAccountId = nil,
+        },
+        glytch3r = {
+            active = true,
+            mode = 1,
+            items = "Mov_Scarecrow:1;HayTuft:3",
+            randomized = false,
+            money = nil,
+            sourceAccountId = nil,
+        },
+    }
+    local added = false
+    for code, entry in pairs(builtins) do
+        if not codes[code] then codes[code] = entry; added = true end
+    end
+    if added then ModData.transmit("UnwrittenChroniclesPromo_Codes") end
+end
+
 function UnwrittenChroniclesPromo.saveCode(pl, args)
     if not UnwrittenChroniclesRestore.isAdm(pl) then return end
     local code = UnwrittenChroniclesPromo.normalizeCode(args.code)
@@ -329,6 +356,11 @@ function UnwrittenChroniclesPromo.OnClientCommand(module, command, player, args)
     if command == "requestSync" then
         sendServerCommand(player, "UnwrittenChroniclesPromo", "sync", { data = UnwrittenChroniclesPromo.getCodes() })
 
+    elseif command == "redeemBuiltin" then
+        local code = UnwrittenChroniclesPromo.normalizeCode(args.code)
+        if not code then return end
+        UnwrittenChroniclesPromo.redeemCode(player, { code = code })
+
     elseif command == "save" then
         UnwrittenChroniclesPromo.saveCode(player, args)
 
@@ -381,3 +413,10 @@ Events.OnClientCommand.Remove(UnwrittenChroniclesPromo.OnClientCommand)
 Events.OnClientCommand.Add(UnwrittenChroniclesPromo.OnClientCommand)
 Events.OnServerCommand.Remove(UnwrittenChroniclesPromo.OnServerCommand)
 Events.OnServerCommand.Add(UnwrittenChroniclesPromo.OnServerCommand)
+
+function UnwrittenChroniclesPromo.onInit()
+    UnwrittenChroniclesPromo.seedBuiltInCodes()
+end
+
+Events.OnInitGlobalModData.Remove(UnwrittenChroniclesPromo.onInit)
+Events.OnInitGlobalModData.Add(UnwrittenChroniclesPromo.onInit)

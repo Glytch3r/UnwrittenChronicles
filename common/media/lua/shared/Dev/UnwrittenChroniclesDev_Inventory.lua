@@ -242,11 +242,56 @@ function UnwrittenChroniclesDev.Inventory.getTexture(item)
     return nil
 end
 
+function UnwrittenChroniclesDev.Inventory.isFirearm(item)
+    if not item or not item.getScriptItem then return false end
+    local scr = item:getScriptItem()
+    return scr and scr:isRanged() or false
+end
+
+function UnwrittenChroniclesDev.Inventory.reloadGun(item)
+    local pl = getPlayer()
+    if not pl or not item or not item.getID then return end
+    if isClient and isClient() then
+        sendClientCommand(pl, "UnwrittenChroniclesDevGunArm", "reload", { itemID = item:getID() })
+    end
+end
+
+function UnwrittenChroniclesDev.Inventory.armAllGuns(ids)
+    local pl = getPlayer()
+    if not pl then return end
+    if isClient and isClient() then
+        sendClientCommand(pl, "UnwrittenChroniclesDevGunArm", "armAll", { itemIDs = ids or {} })
+    end
+end
+
 function UnwrittenChroniclesDev.Inventory.inventoryContext(plNum, context, items)
     local pl = getSpecificPlayer(plNum)
     if not UnwrittenChroniclesRestore.isAdm(pl) then return end
     local selected = UnwrittenChroniclesDev.Inventory.getItems(items)
     if #selected == 0 then return end
+    local guns = {}
+    local gunIds = {}
+    for _, item in ipairs(selected) do
+        if UnwrittenChroniclesDev.Inventory.isFirearm(item) then
+            guns[#guns + 1] = item
+            gunIds[#gunIds + 1] = item:getID()
+        end
+    end
+    if #guns > 0 then
+        if #guns == 1 then
+            local opt = context:addOption("Reload to Full", guns[1], UnwrittenChroniclesDev.Inventory.reloadGun)
+            opt.iconTexture = UnwrittenChroniclesDev.Inventory.getTexture(guns[1])
+        else
+            for _, gun in ipairs(guns) do
+                local opt = context:addOption("Reload to Full: " .. gun:getDisplayName(), gun, UnwrittenChroniclesDev.Inventory.reloadGun)
+                opt.iconTexture = UnwrittenChroniclesDev.Inventory.getTexture(gun)
+            end
+        end
+        local armSelected = context:addOption(#guns > 1 and ("Arm All Selected Guns (" .. #guns .. ")") or "Arm All Guns", nil, function() UnwrittenChroniclesDev.Inventory.armAllGuns(gunIds) end)
+        armSelected.toolTip = "Reload every selected firearm to full (spawns magazines/ammo, no animation)"
+        local armEverything = context:addOption("Arm All Inventory Guns", nil, function() UnwrittenChroniclesDev.Inventory.armAllGuns({}) end)
+        armEverything.toolTip = "Reload every firearm in your inventory to full (spawns magazines/ammo, no animation)"
+    end
     local root = context:addOption("UnwrittenChronicles Item Cloner: ")
     root.iconTexture = getTexture("media/ui/UnwrittenChronicles/cloner.png")
     local submenu = ISContextMenu:getNew(context)

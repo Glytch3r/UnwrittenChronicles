@@ -2,12 +2,12 @@ if not isServer() then
     return
 end
 
-require "JimsServerRules/JimsRulesShared"
+require "UCServerRules/UCRulesShared"
 
 local pendingPlayers = {}
 
 local function log(message)
-    print("[JimsServerRules] " .. tostring(message))
+    print("[UCServerRules] " .. tostring(message))
 end
 
 local function trim(value)
@@ -64,7 +64,7 @@ local function readFile(fileName, defaultContents)
     return table.concat(lines, "\n")
 end
 
-function JimsServerRules.encodeJsonString(str)
+function UCServerRules.encodeJsonString(str)
     str = tostring(str or "")
     str = string.gsub(str, "\\", "\\\\")
     str = string.gsub(str, '"', '\\"')
@@ -74,7 +74,7 @@ function JimsServerRules.encodeJsonString(str)
     return str
 end
 
-function JimsServerRules.codepointToUtf8(codepoint)
+function UCServerRules.codepointToUtf8(codepoint)
     if codepoint <= 0x7F then
         return string.char(codepoint)
     elseif codepoint <= 0x7FF then
@@ -87,7 +87,7 @@ function JimsServerRules.codepointToUtf8(codepoint)
     return nil
 end
 
-function JimsServerRules.decodeJsonString(str)
+function UCServerRules.decodeJsonString(str)
     local result = {}
     local index = 1
     while index <= #str do
@@ -118,7 +118,7 @@ function JimsServerRules.decodeJsonString(str)
                 elseif codepoint >= 0xDC00 and codepoint <= 0xDFFF then
                     return nil
                 end
-                char = JimsServerRules.codepointToUtf8(codepoint)
+                char = UCServerRules.codepointToUtf8(codepoint)
                 if not char then return nil end
             else return nil end
         end
@@ -128,30 +128,30 @@ function JimsServerRules.decodeJsonString(str)
     return table.concat(result)
 end
 
-function JimsServerRules.toJson(rules)
-    return '{"rules":"' .. JimsServerRules.encodeJsonString(rules) .. '"}'
+function UCServerRules.toJson(rules)
+    return '{"rules":"' .. UCServerRules.encodeJsonString(rules) .. '"}'
 end
 
-function JimsServerRules.fromJson(str)
+function UCServerRules.fromJson(str)
     local encoded = tostring(str or ""):match('^%s*{%s*"rules"%s*:%s*"(.*)"%s*}%s*$')
     if not encoded then return nil end
-    return JimsServerRules.decodeJsonString(encoded)
+    return UCServerRules.decodeJsonString(encoded)
 end
 
-function JimsServerRules.writeRules(rules)
-    local writer = getFileWriter(JimsServerRules.RULES_FILE, true, false)
+function UCServerRules.writeRules(rules)
+    local writer = getFileWriter(UCServerRules.RULES_FILE, true, false)
     if not writer then return false end
-    writer:write(JimsServerRules.toJson(rules))
+    writer:write(UCServerRules.toJson(rules))
     writer:close()
     return true
 end
 
-function JimsServerRules.readRules()
-    local str = readFile(JimsServerRules.RULES_FILE, JimsServerRules.toJson(JimsServerRules.DEFAULT_RULES))
-    return JimsServerRules.fromJson(str)
+function UCServerRules.readRules()
+    local str = readFile(UCServerRules.RULES_FILE, UCServerRules.toJson(UCServerRules.DEFAULT_RULES))
+    return UCServerRules.fromJson(str)
 end
 
-function JimsServerRules.isAdm(pl)
+function UCServerRules.isAdm(pl)
     if not pl then return false end
     return string.lower(tostring(pl:getAccessLevel() or "")) == "admin"
 end
@@ -201,10 +201,10 @@ local function getPlayerIdentity(player)
 end
 
 local function loadAcceptedUsers()
-    ensureFile(JimsServerRules.ACCEPTED_USERS_FILE, "")
+    ensureFile(UCServerRules.ACCEPTED_USERS_FILE, "")
 
     local acceptedUsers = {}
-    local reader = getFileReader(JimsServerRules.ACCEPTED_USERS_FILE, false)
+    local reader = getFileReader(UCServerRules.ACCEPTED_USERS_FILE, false)
     if not reader then
         return acceptedUsers
     end
@@ -242,7 +242,7 @@ local function saveAcceptance(identity)
         return true
     end
 
-    local writer = getFileWriter(JimsServerRules.ACCEPTED_USERS_FILE, true, true)
+    local writer = getFileWriter(UCServerRules.ACCEPTED_USERS_FILE, true, true)
     if not writer then
         return false
     end
@@ -253,7 +253,7 @@ local function saveAcceptance(identity)
 end
 
 local function sendError(player, message)
-    sendServerCommand(player, JimsServerRules.MODULE, JimsServerRules.COMMAND_ERROR, {
+    sendServerCommand(player, UCServerRules.MODULE, UCServerRules.COMMAND_ERROR, {
         message = message
     })
 end
@@ -269,84 +269,84 @@ local function handleRulesRequest(player)
         pendingPlayers[identity] = nil
         sendServerCommand(
             player,
-            JimsServerRules.MODULE,
-            JimsServerRules.COMMAND_ALREADY_ACCEPTED,
+            UCServerRules.MODULE,
+            UCServerRules.COMMAND_ALREADY_ACCEPTED,
             {}
         )
         return
     end
 
-    local rules = JimsServerRules.readRules()
+    local rules = UCServerRules.readRules()
     if not rules or trim(rules) == "" then
         sendError(player, "The server rules file is empty or unavailable. Please contact an administrator.")
         return
     end
 
     pendingPlayers[identity] = true
-    sendServerCommand(player, JimsServerRules.MODULE, JimsServerRules.COMMAND_SHOW, {
-        title = JimsServerRules.TITLE,
-        subtitle = JimsServerRules.SUBTITLE,
+    sendServerCommand(player, UCServerRules.MODULE, UCServerRules.COMMAND_SHOW, {
+        title = UCServerRules.TITLE,
+        subtitle = UCServerRules.SUBTITLE,
         rules = rules,
         reviewOnly = false
     })
 end
 
 local function handleRulesView(player)
-    local rules = JimsServerRules.readRules()
+    local rules = UCServerRules.readRules()
     if not rules or trim(rules) == "" then
         sendError(player, "The server rules file is empty or unavailable. Please contact an administrator.")
         return
     end
 
-    sendServerCommand(player, JimsServerRules.MODULE, JimsServerRules.COMMAND_SHOW, {
-        title = JimsServerRules.TITLE,
-        subtitle = JimsServerRules.SUBTITLE,
+    sendServerCommand(player, UCServerRules.MODULE, UCServerRules.COMMAND_SHOW, {
+        title = UCServerRules.TITLE,
+        subtitle = UCServerRules.SUBTITLE,
         rules = rules,
         reviewOnly = true
     })
 end
 
-function JimsServerRules.sendAdminRules(pl, message)
-    local rules = JimsServerRules.readRules()
+function UCServerRules.sendAdminRules(pl, message)
+    local rules = UCServerRules.readRules()
     if not rules then
-        sendServerCommand(pl, JimsServerRules.MODULE, JimsServerRules.COMMAND_ADMIN_ERROR, {
-            message = "JimsServerRules.json is invalid. Fix it manually or restore the default rules."
+        sendServerCommand(pl, UCServerRules.MODULE, UCServerRules.COMMAND_ADMIN_ERROR, {
+            message = "UCServerRules.json is invalid. Fix it manually or restore the default rules."
         })
         return
     end
-    sendServerCommand(pl, JimsServerRules.MODULE, JimsServerRules.COMMAND_ADMIN_DATA, {
+    sendServerCommand(pl, UCServerRules.MODULE, UCServerRules.COMMAND_ADMIN_DATA, {
         rules = rules,
         message = message
     })
 end
 
-function JimsServerRules.sendAdminError(pl, message)
-    sendServerCommand(pl, JimsServerRules.MODULE, JimsServerRules.COMMAND_ADMIN_ERROR, {
+function UCServerRules.sendAdminError(pl, message)
+    sendServerCommand(pl, UCServerRules.MODULE, UCServerRules.COMMAND_ADMIN_ERROR, {
         message = message
     })
 end
 
-function JimsServerRules.handleAdminCommand(command, pl, args)
-    if not JimsServerRules.isAdm(pl) then
-        JimsServerRules.sendAdminError(pl, "Admin access is required.")
+function UCServerRules.handleAdminCommand(command, pl, args)
+    if not UCServerRules.isAdm(pl) then
+        UCServerRules.sendAdminError(pl, "Admin access is required.")
         return
     end
-    if command == JimsServerRules.COMMAND_ADMIN_REQUEST then
-        JimsServerRules.sendAdminRules(pl)
-    elseif command == JimsServerRules.COMMAND_ADMIN_SAVE then
+    if command == UCServerRules.COMMAND_ADMIN_REQUEST then
+        UCServerRules.sendAdminRules(pl)
+    elseif command == UCServerRules.COMMAND_ADMIN_SAVE then
         local rules = trim(args and args.rules)
         if rules == "" then
-            JimsServerRules.sendAdminError(pl, "Server rules cannot be empty.")
-        elseif JimsServerRules.writeRules(rules) then
-            JimsServerRules.sendAdminRules(pl, "Server rules saved.")
+            UCServerRules.sendAdminError(pl, "Server rules cannot be empty.")
+        elseif UCServerRules.writeRules(rules) then
+            UCServerRules.sendAdminRules(pl, "Server rules saved.")
         else
-            JimsServerRules.sendAdminError(pl, "The server could not save the rules JSON file.")
+            UCServerRules.sendAdminError(pl, "The server could not save the rules JSON file.")
         end
-    elseif command == JimsServerRules.COMMAND_ADMIN_RESET then
-        if JimsServerRules.writeRules(JimsServerRules.DEFAULT_RULES) then
-            JimsServerRules.sendAdminRules(pl, "Default server rules restored.")
+    elseif command == UCServerRules.COMMAND_ADMIN_RESET then
+        if UCServerRules.writeRules(UCServerRules.DEFAULT_RULES) then
+            UCServerRules.sendAdminRules(pl, "Default server rules restored.")
         else
-            JimsServerRules.sendAdminError(pl, "The server could not save the rules JSON file.")
+            UCServerRules.sendAdminError(pl, "The server could not save the rules JSON file.")
         end
     end
 end
@@ -372,42 +372,42 @@ local function handleRulesAcceptance(player)
     log(identity .. " accepted the server rules.")
     sendServerCommand(
         player,
-        JimsServerRules.MODULE,
-        JimsServerRules.COMMAND_ACCEPTED,
+        UCServerRules.MODULE,
+        UCServerRules.COMMAND_ACCEPTED,
         {}
     )
 end
 
 local function onClientCommand(module, command, player, arguments)
-    if module ~= JimsServerRules.MODULE then
+    if module ~= UCServerRules.MODULE then
         return
     end
 
-    if command == JimsServerRules.COMMAND_ADMIN_REQUEST
-        or command == JimsServerRules.COMMAND_ADMIN_SAVE
-        or command == JimsServerRules.COMMAND_ADMIN_RESET then
-        JimsServerRules.handleAdminCommand(command, player, arguments)
+    if command == UCServerRules.COMMAND_ADMIN_REQUEST
+        or command == UCServerRules.COMMAND_ADMIN_SAVE
+        or command == UCServerRules.COMMAND_ADMIN_RESET then
+        UCServerRules.handleAdminCommand(command, player, arguments)
         return
     end
 
-    if command == JimsServerRules.COMMAND_REQUEST then
+    if command == UCServerRules.COMMAND_REQUEST then
         handleRulesRequest(player)
         return
     end
 
-    if command == JimsServerRules.COMMAND_VIEW then
+    if command == UCServerRules.COMMAND_VIEW then
         handleRulesView(player)
         return
     end
 
-    if command == JimsServerRules.COMMAND_ACCEPT then
+    if command == UCServerRules.COMMAND_ACCEPT then
         handleRulesAcceptance(player)
     end
 end
 
 local function onServerStarted()
-    ensureFile(JimsServerRules.RULES_FILE, JimsServerRules.toJson(JimsServerRules.DEFAULT_RULES))
-    ensureFile(JimsServerRules.ACCEPTED_USERS_FILE, "")
+    ensureFile(UCServerRules.RULES_FILE, UCServerRules.toJson(UCServerRules.DEFAULT_RULES))
+    ensureFile(UCServerRules.ACCEPTED_USERS_FILE, "")
     log("Ready. Rules and accepted-user files are read dynamically for every player request.")
 end
 

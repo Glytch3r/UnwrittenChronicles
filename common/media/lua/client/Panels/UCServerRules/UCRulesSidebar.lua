@@ -1,10 +1,10 @@
 
-JimsRulesSidebar = JimsRulesSidebar or {}
+UCRulesSidebar = UCRulesSidebar or {}
 
 local SIDEBAR_SPACING = 15
 local TOOLTIP_TEXT = "Server Rules (F2)"
-local ICON_ON_PATH = "media/textures/JimsRulesTextIcon.png"
-local ICON_OFF_PATH = "media/textures/JimsRulesTextIconOff.png"
+local ICON_ON_PATH = "media/textures/UCRulesTextIcon.png"
+local ICON_OFF_PATH = "media/textures/UCRulesTextIconOff.png"
 
 local function overlapsSidebarColumn(child, buttonWidth)
     local childX = child:getX()
@@ -14,7 +14,7 @@ end
 
 local function getLastButtonBottom(sidebar, buttonWidth)
     local bottom = 0
-    local rulesButton = sidebar.jimsRulesButton
+    local rulesButton = sidebar.ucRulesButton
 
     for _, child in pairs(sidebar:getChildren()) do
         if child ~= rulesButton
@@ -31,7 +31,7 @@ local function getLastButtonBottom(sidebar, buttonWidth)
 end
 
 local function updateRulesButtonPosition(sidebar)
-    local button = sidebar.jimsRulesButton
+    local button = sidebar.ucRulesButton
     local clientButton = sidebar.clientBtn
     if not button or not clientButton then
         return
@@ -46,26 +46,26 @@ end
 
 local function rulesButtonPrerender(button)
     if button:isMouseOver() then
-        button:setImage(button.jimsRulesIconOn)
+        button:setImage(button.ucRulesIconOn)
     else
-        button:setImage(button.jimsRulesIconOff)
+        button:setImage(button.ucRulesIconOff)
     end
 
     ISButton.prerender(button)
 end
 
 local function onRulesButtonClick(sidebar, button)
-    if JimsRulesUI.instance then
+    if UCRulesUI.instance then
         return
     end
 
-    if JimsRulesClient and JimsRulesClient.requestReview then
-        JimsRulesClient.requestReview()
+    if UCRulesClient and UCRulesClient.requestReview then
+        UCRulesClient.requestReview()
     end
 end
 
 local function addRulesButton(sidebar)
-    if sidebar.jimsRulesButton or not sidebar.chr or sidebar.chr:getPlayerNum() ~= 0 then
+    if sidebar.ucRulesButton or not sidebar.chr or sidebar.chr:getPlayerNum() ~= 0 then
         return
     end
 
@@ -87,12 +87,12 @@ local function addRulesButton(sidebar)
         onRulesButtonClick
     )
 
-    button.jimsRulesIconOn = getTexture(ICON_ON_PATH)
-    button.jimsRulesIconOff = getTexture(ICON_OFF_PATH)
-    button:setImage(button.jimsRulesIconOff)
+    button.ucRulesIconOn = getTexture(ICON_ON_PATH)
+    button.ucRulesIconOff = getTexture(ICON_OFF_PATH)
+    button:setImage(button.ucRulesIconOff)
     button.prerender = rulesButtonPrerender
     button:forceImageSize(buttonHeight, buttonHeight)
-    button.internal = "JIMS_SERVER_RULES"
+    button.internal = "UCS_SERVER_RULES"
     button:initialise()
     button:instantiate()
     button:setDisplayBackground(false)
@@ -100,26 +100,26 @@ local function addRulesButton(sidebar)
     button:ignoreWidthChange()
     button:ignoreHeightChange()
 
-    sidebar.jimsRulesButton = button
+    sidebar.ucRulesButton = button
     sidebar:addChild(button)
     sidebar:addMouseOverToolTipItem(button, TOOLTIP_TEXT)
     updateRulesButtonPosition(sidebar)
 end
 
-if not ISEquippedItem.jimsRulesOriginalInitialise then
-    ISEquippedItem.jimsRulesOriginalInitialise = ISEquippedItem.initialise
+if not ISEquippedItem.ucRulesOriginalInitialise then
+    ISEquippedItem.ucRulesOriginalInitialise = ISEquippedItem.initialise
 
     function ISEquippedItem:initialise()
-        ISEquippedItem.jimsRulesOriginalInitialise(self)
+        ISEquippedItem.ucRulesOriginalInitialise(self)
         addRulesButton(self)
     end
 end
 
-if not ISEquippedItem.jimsRulesOriginalPrerender then
-    ISEquippedItem.jimsRulesOriginalPrerender = ISEquippedItem.prerender
+if not ISEquippedItem.ucRulesOriginalPrerender then
+    ISEquippedItem.ucRulesOriginalPrerender = ISEquippedItem.prerender
 
     function ISEquippedItem:prerender()
-        ISEquippedItem.jimsRulesOriginalPrerender(self)
+        ISEquippedItem.ucRulesOriginalPrerender(self)
         updateRulesButtonPosition(self)
     end
 end

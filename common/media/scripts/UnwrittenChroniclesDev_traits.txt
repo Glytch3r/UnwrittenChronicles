@@ -36,7 +36,7 @@ module UnwrittenChroniclesDev
     character_trait_definition UnwrittenChroniclesDev:PvE
     {
         CharacterTrait = UnwrittenChroniclesDev:PvE,
-        IsProfessionTrait = false,
+        IsProfessionTrait = true,
         DisabledInMultiplayer = false,
         Cost = -1,
         UIName = UI_trait_PvE,

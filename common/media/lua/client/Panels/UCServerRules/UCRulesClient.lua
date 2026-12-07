@@ -3,7 +3,7 @@ if not isClient() then
 end
 
 
-JimsRulesClient = JimsRulesClient or {}
+UCRulesClient = UCRulesClient or {}
 
 
 local activePlayer = nil
@@ -26,22 +26,22 @@ local function requestRules()
 
     sendClientCommand(
         activePlayer,
-        JimsServerRules.MODULE,
-        JimsServerRules.COMMAND_REQUEST,
+        UCServerRules.MODULE,
+        UCServerRules.COMMAND_REQUEST,
         {}
     )
 end
 
-function JimsRulesClient.requestReview()
-    if not activePlayer or waitingForServer or waitingForReview or JimsRulesUI.instance then
+function UCRulesClient.requestReview()
+    if not activePlayer or waitingForServer or waitingForReview or UCRulesUI.instance then
         return
     end
 
     waitingForReview = true
     sendClientCommand(
         activePlayer,
-        JimsServerRules.MODULE,
-        JimsServerRules.COMMAND_VIEW,
+        UCServerRules.MODULE,
+        UCServerRules.COMMAND_VIEW,
         {}
     )
 end
@@ -51,7 +51,7 @@ local function onKeyPressed(key)
         return
     end
 
-    JimsRulesClient.requestReview()
+    UCRulesClient.requestReview()
 end
 
 local function onCreatePlayer(playerNumber, player)
@@ -62,21 +62,21 @@ local function onCreatePlayer(playerNumber, player)
 end
 
 local function onServerCommand(module, command, arguments)
-    if module ~= JimsServerRules.MODULE then
+    if module ~= UCServerRules.MODULE then
         return
     end
 
     arguments = arguments or {}
 
-    if command == JimsServerRules.COMMAND_ALREADY_ACCEPTED then
+    if command == UCServerRules.COMMAND_ALREADY_ACCEPTED then
         waitingForServer = false
         return
     end
 
-    if command == JimsServerRules.COMMAND_SHOW then
+    if command == UCServerRules.COMMAND_SHOW then
         waitingForServer = false
         waitingForReview = false
-        JimsRulesUI.OpenPanel(
+        UCRulesUI.OpenPanel(
             activePlayerNumber,
             activePlayer,
             arguments.title,
@@ -87,26 +87,26 @@ local function onServerCommand(module, command, arguments)
         return
     end
 
-    if command == JimsServerRules.COMMAND_ACCEPTED then
+    if command == UCServerRules.COMMAND_ACCEPTED then
         waitingForServer = false
-        if JimsRulesUI.instance then
-            JimsRulesUI.instance:destroy()
+        if UCRulesUI.instance then
+            UCRulesUI.instance:destroy()
         end
         return
     end
 
-    if command == JimsServerRules.COMMAND_ERROR then
-        if JimsRulesUI.instance then
+    if command == UCServerRules.COMMAND_ERROR then
+        if UCRulesUI.instance then
             waitingForServer = false
             waitingForReview = false
-            JimsRulesUI.instance:showError(arguments.message)
+            UCRulesUI.instance:showError(arguments.message)
         elseif waitingForReview then
             waitingForReview = false
-            print("[JimsServerRules] " .. tostring(arguments.message or "Unknown server error."))
+            print("[UCServerRules] " .. tostring(arguments.message or "Unknown server error."))
         else
             waitingForServer = true
             lastRequestTime = getTimestampMs()
-            print("[JimsServerRules] " .. tostring(arguments.message or "Unknown server error."))
+            print("[UCServerRules] " .. tostring(arguments.message or "Unknown server error."))
         end
     end
 end
@@ -116,7 +116,7 @@ local function onPlayerUpdate(player)
         return
     end
 
-    if JimsRulesUI.instance then
+    if UCRulesUI.instance then
         return
     end
 
@@ -129,7 +129,7 @@ local function onPlayerUpdate(player)
     end
 
     if requestAttempts % 6 == 0 then
-        print("[JimsServerRules] Still waiting for the server to answer the rules request.")
+        print("[UCServerRules] Still waiting for the server to answer the rules request.")
     end
 
     requestRules()

@@ -9,7 +9,8 @@ function UnwrittenChroniclesDev.PvE.onWeaponHit(atkr, targ, wpn, dmg)
         return
     end
     if not instanceof(atkr, "IsoPlayer") or not instanceof(targ, "IsoPlayer") then return end
-    if UnwrittenChroniclesDev.PvEPolicy.isHitProtected(atkr,targ) then
+    local policy = UnwrittenChroniclesDev.PvEPolicy
+    if policy and policy.isHitProtected and policy.isHitProtected(atkr, targ) then
         targ:setAvoidDamage(true)
     end
 end

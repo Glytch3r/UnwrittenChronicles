@@ -935,6 +935,57 @@ function UnwrittenChroniclesRestore.Brand.notifyWatchers()
 	end
 end
 
+-- Turn global water/power on or off by writing the vanilla
+-- ElecShutModifier / WaterShutModifier options. -1 means the feature is
+-- disabled (never shuts off), Integer.MAX_VALUE means it shuts off on day 1.
+local GLOBAL_POWER_OPTION = "ElecShutModifier"
+local GLOBAL_WATER_OPTION = "WaterShutModifier"
+local SHUT_OFF_DISABLED = -1
+local SHUT_OFF_IMMEDIATE = 2147483647
+
+local function setGlobalSwitch(optionName, enabled)
+	if not (getSandboxOptions and SandboxOptions) then return false, "Sandbox options unavailable." end
+	if isClient and isClient() then
+		local opts = SandboxOptions.new()
+		opts:copyValuesFrom(getSandboxOptions())
+		local opt = opts:getOptionByName(optionName)
+		if not opt then return false, optionName .. " option missing." end
+		opt:setValue(enabled and SHUT_OFF_IMMEDIATE or SHUT_OFF_DISABLED)
+		opts:sendToServer()
+		return true, nil
+	end
+	if not UnwrittenChroniclesRestore.isAdm or not UnwrittenChroniclesRestore.isAdm(getPlayer and getPlayer() or nil) then
+		return false, "Admin only."
+	end
+	local so = getSandboxOptions()
+	if not so then return false, "Sandbox options unavailable." end
+	so:set(optionName, enabled and SHUT_OFF_IMMEDIATE or SHUT_OFF_DISABLED)
+	return true, nil
+end
+
+function UnwrittenChroniclesRestore.Brand.setGlobalPower(enabled)
+	return setGlobalSwitch(GLOBAL_POWER_OPTION, enabled)
+end
+
+function UnwrittenChroniclesRestore.Brand.setGlobalWater(enabled)
+	return setGlobalSwitch(GLOBAL_WATER_OPTION, enabled)
+end
+
+function UnwrittenChroniclesRestore.Brand.getGlobalPower()
+	return UnwrittenChroniclesRestore.Brand.getGlobalSwitch(GLOBAL_POWER_OPTION)
+end
+
+function UnwrittenChroniclesRestore.Brand.getGlobalWater()
+	return UnwrittenChroniclesRestore.Brand.getGlobalSwitch(GLOBAL_WATER_OPTION)
+end
+
+function UnwrittenChroniclesRestore.Brand.getGlobalSwitch(optionName)
+	local so = getSandboxOptions and getSandboxOptions() or nil
+	local opt = so and so:getOptionByName(optionName) or nil
+	local value = opt and opt:getValue() or nil
+	return value
+end
+
 function UnwrittenChroniclesRestore.Brand.writeSandbox(raw)
 	if UnwrittenChroniclesRestore.isAdm and not UnwrittenChroniclesRestore.isAdm(getPlayer and getPlayer() or nil) then
 		return false, "Admin only."

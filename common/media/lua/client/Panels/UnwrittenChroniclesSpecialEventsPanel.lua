@@ -46,7 +46,10 @@ end
 
 function P.canOpen(preview)
     if C and C.visible and C.visible() then return true end
-    return preview == true and C and C.state and C.state.isAdmin == true or false
+    if preview == true then
+        return C and C.state and C.state.isAdmin == true or false
+    end
+    return true
 end
 
 function P.isPreviewOpen()

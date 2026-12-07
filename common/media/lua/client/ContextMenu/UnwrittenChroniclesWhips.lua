@@ -59,7 +59,7 @@ end
 
 function Context.promptCapture(target)
     if not target or target.vehicleId == nil then return end
-    local modal = ISTextBox:new(160, 160, 420, 170, "Add " .. tostring(target.name) .. " to UnwrittenChronicles Whips", target.name, Context, function(receiver, button)
+    local modal = ISTextBox:new(160, 160, 420, 170, "Add " .. tostring(target.name) .. " to Whips", target.name, Context, function(receiver, button)
         if button.internal == "OK" then Context.submitName(target, button.parent.entry:getText()) end
     end)
     modal:initialise()
@@ -94,12 +94,12 @@ function Context.fillWorldContext(playerNum, context, worldObjs, test)
     if not vehicle or not vehicle.getId or not vehicle.getScript then return end
     local name = Context.getVehicleName(vehicle)
     local target = { vehicleId = vehicle:getId(), name = name }
-    local root = context:addOption("UnwrittenChronicles Whips")
+    local root = context:addOption("Whips")
     local menu = ISContextMenu:getNew(context)
     context:addSubMenu(root, menu)
-    menu:addOption("Add " .. tostring(name) .. " to UnwrittenChronicles Whips", target, Context.select)
+    menu:addOption("Add " .. tostring(name) .. " to Whips", target, Context.select)
     if UnwrittenChroniclesRestore.ContextMenuManager then
-        UnwrittenChroniclesRestore.ContextMenuManager.registerParent("world", "UnwrittenChronicles Whips", context, root, menu)
+        UnwrittenChroniclesRestore.ContextMenuManager.registerParent("world", "Whips", context, root, menu)
     end
 end
 

@@ -3,7 +3,7 @@ UnwrittenChroniclesPromo = UnwrittenChroniclesPromo or {}
 UnwrittenChroniclesPromo.AdminPanel = UnwrittenChroniclesPromo.AdminPanel or {}
 UnwrittenChroniclesPromo.PlayerPanel = UnwrittenChroniclesPromo.PlayerPanel or {}
 UnwrittenChroniclesZTrailingLights = UnwrittenChroniclesZTrailingLights or {}
-JimsRulesAdmin = JimsRulesAdmin or {}
+UCRulesAdmin = UCRulesAdmin or {}
 RecordsPanel = RecordsPanel or {}
 UnwrittenChroniclesEconomy = UnwrittenChroniclesEconomy or {}
 UnwrittenChroniclesAdminHub = UnwrittenChroniclesAdminHub or {}
@@ -235,22 +235,22 @@ UnwrittenChroniclesPanels.table = {
         onOpen = function() RecordsPanel.requestDates() end,
     },
     {
-        key = "jimsRulesAdmin",
+        key = "ucRulesAdmin",
         isAdmOnly = true,
-        getModule = function() return JimsRulesAdmin end,
-        getInstance = function() return JimsRulesAdmin.instance end,
-        setInstance = function(instance) JimsRulesAdmin.instance = instance end,
+        getModule = function() return UCRulesAdmin end,
+        getInstance = function() return UCRulesAdmin.instance end,
+        setInstance = function(instance) UCRulesAdmin.instance = instance end,
         create = function()
             local width = math.min(900, getCore():getScreenWidth() - 40)
             local height = math.min(700, getCore():getScreenHeight() - 40)
-            return initialise(JimsRulesAdmin.Panel:new(
+            return initialise(UCRulesAdmin.Panel:new(
                 math.max(20, (getCore():getScreenWidth() - width) / 2),
                 math.max(20, (getCore():getScreenHeight() - height) / 2),
                 width,
                 height
             ))
         end,
-        onOpen = function() JimsRulesAdmin.requestRules() end,
+        onOpen = function() UCRulesAdmin.requestRules() end,
     },
     {
         key = "trailingLights",
@@ -642,14 +642,14 @@ UnwrittenChroniclesPanels.table = {
         end,
     },
     {
-        key = "jimsRules",
+        key = "ucRules",
         isAdmOnly = false,
-        getModule = function() return JimsRulesUI end,
-        getInstance = function() return JimsRulesUI and JimsRulesUI.instance end,
-        setInstance = function(instance) JimsRulesUI.instance = instance end,
+        getModule = function() return UCRulesUI end,
+        getInstance = function() return UCRulesUI and UCRulesUI.instance end,
+        setInstance = function(instance) UCRulesUI.instance = instance end,
         create = function(playerNumber, player, title, subtitle, rawRules, reviewOnly)
             if playerNumber == nil then return nil end
-            local panel = JimsRulesUI:new(0, 0, getCore():getScreenWidth(), getCore():getScreenHeight(),
+            local panel = UCRulesUI:new(0, 0, getCore():getScreenWidth(), getCore():getScreenHeight(),
                 playerNumber, player, title, subtitle, rawRules, reviewOnly)
             return initialise(panel)
         end,
@@ -663,7 +663,7 @@ UnwrittenChroniclesPanels.table = {
             panel.awaitingServer = false
             panel.errorMessage = nil
             if panel.rulesPanel then
-                panel.rulesPanel:setText(JimsRulesUI.formatRules(panel.rawRules))
+                panel.rulesPanel:setText(UCRulesUI.formatRules(panel.rawRules))
                 panel.rulesPanel:paginate()
             end
             if panel.agreement then

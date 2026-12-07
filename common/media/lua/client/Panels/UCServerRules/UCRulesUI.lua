@@ -1,5 +1,5 @@
 
-JimsRulesUI = ISPanelJoypad:derive("JimsRulesUI")
+UCRulesUI = ISPanelJoypad:derive("UCRulesUI")
 
 local COLOR = {
     overlay = { r = 0.015, g = 0.015, b = 0.018, a = 0.84 },
@@ -114,18 +114,18 @@ local function formatRules(rawRules)
     return table.concat(output, " ")
 end
 
-JimsRulesUI.formatRules = formatRules
+UCRulesUI.formatRules = formatRules
 
 local function fitText(text, maxWidth, font)
     if UnwrittenChroniclesZ and UnwrittenChroniclesZ.fitText then return UnwrittenChroniclesZ.fitText(text, maxWidth, font) end
     return tostring(text or "")
 end
 
-function JimsRulesUI:initialise()
+function UCRulesUI:initialise()
     ISPanelJoypad.initialise(self)
 end
 
-function JimsRulesUI:calculateCardLayout()
+function UCRulesUI:calculateCardLayout()
     local screenWidth = getCore():getScreenWidth()
     local screenHeight = getCore():getScreenHeight()
 
@@ -138,7 +138,7 @@ function JimsRulesUI:calculateCardLayout()
     self.padding = 30
 end
 
-function JimsRulesUI:createChildren()
+function UCRulesUI:createChildren()
     ISPanelJoypad.createChildren(self)
     self:calculateCardLayout()
 
@@ -175,7 +175,7 @@ function JimsRulesUI:createChildren()
         tickHeight,
         "agreement",
         self,
-        JimsRulesUI.onAgreementChanged
+        UCRulesUI.onAgreementChanged
     )
     self.agreement:initialise()
     self.agreement:instantiate()
@@ -195,7 +195,7 @@ function JimsRulesUI:createChildren()
         38,
         "ACCEPT AND ENTER",
         self,
-        JimsRulesUI.onAccept
+        UCRulesUI.onAccept
     )
     self.acceptButton:initialise()
     self.acceptButton:instantiate()
@@ -217,7 +217,7 @@ function JimsRulesUI:createChildren()
     self:insertNewLineOfButtons(self.acceptButton)
 end
 
-function JimsRulesUI:applyLayout()
+function UCRulesUI:applyLayout()
     local screenWidth = getCore():getScreenWidth()
     local screenHeight = getCore():getScreenHeight()
     self:setWidth(screenWidth)
@@ -245,13 +245,13 @@ function JimsRulesUI:applyLayout()
     self.acceptButton:setY(footerY + 43)
 end
 
-function JimsRulesUI:onAgreementChanged(index, selected)
+function UCRulesUI:onAgreementChanged(index, selected)
     if not self.awaitingServer then
         self.acceptButton:setEnable(selected == true)
     end
 end
 
-function JimsRulesUI:onAccept(button)
+function UCRulesUI:onAccept(button)
     if self.reviewOnly then
         self:destroy()
         return
@@ -267,20 +267,20 @@ function JimsRulesUI:onAccept(button)
     self.acceptButton:setEnable(false)
     sendClientCommand(
         self.player,
-        JimsServerRules.MODULE,
-        JimsServerRules.COMMAND_ACCEPT,
+        UCServerRules.MODULE,
+        UCServerRules.COMMAND_ACCEPT,
         {}
     )
 end
 
-function JimsRulesUI:showError(message)
+function UCRulesUI:showError(message)
     self.awaitingServer = false
     self.errorMessage = tostring(message or "An unknown server error occurred.")
     self.acceptButton:setTitle("TRY AGAIN")
     self.acceptButton:setEnable(self.agreement:isSelected(1))
 end
 
-function JimsRulesUI:prerender()
+function UCRulesUI:prerender()
     self:drawRect(
         0,
         0,
@@ -455,7 +455,7 @@ function JimsRulesUI:prerender()
     end
 end
 
-function JimsRulesUI:update()
+function UCRulesUI:update()
     ISPanelJoypad.update(self)
 
     local screenWidth = getCore():getScreenWidth()
@@ -467,35 +467,35 @@ function JimsRulesUI:update()
     self:bringToTop()
 end
 
-function JimsRulesUI:onMouseDown(x, y)
+function UCRulesUI:onMouseDown(x, y)
     return true
 end
 
-function JimsRulesUI:onMouseWheel(delta)
+function UCRulesUI:onMouseWheel(delta)
     return true
 end
 
-function JimsRulesUI:onConsumeKeyPress(key)
+function UCRulesUI:onConsumeKeyPress(key)
     return key == Keyboard.KEY_ESCAPE
 end
 
-function JimsRulesUI:onConsumeKeyRepeat(key)
+function UCRulesUI:onConsumeKeyRepeat(key)
     return key == Keyboard.KEY_ESCAPE
 end
 
-function JimsRulesUI:onConsumeKeyRelease(key)
+function UCRulesUI:onConsumeKeyRelease(key)
     return key == Keyboard.KEY_ESCAPE
 end
 
-function JimsRulesUI:onKeyPress(key)
+function UCRulesUI:onKeyPress(key)
     return key == Keyboard.KEY_ESCAPE
 end
 
-function JimsRulesUI:onKeyRepeat(key)
+function UCRulesUI:onKeyRepeat(key)
     return key == Keyboard.KEY_ESCAPE
 end
 
-function JimsRulesUI:onKeyRelease(key)
+function UCRulesUI:onKeyRelease(key)
     if key == Keyboard.KEY_ESCAPE then
         if self.reviewOnly then
             self:destroy()
@@ -506,24 +506,24 @@ function JimsRulesUI:onKeyRelease(key)
     return false
 end
 
-function JimsRulesUI:onGainJoypadFocus(joypadData)
+function UCRulesUI:onGainJoypadFocus(joypadData)
     ISPanelJoypad.onGainJoypadFocus(self, joypadData)
     self:restoreJoypadFocus(joypadData)
 end
 
-function JimsRulesUI:onLoseJoypadFocus(joypadData)
+function UCRulesUI:onLoseJoypadFocus(joypadData)
     ISPanelJoypad.onLoseJoypadFocus(self, joypadData)
 end
 
-function JimsRulesUI:onJoypadDown(button, joypadData)
+function UCRulesUI:onJoypadDown(button, joypadData)
     ISPanelJoypad.onJoypadDown(self, button, joypadData)
 end
 
-function JimsRulesUI:destroy()
-    JimsRulesUI.ClosePanel()
+function UCRulesUI:destroy()
+    UCRulesUI.ClosePanel()
 end
 
-function JimsRulesUI:new(x, y, width, height, playerNumber, player, title, subtitle, rawRules, reviewOnly)
+function UCRulesUI:new(x, y, width, height, playerNumber, player, title, subtitle, rawRules, reviewOnly)
     local object = ISPanelJoypad.new(self, x, y, width, height)
     object.background = false
     object.borderColor = { r = 0, g = 0, b = 0, a = 0 }
@@ -541,7 +541,7 @@ function JimsRulesUI:new(x, y, width, height, playerNumber, player, title, subti
     object.subtitle = tostring(subtitle or "Read the rules below before entering the world.")
     object.rawRules = tostring(rawRules or "")
     object.reviewOnly = reviewOnly == true
-    object.headerPortrait = getTexture("media/textures/JimsRulesPortrait.png")
+    object.headerPortrait = getTexture("media/textures/UCRulesPortrait.png")
     object.awaitingServer = false
     object.errorMessage = nil
     return object

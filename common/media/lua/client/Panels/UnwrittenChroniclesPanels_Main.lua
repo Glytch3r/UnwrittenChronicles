@@ -115,7 +115,7 @@ function UnwrittenChroniclesPanels.OpenUIInspector()
 end
 
 function UnwrittenChroniclesPanels.OpenRulesAdmin()
-    if JimsRulesAdmin and JimsRulesAdmin.OpenPanel then return JimsRulesAdmin.OpenPanel() end
+    if UCRulesAdmin and UCRulesAdmin.OpenPanel then return UCRulesAdmin.OpenPanel() end
 end
 
 function UnwrittenChroniclesPanels.OpenRecordsPanel()

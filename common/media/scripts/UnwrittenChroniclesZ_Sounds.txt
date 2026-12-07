@@ -1,6 +1,16 @@
 module Base
 {
-    /* Direct UnwrittenChroniclesZ sound ID retained for chat commands and debugging. */
+
+    sound UIClickToStart
+    {
+        category = UI,		
+        clip 
+        {
+            file = media/sound/UC_Intro.ogg,   
+            distanceMax = 1500, is3D = true, volume = 0.35, 
+        }
+    }
+
     sound UnwrittenChroniclesZ_Intro_2
     {
         category = UI,

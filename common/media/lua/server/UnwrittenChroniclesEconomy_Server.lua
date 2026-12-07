@@ -3646,9 +3646,9 @@ function UnwrittenChroniclesEconomy.handleFundsCommand(ctx)
         elseif item and wallet then
             local unbux = UnwrittenChroniclesEconomy.getBalance(wallet, "unbux")
             local survivorvoucher = UnwrittenChroniclesEconomy.getBalance(wallet, "survivorvoucher")
-            local movedJim = unbux <= 0 or UnwrittenChroniclesEconomy.addAccountBalance(personal, "unbux", unbux, "onhand")
+            local movedUC = unbux <= 0 or UnwrittenChroniclesEconomy.addAccountBalance(personal, "unbux", unbux, "onhand")
             local movedPar = survivorvoucher <= 0 or UnwrittenChroniclesEconomy.addAccountBalance(personal, "survivorvoucher", survivorvoucher, "onhand")
-            if movedJim and movedPar then
+            if movedUC and movedPar then
                 UnwrittenChroniclesEconomy.setBalances(wallet, 0, 0)
                 UnwrittenChroniclesEconomy.updateWalletIcon(item)
                 syncItemModData(pl, item)
@@ -3659,7 +3659,7 @@ function UnwrittenChroniclesEconomy.handleFundsCommand(ctx)
                 sendServerCommand(pl, UnwrittenChroniclesEconomy.module, "say", { message = "I pillaged " .. unbux .. " Unbuxes and " .. survivorvoucher .. " SurvivorVoucher." })
                 message = "Wallet pillaged"
             else
-                if movedJim and unbux > 0 then
+                if movedUC and unbux > 0 then
                     UnwrittenChroniclesEconomy.takeAccountBalance(personal, "unbux", unbux, "onhand")
                 end
                 if movedPar and survivorvoucher > 0 then

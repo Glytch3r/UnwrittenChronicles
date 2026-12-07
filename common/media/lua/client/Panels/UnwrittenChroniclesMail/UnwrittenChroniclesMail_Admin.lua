@@ -293,7 +293,7 @@ function UnwrittenChroniclesMail_Admin_Panel:refreshWorking()
     if self.workList.selected > #self.workList.items then self.workList.selected = 0 end
     local money = UnwrittenChroniclesMail.workingMoney or {}
     self.moneyLabel:setName("Money: " .. tostring(tonumber(money.unbux) or 0)
-        .. " jim, " .. tostring(tonumber(money.survivorvoucher) or 0) .. " para")
+        .. " Unbux, " .. tostring(tonumber(money.survivorvoucher) or 0) .. " para")
     local data = UnwrittenChroniclesMail.adminData or {}
     local vehicleText = "none"
     local selected = 1

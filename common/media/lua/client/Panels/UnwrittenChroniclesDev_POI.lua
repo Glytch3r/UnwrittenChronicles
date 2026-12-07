@@ -7,9 +7,127 @@ UnwrittenChroniclesPOI.lastRefresh = 0
 UnwrittenChroniclesPOI.liveCoordinateDelay = 250
 
 UnwrittenChroniclesPOI.data = UnwrittenChroniclesPOI.data or {}
+UnwrittenChroniclesPOI.localData = UnwrittenChroniclesPOI.localData or {}
+UnwrittenChroniclesPOI.localKey = "UnwrittenChroniclesPOI_Local"
+-- Personal POIs are stored in a client-local file (Lua cache dir), keyed by
+-- account, so they survive player death and stay private to this admin --
+-- unlike player modData, which dies with the character.
+UnwrittenChroniclesPOI.localFilePrefix = "UnwrittenChroniclesPOI_Local_"
+UnwrittenChroniclesPOI.activeList = "local"
+
+local function localFilename()
+    local pl = getSpecificPlayer(0)
+    local user = pl and pl.getUsername and pl:getUsername() or "unknown"
+    user = tostring(user):gsub("[^%w%-_.]", "_")
+    if user == "" then user = "unknown" end
+    return UnwrittenChroniclesPOI.localFilePrefix .. user .. ".txt"
+end
+
+local function serializeLocalPOI(data)
+    local lines = { "version=1" }
+    for label, item in pairs(data or {}) do
+        local cleanLabel = tostring(label):gsub("[%s]", "_")
+        local desc = tostring(item.desc or ""):gsub("[\r\n\t]", " ")
+        lines[#lines + 1] = table.concat({
+            cleanLabel, tostring(tonumber(item.x) or 0), tostring(tonumber(item.y) or 0),
+            tostring(tonumber(item.z) or 0), desc,
+        }, "\t")
+    end
+    return table.concat(lines, "\n") .. "\n"
+end
+
+local function deserializeLocalPOI(text)
+    local result = {}
+    if type(text) ~= "string" then return result end
+    for line in text:gmatch("[^\r\n]+") do
+        if line ~= "version=1" then
+            local label, x, y, z, desc = line:match("^([^\t]*)\t([^\t]*)\t([^\t]*)\t([^\t]*)\t?(.*)$")
+            if label and label ~= "" then
+                result[label] = {
+                    x = tonumber(x) or 0,
+                    y = tonumber(y) or 0,
+                    z = tonumber(z) or 0,
+                    desc = desc or "",
+                }
+            end
+        end
+    end
+    return result
+end
+
+local function loadLocalPOI()
+    UnwrittenChroniclesPOI.localData = {}
+    if not getFileReader then return UnwrittenChroniclesPOI.localData end
+    local ok, reader = pcall(getFileReader, localFilename(), false)
+    if not ok or not reader then return UnwrittenChroniclesPOI.localData end
+    local lines = {}
+    local okRead = pcall(function()
+        local line = reader:readLine()
+        while line do
+            lines[#lines + 1] = line
+            line = reader:readLine()
+        end
+    end)
+    pcall(function() reader:close() end)
+    if not okRead then return UnwrittenChroniclesPOI.localData end
+    UnwrittenChroniclesPOI.localData = deserializeLocalPOI(table.concat(lines, "\n"))
+    -- Migrate any legacy modData-saved local POIs once, then stop using modData.
+    local migrated = false
+    pcall(function()
+        local pl = getSpecificPlayer(0)
+        local modData = pl and pl:getModData()
+        local stored = modData and modData[UnwrittenChroniclesPOI.localKey]
+        if type(stored) == "table" then
+            for label, item in pairs(stored) do
+                if UnwrittenChroniclesPOI.localData[label] == nil then
+                    UnwrittenChroniclesPOI.localData[label] = {
+                        x = tonumber(item.x) or 0,
+                        y = tonumber(item.y) or 0,
+                        z = tonumber(item.z) or 0,
+                        desc = tostring(item.desc or ""),
+                    }
+                end
+            end
+            modData[UnwrittenChroniclesPOI.localKey] = nil
+            migrated = true
+        end
+    end)
+    if migrated then
+        local okWrite, writer = pcall(getFileWriter, localFilename(), true, false)
+        if okWrite and writer then
+            pcall(function()
+                writer:write(serializeLocalPOI(UnwrittenChroniclesPOI.localData))
+                writer:close()
+            end)
+        end
+    end
+    return UnwrittenChroniclesPOI.localData
+end
+
+local function saveLocalPOI()
+    if not getFileWriter then return false end
+    local ok, writer = pcall(getFileWriter, localFilename(), true, false)
+    if not ok or not writer then return false end
+    local wrote = pcall(function()
+        writer:write(serializeLocalPOI(UnwrittenChroniclesPOI.localData))
+        writer:close()
+    end)
+    return wrote
+end
+
+function UnwrittenChroniclesPOI.getDataList(which)
+    if which == "shared" then return UnwrittenChroniclesPOI.data or {} end
+    return UnwrittenChroniclesPOI.localData or {}
+end
+
+function UnwrittenChroniclesPOI.setActiveList(which)
+    UnwrittenChroniclesPOI.activeList = which or "local"
+    if UnwrittenChroniclesPOI.instance then UnwrittenChroniclesPOI.instance:refreshPOIList() end
+end
 
 function UnwrittenChroniclesPOI.requestSync()
     if isClient() then
+        loadLocalPOI()
         sendClientCommand(getPlayer(), "UnwrittenChroniclesPOI", "requestSync", {})
     else
         UnwrittenChroniclesPOI.data = ModData.getOrCreate("UnwrittenChroniclesPOI_Data")
@@ -137,7 +255,11 @@ function UnwrittenChronicles_POI_Manager:createChildren()
         self:addChild(label)
     end
 
-    self.poiList = ISScrollingListBox:new(270, 55, 674, 255)
+    self.targetLabel = ISLabel:new(270, 24, 674, 18, "Local (this account) - Save/Delete/TP target", 1, 1, 1, 1, UIFont.Small, true)
+    self.targetLabel:initialise()
+    self:addChild(self.targetLabel)
+
+    self.poiList = ISScrollingListBox:new(270, 55, 330, 255)
     self.poiList:initialise()
     self.poiList:instantiate()
     self.poiList.itemheight = 40
@@ -146,9 +268,38 @@ function UnwrittenChronicles_POI_Manager:createChildren()
     self.poiList.onmousedown = self.onSelectPOI
     self.poiList.doDrawItem = UnwrittenChronicles_POI_Manager.doDrawItem
     self.poiList.target = self
+    self.poiList.isShared = false
     self.poiList.drawBorder = true
     self.poiList.borderColor = { r = 0.35, g = 1, b = 0.45, a = 0.9 }
     self:addChild(self.poiList)
+
+    self.poiListShared = ISScrollingListBox:new(612, 55, 332, 255)
+    self.poiListShared:initialise()
+    self.poiListShared:instantiate()
+    self.poiListShared.itemheight = 40
+    self.poiListShared.font = UIFont.Small
+    self.poiListShared.selected = 0
+    self.poiListShared.onmousedown = self.onSelectPOI
+    self.poiListShared.doDrawItem = UnwrittenChronicles_POI_Manager.doDrawItem
+    self.poiListShared.target = self
+    self.poiListShared.isShared = true
+    self.poiListShared.drawBorder = true
+    self.poiListShared.borderColor = { r = 0.35, g = 0.6, b = 1, a = 0.9 }
+    self:addChild(self.poiListShared)
+
+    self.sharedLabel = ISLabel:new(612, 24, 332, 18, "Shared (all admins)", 1, 1, 1, 1, UIFont.Small, true)
+    self.sharedLabel:initialise()
+    self:addChild(self.sharedLabel)
+
+    self.btnTargetLocal = ISButton:new(270, 400, 160, 22, "Target: Local", self, self.onButtonClick)
+    self.btnTargetLocal.internal = "TARGET_LOCAL"
+    self.btnTargetLocal:initialise()
+    self:addChild(self.btnTargetLocal)
+
+    self.btnTargetShared = ISButton:new(440, 400, 162, 22, "Target: Shared", self, self.onButtonClick)
+    self.btnTargetShared.internal = "TARGET_SHARED"
+    self.btnTargetShared:initialise()
+    self:addChild(self.btnTargetShared)
 
     self.btnUpdateCoord = ISButton:new(16, 290, 232, 25, "Update Coordinate", self, self.onButtonClick)
     self.btnUpdateCoord.internal = "UPDATE_COORD"
@@ -214,6 +365,7 @@ function UnwrittenChronicles_POI_Manager:createChildren()
     self.liveCoords:initialise()
     self:addChild(self.liveCoords)
 
+    loadLocalPOI()
     self:refreshPOIList()
     self:updateButtonStates()
 end
@@ -245,26 +397,58 @@ end
 
 function UnwrittenChronicles_POI_Manager:refreshPOIList()
     local selectedLabel = self.key and self.key:getText() or nil
-    self.poiList:clear()
-    local data = UnwrittenChroniclesPOI.data or {}
+    self:refreshPOIListInto(self.poiList, UnwrittenChroniclesPOI.getDataList("local"), selectedLabel, false)
+    self:refreshPOIListInto(self.poiListShared, UnwrittenChroniclesPOI.getDataList("shared"), selectedLabel, true)
+    self:updateTargetLabel()
+    self:updateButtonStates()
+end
 
-    for label, item in pairs(data) do
-        self.poiList:addItem(label, item)
+function UnwrittenChronicles_POI_Manager:refreshPOIListInto(list, data, selectedLabel, isShared)
+    if not list then return end
+    list:clear()
+    local source = data or {}
+    for label, item in pairs(source) do
+        list:addItem(label, item)
     end
-    if selectedLabel and data[selectedLabel] then
-        for index, item in ipairs(self.poiList.items) do
+    if selectedLabel and source[selectedLabel] then
+        for index, item in ipairs(list.items) do
             if item.text == selectedLabel then
-                self.poiList.selected = index
+                list.selected = index
                 break
             end
         end
     end
-    if self.poiList.selected > #self.poiList.items then self.poiList.selected = 0 end
-    self:updateButtonStates()
+    if list.selected > #list.items then list.selected = 0 end
+end
+
+function UnwrittenChronicles_POI_Manager:getActiveList()
+    if UnwrittenChroniclesPOI.activeList == "shared" then return self.poiListShared, "shared" end
+    return self.poiList, "local"
+end
+
+function UnwrittenChronicles_POI_Manager:updateTargetLabel()
+    local label
+    if UnwrittenChroniclesPOI.activeList == "shared" then
+        label = "Shared (all admins) - Save/Delete/TP target"
+    else
+        label = "Local (this account) - Save/Delete/TP target"
+    end
+    if self.targetLabel then self.targetLabel:setName(label) end
+    if self.btnTargetLocal then self.btnTargetLocal.enabled = UnwrittenChroniclesPOI.activeList ~= "local" end
+    if self.btnTargetShared then self.btnTargetShared.enabled = UnwrittenChroniclesPOI.activeList ~= "shared" end
 end
 
 function UnwrittenChronicles_POI_Manager:onSelectPOI(x, y)
-    local list = self.poiList
+    -- Clicking a list makes it the active target for Save/Delete/TP.
+    local localRow = self.poiList:rowAt(x, y)
+    local sharedRow = self.poiListShared:rowAt(x, y)
+    if sharedRow > 0 and sharedRow <= #self.poiListShared.items then
+        UnwrittenChroniclesPOI.activeList = "shared"
+    elseif localRow > 0 and localRow <= #self.poiList.items then
+        UnwrittenChroniclesPOI.activeList = "local"
+    end
+    self:updateTargetLabel()
+    local list, which = self:getActiveList()
     local row = list:rowAt(x, y)
     if row <= 0 or row > #list.items then
         list.selected = 0
@@ -292,7 +476,8 @@ function UnwrittenChronicles_POI_Manager:updateButtonStates()
     local x = tonumber(self.coordX:getText())
     local y = tonumber(self.coordY:getText())
     local label = tostring(self.key:getText() or ""):gsub("^%s*(.-)%s*$", "%1")
-    local selected = self.poiList.selected and self.poiList.selected > 0 and self.poiList.items[self.poiList.selected]
+    local active = self:getActiveList()
+    local selected = active and active.selected and active.selected > 0 and active.items[active.selected]
     local hasCoordinates = x ~= nil and y ~= nil
     self.btnTPCoord.enable = hasCoordinates
     self.btnSave.enable = hasCoordinates and label ~= ""
@@ -376,24 +561,52 @@ function UnwrittenChronicles_POI_Manager:onButtonClick(button)
                 z = tonumber(self.coordZ:getText()) or 0,
                 desc = self.descriptionBox:getText()
             }
-            sendClientCommand(pl, "UnwrittenChroniclesPOI", "save", args)
+            if UnwrittenChroniclesPOI.activeList == "shared" then
+                sendClientCommand(pl, "UnwrittenChroniclesPOI", "save", args)
+            else
+                local data = UnwrittenChroniclesPOI.localData or {}
+                data[label] = { x = args.x, y = args.y, z = args.z, desc = args.desc }
+                UnwrittenChroniclesPOI.localData = data
+                saveLocalPOI()
+                self:refreshPOIList()
+            end
         end
 
+    elseif button.internal == "TARGET_LOCAL" then
+        UnwrittenChroniclesPOI.activeList = "local"
+        self:updateTargetLabel()
+        self:refreshPOIList()
+
+    elseif button.internal == "TARGET_SHARED" then
+        UnwrittenChroniclesPOI.activeList = "shared"
+        self:updateTargetLabel()
+        self:refreshPOIList()
+
     elseif button.internal == "DELETE" then
-        local selectedIndex = self.poiList.selected
+        local list = self:getActiveList()
+        local selectedIndex = list and list.selected
         if selectedIndex and selectedIndex > 0 then
-            local item = self.poiList.items[selectedIndex]
+            local item = list.items[selectedIndex]
             if item then
-                sendClientCommand(pl, "UnwrittenChroniclesPOI", "delete", {label = item.text})
-                self.poiList.selected = 0
+                if UnwrittenChroniclesPOI.activeList == "shared" then
+                    sendClientCommand(pl, "UnwrittenChroniclesPOI", "delete", {label = item.text})
+                else
+                    local data = UnwrittenChroniclesPOI.localData or {}
+                    data[item.text] = nil
+                    UnwrittenChroniclesPOI.localData = data
+                    saveLocalPOI()
+                    list.selected = 0
+                    self:refreshPOIList()
+                end
                 self:updateButtonStates()
             end
         end
 
     elseif button.internal == "TP_POI" then
-        local selectedIndex = self.poiList.selected
+        local list = self:getActiveList()
+        local selectedIndex = list and list.selected
         if selectedIndex and selectedIndex > 0 then
-            local item = self.poiList.items[selectedIndex]
+            local item = list.items[selectedIndex]
             if item and item.item then
                 sendClientCommand(pl, UnwrittenChroniclesDev.TP.module, "teleportWithVehicle", {
                     x = item.item.x,
@@ -428,6 +641,77 @@ function UnwrittenChronicles_POI_Manager:prerender()
         local y = square and square:getY() or math.floor(player:getY())
         local z = square and square:getZ() or math.floor(player:getZ())
         self.liveCoords:setName(string.format("%d , %d , %d", x, y, z))
+    end
+end
+
+local function poiRegistryEntry()
+    if not UnwrittenChroniclesPanels or not UnwrittenChroniclesPanels.table then return nil end
+    for _, entry in ipairs(UnwrittenChroniclesPanels.table) do
+        if entry.key == "poi" then return entry end
+    end
+    return nil
+end
+
+local function ensurePanelsMain()
+    if UnwrittenChroniclesPanels and UnwrittenChroniclesPanels.Open then return true end
+    local ok = pcall(require, "Panels/UnwrittenChroniclesPanels_Main")
+    return ok and UnwrittenChroniclesPanels and UnwrittenChroniclesPanels.Open == true
+end
+
+local function poiFallbackOpen()
+    ensurePanelsMain()
+    local panel = UnwrittenChroniclesPOI.instance
+    if not panel then
+        local core = getCore()
+        local width = math.min(1000, core:getScreenWidth() - 40)
+        local height = math.min(520, core:getScreenHeight() - 40)
+        panel = UnwrittenChronicles_POI_Manager:new(
+            math.max(20, (core:getScreenWidth() - width) / 2),
+            math.max(20, (core:getScreenHeight() - height) / 2),
+            width, height
+        )
+        UnwrittenChroniclesPOI.instance = panel
+    end
+    panel:addToUIManager()
+    panel:setVisible(true)
+    panel:bringToTop()
+    if panel.refreshPOIList then panel:refreshPOIList() end
+    if UnwrittenChroniclesPOI.requestSync then UnwrittenChroniclesPOI.requestSync() end
+end
+
+function UnwrittenChroniclesPOI.OpenPanel(...)
+    ensurePanelsMain()
+    local entry = poiRegistryEntry()
+    if entry and UnwrittenChroniclesPanels and UnwrittenChroniclesPanels.Open then
+        return UnwrittenChroniclesPanels.Open(entry, ...)
+    end
+    poiFallbackOpen()
+end
+
+function UnwrittenChroniclesPOI.ClosePanel()
+    local entry = poiRegistryEntry()
+    if entry and UnwrittenChroniclesPanels and UnwrittenChroniclesPanels.Close then
+        UnwrittenChroniclesPanels.Close(entry)
+        return
+    end
+    if UnwrittenChroniclesPOI.instance then
+        UnwrittenChroniclesPOI.instance:close()
+    end
+end
+
+function UnwrittenChroniclesPOI.TogglePanel(...)
+    local entry = poiRegistryEntry()
+    if entry and UnwrittenChroniclesPanels and UnwrittenChroniclesPanels.Toggle then
+        return UnwrittenChroniclesPanels.Toggle(entry, ...)
+    end
+end
+
+function UnwrittenChroniclesPOI.Open()
+    local entry = poiRegistryEntry()
+    if entry and UnwrittenChroniclesPanels and UnwrittenChroniclesPanels.Open then
+        UnwrittenChroniclesPanels.Open(entry)
+    else
+        poiFallbackOpen()
     end
 end
 

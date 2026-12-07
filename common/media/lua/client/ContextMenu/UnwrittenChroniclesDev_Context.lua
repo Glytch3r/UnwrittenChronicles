@@ -623,11 +623,11 @@ function UnwrittenChroniclesDev.Context.context(plNum, context, worldobjects)
     if UnwrittenChroniclesEconomy and UnwrittenChroniclesEconomy.addAdminPanelMenu then
         UnwrittenChroniclesEconomy.addAdminPanelMenu(panelsMenu, context)
     end
-    if JimsRulesAdmin and JimsRulesAdmin.OpenPanel then
+    if UCRulesAdmin and UCRulesAdmin.OpenPanel then
         UnwrittenChroniclesDev.Context.addOption(
             panelsMenu,
             "Server Rules Editor",
-            JimsRulesAdmin.OpenPanel,
+            UCRulesAdmin.OpenPanel,
             "media/ui/UnwrittenChronicles/ContextIcon.png"
         )
     end
@@ -834,16 +834,6 @@ function UnwrittenChroniclesDev.Context.context(plNum, context, worldobjects)
             )
         end
     end
-
-    UnwrittenChroniclesDev.Context.addOption(
-        menu,
-        "GunAmmos",
-        function()
-            UnwrittenChroniclesDev.Context.reloadGuns()
-        end,
-        "media/ui/LootableMaps/map_bullets.png",
-        pl
-    )
 
     UnwrittenChroniclesDev.Context.addOption(
         menu,
@@ -1084,12 +1074,3 @@ Events.OnWorldSound.Add(UnwrittenChroniclesDev.Context.dbgSoundHandler)
 UnwrittenChroniclesZ.context = UnwrittenChroniclesDev.Context.context
 Events.OnFillWorldObjectContextMenu.Remove(UnwrittenChroniclesDev.Context.context)
 Events.OnFillWorldObjectContextMenu.Add(UnwrittenChroniclesDev.Context.context)
-
-
-function UnwrittenChroniclesDev.Context.reloadGuns()
-    local pl = getPlayer()
-    if not pl or not (isClient and isClient()) then
-        return
-    end
-    sendClientCommand("UnwrittenChroniclesDevSkin", "reloadGuns", {})
-end

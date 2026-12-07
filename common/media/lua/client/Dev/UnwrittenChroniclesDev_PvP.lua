@@ -18,14 +18,17 @@ UnwrittenChroniclesDev.PvP.defaultShotguns = {
 }
 
 function UnwrittenChroniclesDev.PvP.isProtected(pl)
-    return UnwrittenChroniclesDev.PvEPolicy.isProtected(pl)
+    local policy = UnwrittenChroniclesDev.PvEPolicy
+    return policy and policy.isProtected and policy.isProtected(pl) or false
 end
 
 function UnwrittenChroniclesDev.PvP.isHitProtected(char, targ)
-    return UnwrittenChroniclesDev.PvEPolicy.isHitProtected(char,targ)
+    local policy = UnwrittenChroniclesDev.PvEPolicy
+    return policy and policy.isHitProtected and policy.isHitProtected(char, targ) or false
 end
 
 function UnwrittenChroniclesDev.PvP.isUnarmed(pl)
+    if not pl or not WeaponType or not WeaponType.getWeaponType then return true end
     return tostring(WeaponType.getWeaponType(pl)) == "barehand"
 end
 
@@ -46,7 +49,8 @@ end
 function UnwrittenChroniclesDev.PvP.getWeaponDamage(wpn, pl)
     local pvp = SandboxVars and SandboxVars.UnwrittenChroniclesZpvp or {}
     if UnwrittenChroniclesDev.PvP.isUnarmed(pl) then return 0 end
-    wpn = wpn or pl:getPrimaryHandItem()
+    wpn = wpn or (pl and pl.getPrimaryHandItem and pl:getPrimaryHandItem() or nil)
+    if not wpn then return tonumber(pvp.MeleePvpDmg) or 10 end
     if pl.IsInMeleeAttack and pl:IsInMeleeAttack() then
         return tonumber(pvp.MeleePvpDmg) or 10
     end
@@ -73,7 +77,7 @@ function UnwrittenChroniclesDev.PvP.applyDamage(targ, char, wpn, bonus)
     local lowest = targ:isGodMod() and 1 or 0
     local dmg = UnwrittenChroniclesDev.PvP.getWeaponDamage(wpn, char) + (bonus or 0)
     md.LifePoints = math.max(lowest, (md.LifePoints or 100) - dmg)
-    UnwrittenChroniclesDev.Flash.run({ 1, 0, 0 }, tonumber(pvp.HitFlashDecay) or 1.8, 0.4, targ)
+    if UnwrittenChroniclesDev.Flash and UnwrittenChroniclesDev.Flash.run then UnwrittenChroniclesDev.Flash.run({ 1, 0, 0 }, tonumber(pvp.HitFlashDecay) or 1.8, 0.4, targ) end
     if UnwrittenChroniclesDev.PvP.isFirearm(wpn) and ZombRand(1, 101) <= (tonumber(pvp.PvPInjuryChance) or 0) then UnwrittenChroniclesDev.PvP.injure(targ) end
     if md.LifePoints <= 0 and not pvp.teleportPvpDeath then targ:Kill(char) end
 end

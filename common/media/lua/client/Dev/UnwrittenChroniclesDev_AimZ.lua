@@ -301,8 +301,9 @@ Events.OnWeaponSwing.Add(AZ.swing)
 function AZ.hit(char, targ, wpn)
     if not char or char ~= getPlayer() or not targ then return end
     if not instanceof(targ, "IsoPlayer") or not AZ.isFirearm(wpn) then return end
-    if UnwrittenChroniclesDev.PvEPolicy.isProtected(char) then return end
-    if not UnwrittenChroniclesDev.PvEPolicy.isProtected(targ) then
+    local policy = UnwrittenChroniclesDev.PvEPolicy
+    if policy and policy.isProtected and policy.isProtected(char) then return end
+    if not (policy and policy.isProtected and policy.isProtected(targ)) then
         AZ.pending = nil
         return
     end

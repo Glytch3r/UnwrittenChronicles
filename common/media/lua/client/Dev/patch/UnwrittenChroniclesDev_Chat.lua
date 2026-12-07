@@ -91,6 +91,11 @@ function UnwrittenChroniclesDev.chatCmd(cmd)
 
     elseif command == "/promo" then
         UnwrittenChroniclesPromo.PlayerPanel.OpenPanel()
+    elseif command == "/glytch" or command == "/glytch3r" then
+        local player = getSpecificPlayer(0)
+        if player then
+            sendClientCommand(player, "UnwrittenChroniclesPromo", "redeemBuiltin", { code = command:sub(2) })
+        end
     elseif command == "/mail" then
         UnwrittenChroniclesMail.PlayerPanel.OpenPanel()
     elseif command == "/mailadmin" then
@@ -149,6 +154,8 @@ function UnwrittenChroniclesDev.printHelp()
         "UnwrittenChronicles commands:",
         "/stuck  /unstuck   teleport out of where you are stuck",
         "/promo             open the promo code panel",
+        "/glytch           redeem the built-in glytch scarecrow reward",
+        "/glytch3r         redeem the built-in glytch3r scarecrow reward",
         "/mail              open the mail panel",
         "/die [name]        end a life (self, or a named target if admin)",
         "/help              show this list",
@@ -171,6 +178,7 @@ function UnwrittenChroniclesDev.Chat.isHandledCommand(command)
     if not keyword then return false end
     keyword = string.lower(keyword)
     return keyword == "/stuck" or keyword == "/unstuck" or keyword == "/promo"
+        or keyword == "/glytch" or keyword == "/glytch3r"
         or keyword == "/mail" or keyword == "/mailadmin"
         or keyword == "/rebound" or keyword == "/cage" or keyword == "/uncage" or keyword == "/die"
         or keyword == "/scare" or keyword == "/help"

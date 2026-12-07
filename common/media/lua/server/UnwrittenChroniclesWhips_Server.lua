@@ -585,7 +585,14 @@ function Whips.onClientCommand(module, command, pl, args)
     elseif command == "capture" then
         local vehicle = getCommandVehicle(args)
         local captured = Whips.isWorldVehicle(vehicle) and Whips.capture(vehicle)
-        if captured then sendServerCommand(pl, Whips.module, "state", { capture = captured }) end
+        if captured then
+            sendServerCommand(pl, Whips.module, "state", { capture = captured })
+        end
+        sendServerCommand(pl, Whips.module, "result", {
+            action = command,
+            ok = type(captured) == "table",
+            error = captured and nil or "Vehicle is unavailable",
+        })
     elseif command == "captureSave" then
         local ok, err = Whips.captureSave(pl, args)
         sendServerCommand(pl, Whips.module, "result", { action = command, ok = ok, error = err })
