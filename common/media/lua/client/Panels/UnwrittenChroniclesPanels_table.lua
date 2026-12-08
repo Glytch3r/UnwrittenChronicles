@@ -4,7 +4,6 @@ UnwrittenChroniclesPromo.AdminPanel = UnwrittenChroniclesPromo.AdminPanel or {}
 UnwrittenChroniclesPromo.PlayerPanel = UnwrittenChroniclesPromo.PlayerPanel or {}
 UnwrittenChroniclesZTrailingLights = UnwrittenChroniclesZTrailingLights or {}
 UCRulesAdmin = UCRulesAdmin or {}
-RecordsPanel = RecordsPanel or {}
 UnwrittenChroniclesEconomy = UnwrittenChroniclesEconomy or {}
 UnwrittenChroniclesAdminHub = UnwrittenChroniclesAdminHub or {}
 UnwrittenChroniclesDev = UnwrittenChroniclesDev or {}
@@ -215,24 +214,6 @@ UnwrittenChroniclesPanels.table = {
             ))
         end,
         onOpen = function(panel) panel:refresh() end,
-    },
-    {
-        key = "recordsPanel",
-        isAdmOnly = true,
-        getModule = function() return RecordsPanel end,
-        getInstance = function() return RecordsPanel.instance end,
-        setInstance = function(instance) RecordsPanel.instance = instance end,
-        create = function()
-            local width = math.min(1300, getCore():getScreenWidth() - 40)
-            local height = math.min(700, getCore():getScreenHeight() - 40)
-            return initialise(RecordsPanel.Panel:new(
-                math.max(20, (getCore():getScreenWidth() - width) / 2),
-                math.max(20, (getCore():getScreenHeight() - height) / 2),
-                width,
-                height
-            ))
-        end,
-        onOpen = function() RecordsPanel.requestDates() end,
     },
     {
         key = "ucRulesAdmin",

@@ -224,32 +224,6 @@ option UnwrittenChroniclesZ.TagHandlerVisibilityDistance
 	page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_TagHandlerVisibilityDistance,
 }
 
-option UnwrittenChroniclesZ.isShouldReincarnate
-{
-    type = boolean, default = false,
-    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_isShouldReincarnate,
-}
-option UnwrittenChroniclesZ.reloginDelayMins
-{
-    type = integer, min = 0, max = 10080, default = 0,
-    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_reloginDelayMins,
-}
-option UnwrittenChroniclesZ.isSpawnAtDeathLoc
-{
-    type = boolean, default = true,
-    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_isSpawnAtDeathLoc,
-}
-option UnwrittenChroniclesZ.ReincarnateDeathMessages
-{
-    type = string, default = THAT WAS UNWRITTENCHRONICLES.;UNWRITTENCHRONICLES ALWAYS COLLECTS.;ANOTHER SOUL LEAVES UNWRITTENCHRONICLES.;THE CHAIR REMEMBERS.;YOU MADE IT TO UNWRITTENCHRONICLES. BRIEFLY.,
-    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ReincarnateDeathMessages,
-}
-option UnwrittenChroniclesZ.ReincarnateKeepSurvivalTime
-{
-    type = boolean, default = false,
-    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ReincarnateKeepSurvivalTime,
-}
-
 option UnwrittenChroniclesZ.ShowModdedAdminTag
 {
 	type = boolean, default = true,
@@ -974,18 +948,6 @@ option UnwrittenChroniclesZ.ProductionDiagnostics
     type = boolean, default = false,
     page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_ProductionDiagnostics,
 }
-
-option UnwrittenChroniclesZ.LifeProfileCount
-{
-    type = integer, min = 1, max = 32, default = 3,
-    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_LifeProfileCount,
-}
-option UnwrittenChroniclesZ.LifeProfileSaveSeconds
-{
-    type = integer, min = 10, max = 300, default = 30,
-    page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_LifeProfileSaveSeconds,
-}
-
 
 option UnwrittenChroniclesZpvp.AimZMax
 {

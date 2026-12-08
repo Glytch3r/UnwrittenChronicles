@@ -257,7 +257,7 @@ function Syncer.refreshPanel()
     end
     for _, entry in ipairs(entries) do
         for _, traitId in ipairs(Syncer.Traits) do
-            if (not entry.cageOnly or traitId == "UnwrittenChroniclesDev:Caged") and (traitId~="UnwrittenChroniclesDev:PvE" or entry.context and entry.context.scope=="legacy-body") then
+            if (not entry.cageOnly or traitId == "UnwrittenChroniclesDev:Caged") and (traitId~="UnwrittenChroniclesDev:PvE" or entry.context~=nil) then
                 local enabled = entry.traits and entry.traits[traitId] == true
                 if traitId == "UnwrittenChroniclesDev:Caged" and cageEntries ~= nil then
                     local cageEntry = cages[string.lower(tostring(entry.username or ""))]
@@ -269,14 +269,6 @@ function Syncer.refreshPanel()
                     })
                 end
             end
-        end
-    end
-    for _,entry in ipairs(Syncer.profiles or {}) do
-        local context=entry.context
-        if type(context)=="table" then
-            local status=context.ready and (context.pve and "TRUE" or "FALSE") or "NEEDS ASSIGNMENT"
-            Syncer.window.list:addItem(tostring(entry.username).." | Profile "..tostring(entry.slot).." "..tostring(entry.name).." | PvE | "..status,
-                {username=entry.username,trait="UnwrittenChroniclesDev:PvE",context=context,enabled=context.pve})
         end
     end
     local immortality = UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.Immortality
@@ -291,14 +283,14 @@ function Syncer.refreshPanel()
         Syncer.window.selfButton.title = immortality.getSelfState() and "Self: IMMORTAL" or "Self: mortal"
     end
     -- A refreshed roster must not move an administrator's selection onto a
-    -- different account or a new profile reusing the same numbered slot.
+    -- different account.
     list.selected=0
     if selected then
-        local selectedId=selected.context and selected.context.profileId
+        local selectedId=selected.context and selected.context.contextId
         for i,item in ipairs(list.items) do
             local current=item.item
             if current.username==selected.username and current.trait==selected.trait
-                and (current.context and current.context.profileId)==selectedId then list.selected=i;break end
+                and (current.context and current.context.contextId)==selectedId then list.selected=i;break end
         end
     end
 end
@@ -314,7 +306,7 @@ local function contextValid(c)
         and type(c.pveRevision)=="number" and type(c.pve)=="boolean"
 end
 Syncer.CACHE_MS=5000
-Syncer.profiles={};Syncer.observed={};Syncer.menuRows={};Syncer.requests={}
+Syncer.observed={};Syncer.menuRows={};Syncer.requests={}
 Syncer.nonceSequence=Syncer.nonceSequence or 0
 local function nonce(prefix)
     Syncer.nonceSequence=Syncer.nonceSequence+1
@@ -364,7 +356,7 @@ function Syncer.chooseMenu(row)
     if row.valid and not row.valid() then return end
     local _,known,context=Syncer.getTargetPvEState(row.player)
     if not known or not row.context or context.contextId~=row.context.contextId
-        or context.pveRevision~=row.context.pveRevision then
+        or context.onlineId~=row.context.onlineId then
         Syncer.retryMenu(row);return
     end
     Syncer.requestSet(user(row.player),"UnwrittenChroniclesDev:PvE",row.enabled,row.context)
@@ -392,12 +384,11 @@ function Syncer.updateMenus(force)
                 row.context=context;row.enabled=not pve
                 option.notAvailable=false;option.onSelect=Syncer.chooseMenu
                 row.wasKnown=true
-                tooltip(option,context.scope=="legacy-body" and "Changes this existing character only. Other profiles keep their own PvE setting."
-                    or "Changes this profile only. Other profiles keep their own PvE setting. Zone eligibility is checked again after the change.")
+                tooltip(option,"Changes this character's PvE setting. Zone eligibility is checked again after the change.")
             elseif context and not context.ready then
-                option.name="PvE needs profile review: "..name
+                option.name="PvE status unavailable: "..name
                 option.notAvailable=false;option.onSelect=Syncer.reviewMenu;row.context=nil
-                tooltip(option,(context.reason or "This profile's older PvE records disagree.").." Open Player Data Syncer, select the profile, and choose Set TRUE or Set FALSE.")
+                tooltip(option,(context.reason or "This character's PvE status could not be verified.").." Open Player Data Syncer to review trait assignments.")
             elseif not samePlayer(row.player) or (row.player.isDead and row.player:isDead()) then
                 option.name="PvE target unavailable: "..name
                 option.notAvailable=true;option.onSelect=nil;row.context=nil
@@ -407,8 +398,8 @@ function Syncer.updateMenus(force)
                 local waiting=now-row.started<5000 and row.attempts<3
                 option.name=(waiting and "PvE status loading: " or "PvE unavailable - retry: ")..name
                 option.notAvailable=waiting;option.onSelect=not waiting and Syncer.retryMenu or nil;row.context=nil
-                tooltip(option,waiting and "Waiting for this character's current server-confirmed profile status."
-                    or "The server did not return a current profile status. Click to retry; no trait change has been sent.")
+                tooltip(option,waiting and "Waiting for this character's current server-confirmed PvE status."
+                    or "The server did not return a current PvE status. Click to retry; no trait change has been sent.")
                 if waiting and (visible or force) and Syncer.requestMenuState() then row.attempts=row.attempts+1 end
             end
             if option.name~=previousName and row.menu.calcWidth and row.menu.setWidth then row.menu:setWidth(row.menu:calcWidth()) end
@@ -446,7 +437,7 @@ function Syncer.onServerCommand(module, command, args)
         local revision=tonumber(args.revision);local now=clock()
         if not administrator() or not request or request.owner~=owner() or now<request.at or now-request.at>Syncer.CACHE_MS
             or not revision or revision<Syncer.lastStateRevision then return end
-        Syncer.lastStateRevision=revision;Syncer.entries=args.entries;Syncer.profiles=args.profiles or {};Syncer.stateAt=now
+        Syncer.lastStateRevision=revision;Syncer.entries=args.entries;Syncer.stateAt=now
         Syncer.observed={}
         for _,entry in ipairs(args.entries) do
             local name=string.lower(tostring(entry.username or ""));local pl=request.targets[name];local context=entry.context
@@ -491,7 +482,7 @@ function Syncer.onPlayerUpdate(player)
     end
 end
 function Syncer.onConnected()
-    Syncer.entries={};Syncer.profiles={};Syncer.observed={};Syncer.requests={};Syncer.menuRows={};Syncer.lastMenuRequest=nil
+    Syncer.entries={};Syncer.observed={};Syncer.requests={};Syncer.menuRows={};Syncer.lastMenuRequest=nil
     Syncer.lastStateRevision=-1;Syncer.lastOwnerRevision=-1;Syncer.ownerPvE=nil;Syncer.ownerRequest=nil;Syncer.stateAt=nil
     if administrator() then Syncer.requestMenuState() end
 end

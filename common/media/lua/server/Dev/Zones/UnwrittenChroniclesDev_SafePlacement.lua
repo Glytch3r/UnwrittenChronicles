@@ -61,8 +61,7 @@ function S.fromPlayer(pl,profileContext)
     if not pl then return {ready=false} end
     local e=engine()
     local profile=e and e.profiles[e.userName(pl)]
-    local profiles=UnwrittenChroniclesDev.LifeProfilesServer
-    local source=profileContext or (profiles and profiles.getPvEContext and profiles.getPvEContext(pl)) or {ready=false}
+    local source=profileContext or {ready=true,pve=UnwrittenChroniclesDev.hasTrait and UnwrittenChroniclesDev.hasTrait(pl,"UnwrittenChroniclesDev:PvE")==true or false}
     local context={}
     for key,value in pairs(source) do context[key]=value end
     context.actor=pl

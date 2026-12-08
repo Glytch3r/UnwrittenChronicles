@@ -612,10 +612,6 @@ function UnwrittenChroniclesDev.Context.context(plNum, context, worldobjects)
         zoneVisuals.iconTexture = getTexture("media/ui/UnwrittenChronicles/ZoneContextIcon.png")
     end
 
-    if diagnostics and UnwrittenChroniclesDev.Reincarnate and UnwrittenChroniclesDev.Reincarnate.addTestOptions then
-        UnwrittenChroniclesDev.Reincarnate.addTestOptions(menu, pl)
-    end
-
     local panelsRoot = menu:addOptionOnTop("Panels")
     panelsRoot.iconTexture = getTexture("media/ui/UnwrittenChronicles/ContextIcon.png")
     local panelsMenu = ISContextMenu:getNew(context)
@@ -628,14 +624,6 @@ function UnwrittenChroniclesDev.Context.context(plNum, context, worldobjects)
             panelsMenu,
             "Server Rules Editor",
             UCRulesAdmin.OpenPanel,
-            "media/ui/UnwrittenChronicles/ContextIcon.png"
-        )
-    end
-    if RecordsPanel and RecordsPanel.OpenPanel then
-        UnwrittenChroniclesDev.Context.addOption(
-            panelsMenu,
-            "Records Panel",
-            RecordsPanel.OpenPanel,
             "media/ui/UnwrittenChronicles/ContextIcon.png"
         )
     end

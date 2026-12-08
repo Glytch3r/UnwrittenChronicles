@@ -37,9 +37,6 @@ function UnwrittenChroniclesAdminHub.getEntries()
             add("Trade Management", function() UnwrittenChroniclesEconomy.TradeManagementPanel.OpenPanel() end)
         end
     end
-    if RecordsPanel and RecordsPanel.OpenPanel then
-        add("Records", function() RecordsPanel.OpenPanel() end)
-    end
     if UnwrittenChroniclesDev and UnwrittenChroniclesDev.PlayerCleanup and UnwrittenChroniclesDev.PlayerCleanup.OpenPanel then
         add("Player Cleanup", function() UnwrittenChroniclesDev.PlayerCleanup.OpenPanel() end)
     end

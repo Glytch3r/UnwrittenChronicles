@@ -118,10 +118,6 @@ function UnwrittenChroniclesPanels.OpenRulesAdmin()
     if UCRulesAdmin and UCRulesAdmin.OpenPanel then return UCRulesAdmin.OpenPanel() end
 end
 
-function UnwrittenChroniclesPanels.OpenRecordsPanel()
-    if RecordsPanel and RecordsPanel.OpenPanel then return RecordsPanel.OpenPanel() end
-end
-
 function UnwrittenChroniclesPanels.OpenContextMenuManager()
     if UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.ContextMenuManager and UnwrittenChroniclesRestore.ContextMenuManager.OpenPanel then
         return UnwrittenChroniclesRestore.ContextMenuManager.OpenPanel()

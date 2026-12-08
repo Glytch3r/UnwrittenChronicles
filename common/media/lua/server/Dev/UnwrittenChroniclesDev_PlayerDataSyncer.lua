@@ -19,13 +19,14 @@ function Syncer.findPlayer(username)
     end
     return nil
 end
-local function life() return UnwrittenChroniclesDev.LifeProfilesServer end
 local function pveContext(pl)
-    local service=life()
-    return service and service.getPvEContext and service.getPvEContext(pl) or {ready=false,reason="Profile policy is not ready"}
+    if not pl or not pl.getUsername then return {ready=false,pve=false,reason="No connected character"} end
+    local pve = UnwrittenChroniclesDev.hasTrait and UnwrittenChroniclesDev.hasTrait(pl,"UnwrittenChroniclesDev:PvE")==true or false
+    return {ready=true,pve=pve,username=tostring(pl:getUsername()),onlineId=pl.getOnlineID and pl:getOnlineID() or nil,
+        contextId="pve:"..tostring(pl:getUsername()),pveRevision=0}
 end
 local function contextSignature(context)
-    return tostring(context.contextId)..":"..tostring(context.pveRevision)..":"..tostring(context.pve)
+    return tostring(context.contextId)..":"..tostring(context.pve)..":"..tostring(context.onlineId)
 end
 function Syncer.getStateRecord(pl, record, cageEntry)
     local state = {}
@@ -83,9 +84,8 @@ function Syncer.getStateEntries()
     return entries
 end
 function Syncer.sendState(player,requestId)
-    local service=life()
     sendServerCommand(player, "UnwrittenChroniclesDevPlayerDataSyncer", "state", {
-        entries=Syncer.getStateEntries(), profiles=service and service.getAdminPvEProfiles and service.getAdminPvEProfiles() or {},
+        entries=Syncer.getStateEntries(),
         revision=Syncer.stateRevision,requestId=requestId,
     })
 end
@@ -182,24 +182,40 @@ function Syncer.onClientCommand(module, command, player, args)
     if type(args.username) ~= "string" or args.username == "" or #args.username > 128
         or args.username:find("[%c]") or type(args.enabled) ~= "boolean" then return end
     if args.trait=="UnwrittenChroniclesDev:PvE" then
-        local service=life()
-        local ok,target
-        if service and service.setTargetPvE then ok,target=service.setTargetPvE(args.username,args.context,args.enabled) end
-        if not ok then
-            sendServerCommand(player,"UnwrittenChroniclesDevPlayerDataSyncer","error",{message=tostring(target or "Profile policy is unavailable")})
+        local target=Syncer.findPlayer(args.username)
+        if target then
+            local expected=args.context
+            if type(expected)=="table" then
+                local actual=pveContext(target)
+                if tostring(expected.contextId)~=tostring(actual.contextId) or expected.onlineId~=actual.onlineId then
+                    sendServerCommand(player,"UnwrittenChroniclesDevPlayerDataSyncer","error",{message="Target changed; refresh before applying."})
+                    Syncer.sendAdminStates(player)
+                    return
+                end
+            end
+        elseif type(args.context)=="table" and args.context.onlineId~=nil then
+            sendServerCommand(player,"UnwrittenChroniclesDevPlayerDataSyncer","error",{message="Target changed; refresh before applying."})
+            Syncer.sendAdminStates(player)
             return
         end
-        local applied=true
-        if target then
-            local context=pveContext(target)
-            applied=context.ready and Syncer.applyOnline(args.username,args.trait,context.pve,target)==true
+        if not Syncer.applyOnline(args.username,args.trait,args.enabled,target) then
+            sendServerCommand(player,"UnwrittenChroniclesDevPlayerDataSyncer","error",{message="Trait change was not applied; refresh and retry."})
+            Syncer.sendAdminStates(player)
+            return
         end
-        Syncer.stateRevision=Syncer.stateRevision+1
-        if applied then
-            sendServerCommand(player,"UnwrittenChroniclesDevPlayerDataSyncer","result",{message="PvE "..(args.enabled and "enabled" or "disabled").." for "..args.username.."'s selected profile/character."})
-        else
-            sendServerCommand(player,"UnwrittenChroniclesDevPlayerDataSyncer","error",{message="The PvE choice was saved, but the active character could not be updated yet. The server will retry automatically."})
+        local record,recordKey,ambiguous=Syncer.getStoredRecord(args.username)
+        if ambiguous then
+            sendServerCommand(player,"UnwrittenChroniclesDevPlayerDataSyncer","error",{message="Conflicting stored usernames; review trait assignments."})
+            Syncer.sendAdminStates(player)
+            return
         end
+        record=record or {}
+        if recordKey and recordKey~=args.username then store.players[recordKey]=nil end
+        store.players[args.username]=record
+        record[args.trait]=args.enabled
+        if not target then Syncer.stateRevision=Syncer.stateRevision+1 end
+        ModData.transmit(Syncer.StoreName)
+        sendServerCommand(player,"UnwrittenChroniclesDevPlayerDataSyncer","result",{message="PvE "..(args.enabled and "enabled" or "disabled").." for "..args.username.."."})
         Syncer.sendAdminStates(player)
         return
     end
@@ -235,8 +251,6 @@ function Syncer.onClientCommand(module, command, player, args)
     if not target then Syncer.stateRevision = Syncer.stateRevision + 1 end
     ModData.transmit(Syncer.StoreName); Syncer.sendAdminStates(player)
 end
--- Replay server-owned PvE assignments after reconnect. The client must not
--- replay an old local record over a newer native server trait packet.
 Syncer.playerSync = setmetatable({}, {__mode="k"})
 function Syncer.onPlayerUpdate(player)
     if not player or not player.getUsername then return end
@@ -245,11 +259,11 @@ function Syncer.onPlayerUpdate(player)
     if last and now >= last and now - last < 1000 then return end
     Syncer.playerSync[player] = now
     if player.isDead and player:isDead() then return end
+    if not UnwrittenChroniclesDev.hasTrait then return end
     local context=pveContext(player)
-    if not context.ready or not UnwrittenChroniclesDev.hasTrait then return end
-    local enabled=context.pve
-    if Syncer.pveSent[player]~=contextSignature(context) or UnwrittenChroniclesDev.hasTrait(player,"UnwrittenChroniclesDev:PvE")~=enabled then
-        if Syncer.applyOnline(tostring(player:getUsername()),"UnwrittenChroniclesDev:PvE",enabled,player) then Syncer.sendAdminStates() end
+    if Syncer.pveSent[player]~=contextSignature(context) then
+        Syncer.pveSent[player]=contextSignature(context)
+        Syncer.sendOwner(player)
     end
 end
 -- Dedicated-server remote players do not emit OnPlayerUpdate. Reconcile the

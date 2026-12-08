@@ -84,10 +84,9 @@ end
 
 function S.eligibility(pl, state)
     state = state or S.getStore().state
-    if state.config.pvpOnly and UnwrittenChroniclesDev and UnwrittenChroniclesDev.LifeProfilesServer
-        and UnwrittenChroniclesDev.LifeProfilesServer.getPvEContext then
-        local context = UnwrittenChroniclesDev.LifeProfilesServer.getPvEContext(pl)
-        if context and context.pve == true then return false, C.MESSAGES.REQUIRES_PVP end
+    if state.config.pvpOnly and UnwrittenChroniclesDev and UnwrittenChroniclesDev.hasTrait
+        and UnwrittenChroniclesDev.hasTrait(pl, "UnwrittenChroniclesDev:PvE") == true then
+        return false, C.MESSAGES.REQUIRES_PVP
     end
     return true, nil
 end
