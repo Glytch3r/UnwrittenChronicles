@@ -172,7 +172,7 @@ function G.install()
         G.nativeMainOption=CharacterCreationMain.onOptionMouseDown
         CharacterCreationMain.onOptionMouseDown=function(self,button,x,y)
             local r=UnwrittenChroniclesDev.Reincarnate
-            if not button or button.internal~="NEXT" or not isClient() or not r or not r.isShouldReincarnate() then
+            if not button or button.internal~="NEXT" or not isClient() or not r or not r.isShouldReincarnate() or r.serverProfiles~=true then
                 return G.nativeMainOption(self,button,x,y)
             end
             if G.pending then return end
@@ -197,7 +197,7 @@ function G.install()
         G.nativeCoopAccept=CoopCharacterCreation.accept
         CoopCharacterCreation.accept=function(self)
             local r=UnwrittenChroniclesDev.Reincarnate
-            if self.playerIndex~=0 or not isClient() or not r or not r.isShouldReincarnate() then return G.nativeCoopAccept(self)end
+            if self.playerIndex~=0 or not isClient() or not r or not r.isShouldReincarnate() or r.serverProfiles~=true then return G.nativeCoopAccept(self)end
             if G.pending then return end
             local c=UnwrittenChroniclesDev.LifeProfilesClient
             local s=c and c.states[self.playerIndex]

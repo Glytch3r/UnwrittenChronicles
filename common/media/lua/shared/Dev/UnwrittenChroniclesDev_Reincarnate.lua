@@ -14,9 +14,15 @@ function recovery.isShouldReincarnate()
     if isClient and isClient() then
         local pl = getPlayer and getPlayer()
         if UnwrittenChroniclesSpecialEvents and UnwrittenChroniclesSpecialEvents.isParticipant and UnwrittenChroniclesSpecialEvents.isParticipant(pl) then return false end
+        if recovery.serverProfiles == false then return false end
     end
     local sand = SandboxVars and SandboxVars.UnwrittenChroniclesZ
     return not sand or sand.isShouldReincarnate ~= false
+end
+
+function recovery.sendCapability(pl)
+    local target = pl or (getSpecificPlayer and getSpecificPlayer(0)) or (getOnlinePlayers and getOnlinePlayers() and getOnlinePlayers():get(0)) or nil
+    if isServer and isServer() and target then sendServerCommand(target, "UnwrittenChroniclesLifeProfiles", "capability", { profiles = UnwrittenChroniclesDev.LifeProfilesServer ~= nil and UnwrittenChroniclesDev.LifeProfilesServer.unsupportedReason == nil }) end
 end
 
 function recovery.getDeathMessages()

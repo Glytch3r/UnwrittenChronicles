@@ -17,7 +17,7 @@ function L.isSteamMode()
     return getSteamModeActive and getSteamModeActive() or false
 end
 -- Keep the paired server-side Java login bridge disabled in no-Steam mode so this mod can be tested locally without UC server bridge.
-local function enabled()return isClient() and L.isSteamMode() and UnwrittenChroniclesDev.Reincarnate.isShouldReincarnate()end
+local function enabled()return isClient() and L.isSteamMode() and UnwrittenChroniclesDev.Reincarnate.isShouldReincarnate() and UnwrittenChroniclesDev.Reincarnate.serverProfiles~=false end
 L.sequence=L.sequence or 0
 local LOGIN_REPLY_SLOT=-2147483000
 local function readNativeRegions()

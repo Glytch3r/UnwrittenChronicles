@@ -27,7 +27,7 @@ if not MapSpawnSelect.lifeProfilesNativeHasChoices then
     MapSpawnSelect.lifeProfilesNativeHasChoices=MapSpawnSelect.hasChoices
     function MapSpawnSelect:hasChoices()
         if self.lifeProfilesNativeHasChoices(self) then return true end
-        if not isClient() or not R.isShouldReincarnate() or not MainScreen.instance
+        if not isClient() or not R.isShouldReincarnate() or R.serverProfiles~=true or not MainScreen.instance
                 or MainScreen.instance.inGame or getCore():isChallenge() then return false end
         if self:getSafehouseSpawnRegion() or self:getFixedSpawnRegion() then return false end
         local regions=self:getSpawnRegions()
@@ -115,6 +115,13 @@ local function slotAt(s, number)
         if tonumber(profile.slot) == tonumber(number) then return profile end
     end
     return { slot = number, phase = "empty" }
+end
+
+function C.canVanillaRespawn(panel)
+    local s=state(panel.playerIndex)
+    return panel~=nil and panel.lifeProfilesUI==true and ISPostDeathUI.instance[panel.playerIndex]==panel
+        and panel:isVisible() and isDead(localPlayer(panel.playerIndex))
+        and R.serverProfiles==false and not s.transaction and not s.deleteModal and not s.deleteRequest
 end
 
 function C.canDelete(panel)
@@ -318,6 +325,42 @@ function C.descriptor(identity,previewOnly,startingOutfit)
     local dressed,err=UnwrittenChroniclesDev.LifeStartingOutfit.dressDescriptor(desc,startingOutfit)
     if not dressed then error(err or "The starting outfit is unavailable.") end
     return desc
+end
+
+function C.applyCapability(args)
+    local wasServerProfiles = R.serverProfiles
+    R.serverProfiles = args.profiles == true
+    if R.serverProfiles == false and wasServerProfiles ~= false then
+        for index,s in pairs(C.states) do
+            s.profiles,s.transaction,s.transactionRevision,s.inflight,s.cancelRequest = nil,nil,nil,nil,nil
+            s.deleteRequest,s.deleteRevision,s.spawnCreation,s.spawnRequest,s.spawnUnavailable = nil,nil,nil,nil,nil
+            s.ambitionBootstrapBody,s.ambitionReady,s.finalAmbition = nil,nil,nil
+            C.releaseControls(index)
+            if s.waitPanel then s.waitPanel:removeFromUIManager();s.waitPanel=nil end
+            local panel=ISPostDeathUI.instance and ISPostDeathUI.instance[index] or nil
+            if panel and panel.lifeProfilesUI then
+                if panel.profileDetails then panel.profileDetails:removeFromUIManager() end
+                C.closeDeleteModal(index)
+                panel:removeFromUIManager()
+                ISPostDeathUI.instance[index]=nil
+                ISPostDeathUI.OnPlayerDeath(localPlayer(index))
+            end
+        end
+        local creation=UnwrittenChroniclesDev.LifeCreationClient
+        if creation and creation.close then creation.close() end
+        for index,s in pairs(C.states) do C.rebuildDeathPanel(index) end
+    end
+end
+
+function C.rebuildDeathPanel(index)
+    local panel=ISPostDeathUI.instance and ISPostDeathUI.instance[index] or nil
+    if panel and panel.lifeProfilesUI then
+        if panel.profileDetails then panel.profileDetails:removeFromUIManager() end
+        C.closeDeleteModal(index)
+        panel:removeFromUIManager()
+        ISPostDeathUI.instance[index]=nil
+        ISPostDeathUI.OnPlayerDeath(localPlayer(index))
+    end
 end
 
 function C.resumeSelection(index)
@@ -1075,7 +1118,7 @@ function C.install()
         coopCancel = CoopCharacterCreation.cancel }
     function ISPostDeathUI:createChildren()
         C.native.createChildren(self)
-        if not R.isShouldReincarnate() then return end
+        if not R.isShouldReincarnate() or not isClient() then return end
         self.lifeProfilesUI = true
         self.slotButtons = {}
         self.profileModel = ISUI3DModel:new(0,0,100,100)
@@ -1104,7 +1147,7 @@ function C.install()
         C.requestList(localPlayer(self.playerIndex))
     end
     function ISPostDeathUI:prerender()
-        if not self.lifeProfilesUI then return C.native.prerender(self) end
+        if not self.lifeProfilesUI or not R.isShouldReincarnate() then return C.native.prerender(self) end
         self:drawRect(0,0,self.screenWidth,self.screenHeight,1,0,0,0)
         C.native.prerender(self)
         C.layout(self)
@@ -1131,9 +1174,10 @@ function C.install()
         local profile = slotAt(s,s.selected)
         local pending=s.transaction
         local resumable=pending and pending.kind and pending.profile and not s.handled[pending.transactionId]
-        self.buttonRespawn:setTitle(resumable and "Resume profile" or (profile.id and "Reincarnate" or "Create character"))
-        self.buttonRespawn:setEnable(not s.inflight and not s.deleteModal and not s.deleteRequest
-            and (resumable or s.profiles and s.profiles.canSelect==true and not pending) or false)
+        local vanillaRespawn=C.canVanillaRespawn(self)
+        self.buttonRespawn:setTitle(vanillaRespawn and getText("IGUI_PostDeath_Respawn") or (resumable and "Resume profile" or (profile.id and "Reincarnate" or "Create character")))
+        self.buttonRespawn:setEnable(vanillaRespawn or (not s.inflight and not s.deleteModal and not s.deleteRequest
+            and (resumable or s.profiles and s.profiles.canSelect==true and not pending) or false))
         self.profileRefresh:setVisible(available)
         self.profileRefresh:setEnable(not s.deleteModal and (not s.transaction or isDead(localPlayer(self.playerIndex)))
             and (not s.inflight or s.deleteRequest and (s.deleteRequest.failure~=nil or now()-s.deleteRequest.startedAt>5000)
@@ -1150,7 +1194,7 @@ function C.install()
         self.profileModel:setVisible(available and profile.id~=nil and not self.previewError)
     end
     function ISPostDeathUI:render()
-        if not self.lifeProfilesUI then return C.native.render(self) end
+        if not self.lifeProfilesUI or not R.isShouldReincarnate() then return C.native.render(self) end
         ISPanelJoypad.render(self)
         if self.quitToDesktopDialog and self.quitToDesktopDialog:isReallyVisible() then self:clearStencilRect(); return end
         local frame = math.floor(now()/30)%60+1
@@ -1189,7 +1233,7 @@ function C.install()
         self:clearStencilRect()
     end
     function ISPostDeathUI:onRespawn()
-        if not self.lifeProfilesUI then return C.native.onRespawn(self) end
+        if not self.lifeProfilesUI or C.canVanillaRespawn(self) then return C.native.onRespawn(self) end
         C.select(self)
     end
     function ISPostDeathUI:onExit()
@@ -1211,7 +1255,7 @@ function C.install()
 end
 
 function C.onDeath(pl)
-    if not pl or not pl:isLocalPlayer() or not R.isShouldReincarnate() then return end
+    if not pl or not pl:isLocalPlayer() or not isClient() or not R.isShouldReincarnate() then return end
     local s = state(pl:getPlayerNum())
     C.closeDeleteModal(pl:getPlayerNum())
     s.deleteRequest,s.deleteRevision=nil,nil
@@ -1234,7 +1278,7 @@ function C.onDeath(pl)
 end
 
 function C.onCreate(index,pl)
-    if not pl or not pl:isLocalPlayer() or not R.isShouldReincarnate() then return end
+    if not pl or not pl:isLocalPlayer() or not isClient() or not R.isShouldReincarnate() then return end
     local s = state(index)
     C.closeDeleteModal(index)
     if s.deleteRequest then s.deleteRequest=nil;s.inflight=nil end
@@ -1249,6 +1293,7 @@ function C.onServerCommand(module,command,args)
     if module~=C.module or type(args)~="table" then return end
     local index = tonumber(args.playerIndex) or 0
     local s = state(index)
+    if command=="capability" then C.applyCapability(args);return end
     if command=="profiles" then
         if s.profiles and tonumber(args.revision) and tonumber(s.profiles.revision) and args.revision<s.profiles.revision then return end
         if s.deleteRevision and (not tonumber(args.revision) or args.revision<s.deleteRevision) then return end
@@ -1392,6 +1437,7 @@ function C.onServerCommand(module,command,args)
                 or (s.transaction and (args.requestId==s.transaction.transactionId or args.requestId==s.transaction.requestId))
             if not matches then return end
         end
+        if R.serverProfiles==false then s.cancelRequest=nil end
         if s.cancelRequest then
             s.transaction=s.cancelRequest.transaction;s.transactionRevision=s.cancelRequest.revision
             s.cancelRequest=nil
@@ -1403,6 +1449,7 @@ function C.onServerCommand(module,command,args)
 end
 
 function C.onTick()
+    if isClient() and not R.isShouldReincarnate() then return end
     for index,s in pairs(C.states) do
         local pl=localPlayer(index)
         C.sampleAmbitions(pl)

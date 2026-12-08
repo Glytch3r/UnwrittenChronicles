@@ -226,7 +226,7 @@ option UnwrittenChroniclesZ.TagHandlerVisibilityDistance
 
 option UnwrittenChroniclesZ.isShouldReincarnate
 {
-    type = boolean, default = true,
+    type = boolean, default = false,
     page = UnwrittenChroniclesZ, translation = UnwrittenChroniclesZ_isShouldReincarnate,
 }
 option UnwrittenChroniclesZ.reloginDelayMins

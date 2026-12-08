@@ -1,6 +1,8 @@
 require "ISUI/ISCollapsableWindow"
 require "ISUI/ISButton"
 require "ISUI/ISPanel"
+require "ISUI/ISTickBox"
+require "ISUI/ISLabel"
 
 UnwrittenChroniclesAdminHub = UnwrittenChroniclesAdminHub or {}
 
@@ -141,7 +143,60 @@ end
 
 function UnwrittenChroniclesAdminHub.getSize()
     local rows = math.ceil(#UnwrittenChroniclesAdminHub.getEntries() / 2)
-    return 560, rows * 36 + 74
+    return 560, rows * 36 + 74 + 86
+end
+
+function UnwrittenChroniclesAdminHub.Panel:onGlobalPowerChanged(option, enabled)
+    local brand = UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.Brand
+    if not brand or not brand.setGlobalPower then return end
+    local ok, err = brand.setGlobalPower(enabled == true)
+    if not ok then
+        self:setStatus("Global power: " .. tostring(err or "failed"))
+        if self.globalPower then self.globalPower.selected[1] = not (enabled == true) end
+        return
+    end
+    self:setStatus(enabled and "Global power: ON" or "Global power: OFF")
+end
+
+function UnwrittenChroniclesAdminHub.Panel:onGlobalWaterChanged(option, enabled)
+    local brand = UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.Brand
+    if not brand or not brand.setGlobalWater then return end
+    local ok, err = brand.setGlobalWater(enabled == true)
+    if not ok then
+        self:setStatus("Global water: " .. tostring(err or "failed"))
+        if self.globalWater then self.globalWater.selected[1] = not (enabled == true) end
+        return
+    end
+    self:setStatus(enabled and "Global water: ON" or "Global water: OFF")
+end
+
+function UnwrittenChroniclesAdminHub.Panel:setStatus(text)
+    if not self.statusLabel then return end
+    self.statusLabel:setName(tostring(text or ""))
+end
+
+function UnwrittenChroniclesAdminHub.Panel:addGlobalSwitches(topY)
+    local brand = UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.Brand
+    if not brand then return end
+    local y = topY
+    self.globalPower = ISTickBox:new(12, y, self.width - 24, 22, "", self, UnwrittenChroniclesAdminHub.Panel.onGlobalPowerChanged)
+    self.globalPower:initialise()
+    self.globalPower:instantiate()
+    self.globalPower:addOption("Global Power On/Off")
+    self.globalPower.selected[1] = brand.getGlobalPower and brand.getGlobalPower() == 2147483647
+    self:addChild(self.globalPower)
+    y = y + 26
+    self.globalWater = ISTickBox:new(12, y, self.width - 24, 22, "", self, UnwrittenChroniclesAdminHub.Panel.onGlobalWaterChanged)
+    self.globalWater:initialise()
+    self.globalWater:instantiate()
+    self.globalWater:addOption("Global Water On/Off")
+    self.globalWater.selected[1] = brand.getGlobalWater and brand.getGlobalWater() == 2147483647
+    self:addChild(self.globalWater)
+    y = y + 26
+    self.statusLabel = ISLabel:new(12, y, 18, "", 1, 1, 1, 1, UIFont.Small, true)
+    self.statusLabel:initialise()
+    self.statusLabel:instantiate()
+    self:addChild(self.statusLabel)
 end
 
 function UnwrittenChroniclesAdminHub.runEntry(entry)
@@ -173,6 +228,9 @@ function UnwrittenChroniclesAdminHub.Panel:createChildren()
         if UnwrittenChroniclesEconomy and UnwrittenChroniclesEconomy.styleButton then UnwrittenChroniclesEconomy.styleButton(button) end
         self:addChild(button)
     end
+
+    local rows = math.ceil(#entries / columns)
+    self:addGlobalSwitches(top + rows * (rowH + rowGap) + 6)
 end
 
 function UnwrittenChroniclesAdminHub.Panel:onEntry(button)

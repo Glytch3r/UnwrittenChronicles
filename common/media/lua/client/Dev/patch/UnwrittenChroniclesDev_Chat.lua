@@ -195,7 +195,7 @@ function UnwrittenChroniclesDev.Chat.onCommandEntered(self)
     end
     if UnwrittenChroniclesDev.Chat.isHandledCommand(command) then
         UnwrittenChroniclesDev.chatCmd(command)
-        UnwrittenChroniclesDev.hook.ISChat_logChatCommand(chat, command)
+        chat:logChatCommand(command)
         chat:unfocus()
         doKeyPress(false)
         chat.timerTextEntry = 20
@@ -203,7 +203,7 @@ function UnwrittenChroniclesDev.Chat.onCommandEntered(self)
     end
     if UnwrittenChroniclesDev.serverMsgCmd(command) then
         self:unfocus()
-        UnwrittenChroniclesDev.hook.ISChat_logChatCommand(self, command)
+        self:logChatCommand(command)
         doKeyPress(false)
         self.timerTextEntry = 20
         return

@@ -98,6 +98,7 @@ function UnwrittenChroniclesRestore.Sentinel.onClientCommand(module, command, pl
     elseif command == "unAliveSelf" and pl and pl:isAlive() then
         local logStr = tostring(pl:getUsername()) .. " requested /die at " .. tostring(pl:getX()) .. "," .. tostring(pl:getY()) .. "," .. tostring(pl:getZ()) .. " [" .. os.date("%Y-%m-%d %H:%M:%S") .. "]"
         unAliveSelfLog(pl, logStr)
+        if pl:isGodMod() then pl:setGodMod(false) end
         pl:getBodyDamage():ReduceGeneralHealth(110)
     end
 end

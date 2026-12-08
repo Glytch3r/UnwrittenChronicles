@@ -288,32 +288,6 @@ function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:onWorldZoneVisualsChanged(
     end
 end
 
-function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:onGlobalPowerChanged(option, enabled)
-    local pl = self.player or getPlayer()
-    local brand = UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.Brand
-    if not pl or not brand or not brand.setGlobalPower then return end
-    local ok, err = brand.setGlobalPower(enabled == true)
-    if not ok then
-        self:setStatus("Global power: " .. tostring(err or "failed"))
-        if self.globalPower then self.globalPower.selected[1] = not (enabled == true) end
-        return
-    end
-    self:setStatus(enabled and "Global power: ON" or "Global power: OFF")
-end
-
-function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:onGlobalWaterChanged(option, enabled)
-    local pl = self.player or getPlayer()
-    local brand = UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.Brand
-    if not pl or not brand or not brand.setGlobalWater then return end
-    local ok, err = brand.setGlobalWater(enabled == true)
-    if not ok then
-        self:setStatus("Global water: " .. tostring(err or "failed"))
-        if self.globalWater then self.globalWater.selected[1] = not (enabled == true) end
-        return
-    end
-    self:setStatus(enabled and "Global water: ON" or "Global water: OFF")
-end
-
 function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:setStatus(text)
     if not self.statusLabel then return end
     self.statusLabel:setName(tostring(text or ""))
@@ -459,21 +433,8 @@ function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:createChildren()
         self.worldZoneVisuals:addOption("Show World Zone Visuals")
         self.worldZoneVisuals.selected[1] = UnwrittenChroniclesDev.Zones.Visualization.isEnabledForPlayer(self.player)
         self:addChild(self.worldZoneVisuals)
-        local brand = UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.Brand
-        self.globalPower = ISTickBox:new(12, 372, self.width - 24, 22, "", self, UnwrittenChroniclesDev.ZoneHUD.SettingsPanel.onGlobalPowerChanged)
-        self.globalPower:initialise()
-        self.globalPower:instantiate()
-        self.globalPower:addOption("Global Power On/Off")
-        self.globalPower.selected[1] = brand and brand.getGlobalPower and brand.getGlobalPower() == 2147483647
-        self:addChild(self.globalPower)
-        self.globalWater = ISTickBox:new(12, 398, self.width - 24, 22, "", self, UnwrittenChroniclesDev.ZoneHUD.SettingsPanel.onGlobalWaterChanged)
-        self.globalWater:initialise()
-        self.globalWater:instantiate()
-        self.globalWater:addOption("Global Water On/Off")
-        self.globalWater.selected[1] = brand and brand.getGlobalWater and brand.getGlobalWater() == 2147483647
-        self:addChild(self.globalWater)
     end
-    self.statusLabel = ISLabel:new(12, 412, self.width - 24, 18, "", 1, 1, 1, 1, UIFont.Small, true)
+    self.statusLabel = ISLabel:new(12, 412, 18, "", 1, 1, 1, 1, UIFont.Small, true)
     self.statusLabel:initialise()
     self.statusLabel:instantiate()
     self:addChild(self.statusLabel)

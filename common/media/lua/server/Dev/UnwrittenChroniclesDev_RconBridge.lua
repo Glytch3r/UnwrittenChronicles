@@ -175,7 +175,7 @@ function R.poll()
         return
     end
     if trim(req.token) ~= token then
-        log("UnwrittenChroniclesRcon: rejected request with bad token")
+        print("UnwrittenChroniclesRcon: rejected request with bad token")
         writeFile(R.respFile, "seq=" .. seq .. "\nstatus=error\nresult=bad token\n")
         writeFile(R.reqFile, "")
         return
@@ -188,16 +188,16 @@ end
 
 function R.onTick()
     local ok, err = pcall(R.poll)
-    if not ok then log("UnwrittenChroniclesRcon poll error: " .. tostring(err)) end
+    if not ok then print("UnwrittenChroniclesRcon poll error: " .. tostring(err)) end
 end
 
 function R.onServerStart()
     R.token = nil
     R.loadToken(true)
     if R.token == "" then
-        log("UnwrittenChroniclesRcon: bridge inactive, create " .. R.tokenFile .. " in the server Zomboid/Lua dir to enable")
+        print("UnwrittenChroniclesRcon: bridge inactive, create " .. R.tokenFile .. " in the server Zomboid/Lua dir to enable")
     else
-        log("UnwrittenChroniclesRcon: bridge armed")
+        print("UnwrittenChroniclesRcon: bridge armed")
     end
 end
 
@@ -207,7 +207,7 @@ function R.onClientCommand(module, command, player, args)
     if not UnwrittenChroniclesRestore.isAdm(player) then return end
     args = args or {}
     local reply = R.dispatch(string.lower(trim(args.cmd)), { user = args.user, args = args.args, requester = player })
-    log("UnwrittenChroniclesRcon: admin " .. tostring(player and player:getUsername()) .. " ran " .. tostring(args.cmd) .. " -> " .. reply.status .. ": " .. reply.result)
+    print("UnwrittenChroniclesRcon: admin " .. tostring(player and player:getUsername()) .. " ran " .. tostring(args.cmd) .. " -> " .. reply.status .. ": " .. reply.result)
 end
 
 Events.OnServerStarted.Remove(R.onServerStart)

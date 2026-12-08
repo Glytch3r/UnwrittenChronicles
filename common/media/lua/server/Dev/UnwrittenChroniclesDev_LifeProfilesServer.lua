@@ -1200,5 +1200,7 @@ Events.OnNewGame.Remove(S.onNewGame)
 Events.OnNewGame.Add(S.onNewGame)
 Events.OnInitGlobalModData.Remove(S.onInit)
 Events.OnInitGlobalModData.Add(S.onInit)
+Events.OnCreatePlayer.Remove(function(_, pl) R.sendCapability(pl) end)
+Events.OnCreatePlayer.Add(function(_, pl) R.sendCapability(pl) end)
 require "Dev/UnwrittenChroniclesDev_LifeLoginServer"
 return S
