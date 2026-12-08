@@ -146,6 +146,44 @@ function UnwrittenChroniclesAdminHub.getSize()
     return 560, rows * 36 + 74 + 86
 end
 
+function UnwrittenChroniclesAdminHub.runEntry(entry)
+    if not entry or not entry.open then return end
+    entry.open()
+end
+
+UnwrittenChroniclesAdminHub.Panel = ISCollapsableWindow:derive("UnwrittenChroniclesAdminHub.Panel")
+
+function UnwrittenChroniclesAdminHub.Panel:createChildren()
+    ISCollapsableWindow.createChildren(self)
+
+    local entries = UnwrittenChroniclesAdminHub.getEntries()
+    local top = self:titleBarHeight() + 10
+    local gap = 8
+    local rowH = 28
+    local rowGap = 6
+    local columns = 2
+    local contentW = self.width - 24
+    local colW = math.floor((contentW - gap * (columns - 1)) / columns)
+
+    for index, entry in ipairs(entries) do
+        local col = (index - 1) % columns
+        local row = math.floor((index - 1) / columns)
+        local button = ISButton:new(12 + col * (colW + gap), top + row * (rowH + rowGap), colW, rowH, entry.label, self, UnwrittenChroniclesAdminHub.Panel.onEntry)
+        button.hubEntry = entry
+        button:initialise()
+        button:instantiate()
+        if UnwrittenChroniclesEconomy and UnwrittenChroniclesEconomy.styleButton then UnwrittenChroniclesEconomy.styleButton(button) end
+        self:addChild(button)
+    end
+
+    local rows = math.ceil(#entries / columns)
+    self:addGlobalSwitches(top + rows * (rowH + rowGap) + 6)
+end
+
+function UnwrittenChroniclesAdminHub.Panel:onEntry(button)
+    UnwrittenChroniclesAdminHub.runEntry(button and button.hubEntry)
+end
+
 function UnwrittenChroniclesAdminHub.Panel:onGlobalPowerChanged(option, enabled)
     local brand = UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.Brand
     if not brand or not brand.setGlobalPower then return end
@@ -197,44 +235,6 @@ function UnwrittenChroniclesAdminHub.Panel:addGlobalSwitches(topY)
     self.statusLabel:initialise()
     self.statusLabel:instantiate()
     self:addChild(self.statusLabel)
-end
-
-function UnwrittenChroniclesAdminHub.runEntry(entry)
-    if not entry or not entry.open then return end
-    entry.open()
-end
-
-UnwrittenChroniclesAdminHub.Panel = ISCollapsableWindow:derive("UnwrittenChroniclesAdminHub.Panel")
-
-function UnwrittenChroniclesAdminHub.Panel:createChildren()
-    ISCollapsableWindow.createChildren(self)
-
-    local entries = UnwrittenChroniclesAdminHub.getEntries()
-    local top = self:titleBarHeight() + 10
-    local gap = 8
-    local rowH = 28
-    local rowGap = 6
-    local columns = 2
-    local contentW = self.width - 24
-    local colW = math.floor((contentW - gap * (columns - 1)) / columns)
-
-    for index, entry in ipairs(entries) do
-        local col = (index - 1) % columns
-        local row = math.floor((index - 1) / columns)
-        local button = ISButton:new(12 + col * (colW + gap), top + row * (rowH + rowGap), colW, rowH, entry.label, self, UnwrittenChroniclesAdminHub.Panel.onEntry)
-        button.hubEntry = entry
-        button:initialise()
-        button:instantiate()
-        if UnwrittenChroniclesEconomy and UnwrittenChroniclesEconomy.styleButton then UnwrittenChroniclesEconomy.styleButton(button) end
-        self:addChild(button)
-    end
-
-    local rows = math.ceil(#entries / columns)
-    self:addGlobalSwitches(top + rows * (rowH + rowGap) + 6)
-end
-
-function UnwrittenChroniclesAdminHub.Panel:onEntry(button)
-    UnwrittenChroniclesAdminHub.runEntry(button and button.hubEntry)
 end
 
 function UnwrittenChroniclesAdminHub.Panel:close()
