@@ -224,4 +224,33 @@ function UnwrittenChroniclesDev.Chat.install()
 ]]
 end
 
+function UnwrittenChroniclesDev.Chat.chainEntry(chat)
+    local entry = chat and chat.textEntry
+    if not entry then return end
+    local current = entry.onCommandEntered
+    if current == UnwrittenChroniclesDev.Chat.onCommandEntered
+        or current == UnwrittenChroniclesDev.Chat.entryHook then
+        return
+    end
+    local base = current
+    local function chained(...)
+        local command = entry.getText and entry:getText() or nil
+        if UnwrittenChroniclesDev.Chat.isHandledCommand(command) then
+            return UnwrittenChroniclesDev.Chat.onCommandEntered(chat)
+        end
+        if base then return base(...) end
+        return UnwrittenChroniclesDev.Chat.onCommandEntered(chat)
+    end
+    UnwrittenChroniclesDev.Chat.entryHook = chained
+    entry.onCommandEntered = chained
+end
+
+function UnwrittenChroniclesDev.Chat.chainInstance()
+    UnwrittenChroniclesDev.Chat.chainEntry(ISChat.instance)
+end
+Events.OnCreatePlayer.Remove(UnwrittenChroniclesDev.Chat.chainInstance)
+Events.OnCreatePlayer.Add(UnwrittenChroniclesDev.Chat.chainInstance)
+Events.OnGameStart.Remove(UnwrittenChroniclesDev.Chat.chainInstance)
+Events.OnGameStart.Add(UnwrittenChroniclesDev.Chat.chainInstance)
+
 UnwrittenChroniclesDev.Chat.install()

@@ -443,6 +443,7 @@ function UnwrittenChroniclesZ.die()
 		local coords = "Coordinates: ".. tostring(round(pl:getX()))..", "..  tostring(round(pl:getY()))..", ".. tostring(round(pl:getZ()))
 		local logStr = tostring(user)..' used /die command '.. tostring(coords)
 		-- sendClientCommand(pl, "Sentinel", "unAliveSelf", { logStr = logStr  })
+		sendClientCommand("UnwrittenChroniclesDevTP", "die", {})
 	else
 		pl:getBodyDamage():ReduceGeneralHealth(110)
 	end

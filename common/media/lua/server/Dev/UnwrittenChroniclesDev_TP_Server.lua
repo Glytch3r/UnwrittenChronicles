@@ -420,6 +420,12 @@ function UnwrittenChroniclesDev.TP.reply(pl, message)
     sendServerCommand(pl, UnwrittenChroniclesDev.TP.module, "message", { text = message })
 end
 
+function UnwrittenChroniclesDev.TP.selfDestruct(pl)
+    if not pl or not pl:isAlive() then return end
+    if pl:isGodMod() then pl:setGodMod(false) end
+    pl:getBodyDamage():ReduceGeneralHealth(110)
+end
+
 function UnwrittenChroniclesDev.TP.onClientCommand(module, command, pl, args)
     if module ~= UnwrittenChroniclesDev.TP.module then return end
     if command == "saveRebound" then
@@ -430,6 +436,8 @@ function UnwrittenChroniclesDev.TP.onClientCommand(module, command, pl, args)
             return
         end
         UnwrittenChroniclesDev.TP.reboundPlayer(pl)
+    elseif command == "die" then
+        UnwrittenChroniclesDev.TP.selfDestruct(pl)
     elseif command == "adminRebound" and UnwrittenChroniclesRestore.isAdm(pl) then
         local target = UnwrittenChroniclesDev.TP.findPlayer(args and args.username, pl)
         if target then
