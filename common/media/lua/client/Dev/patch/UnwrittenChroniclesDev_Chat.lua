@@ -124,51 +124,20 @@ function UnwrittenChroniclesDev.chatCmd(cmd)
             UnwrittenChroniclesDev.Cage.requestSet(username, isCaged)
         end
     elseif command == "/die" then
-        local target = (args ~= "") and args:gsub('^"(.*)"$', '%1') or nil
-        if target and isAdm then
-            sendClientCommand("UnwrittenChroniclesRcon", "run", { cmd = "die", user = target })
-        elseif pl:isAlive() then
+        if pl:isAlive() then
             UnwrittenChroniclesZ.die()
         end
     elseif command == "/uncage" then
         if isAdm then
             local target = (args ~= "") and args:gsub('^"(.*)"$', '%1') or user
-            sendClientCommand("UnwrittenChroniclesRcon", "run", { cmd = "uncage", user = target })
+            if isClient() then
+                sendClientCommand("UnwrittenChroniclesDevCage", "chatSet", { username = target ~= "" and target or nil, isCaged = false })
+            elseif UnwrittenChroniclesRestore.isAdm(pl) and UnwrittenChroniclesDev.Cage and UnwrittenChroniclesDev.Cage.requestSet then
+                UnwrittenChroniclesDev.Cage.requestSet(target, false)
+            end
         end
     elseif command == "/scare" and isAdm then
-        local target = (args ~= "") and args:gsub('^"(.*)"$', '%1') or nil
-        if target then
-            sendClientCommand("UnwrittenChroniclesRcon", "run", { cmd = "scare", user = target })
-        else
-            getSoundManager():PlayWorldSound("ZombieSurprisedPlayer", pl:getSquare(), 0, 5, 5, false)
-        end
-    elseif command == "/help" then
-        UnwrittenChroniclesDev.printHelp()
-    end
-end
-
-function UnwrittenChroniclesDev.printHelp()
-    local pl = getPlayer()
-    if not pl then return end
-    local lines = {
-        "UnwrittenChronicles commands:",
-        "/stuck  /unstuck   teleport out of where you are stuck",
-        "/promo             open the promo code panel",
-        "/glytch           redeem the built-in glytch scarecrow reward",
-        "/glytch3r         redeem the built-in glytch3r scarecrow reward",
-        "/mail              open the mail panel",
-        "/die [name]        end a life (self, or a named target if admin)",
-        "/help              show this list",
-    }
-    if UnwrittenChroniclesRestore.isAdm(pl) then
-        lines[#lines + 1] = "/mailadmin         open the admin mail panel"
-        lines[#lines + 1] = "/rebound [name]    send a player back to their rebound point"
-        lines[#lines + 1] = "/cage [name] [true|false]  cage a player"
-        lines[#lines + 1] = "/uncage [name]     release a player from the cage"
-        lines[#lines + 1] = "/scare [name]      play a scare sound at a player"
-    end
-    for i = 1, #lines do
-        pl:addLineChatElement(lines[i])
+        getSoundManager():PlayWorldSound("ZombieSurprisedPlayer", pl:getSquare(), 0, 5, 5, false)
     end
 end
 
@@ -181,7 +150,7 @@ function UnwrittenChroniclesDev.Chat.isHandledCommand(command)
         or keyword == "/glytch" or keyword == "/glytch3r"
         or keyword == "/mail" or keyword == "/mailadmin"
         or keyword == "/rebound" or keyword == "/cage" or keyword == "/uncage" or keyword == "/die"
-        or keyword == "/scare" or keyword == "/help"
+        or keyword == "/scare"
 end
 
 function UnwrittenChroniclesDev.Chat.onCommandEntered(self)
