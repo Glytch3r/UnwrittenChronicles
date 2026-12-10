@@ -7516,6 +7516,34 @@ function UnwrittenChroniclesEconomy.getHudFont(s)
     return UIFont.Small
 end
 
+function UnwrittenChroniclesEconomy.getHudSettings()
+    local pl = getPlayer()
+    if pl and UnwrittenChroniclesDev and UnwrittenChroniclesDev.ZoneHUD and UnwrittenChroniclesDev.ZoneHUD.getSettings then
+        return UnwrittenChroniclesDev.ZoneHUD.getSettings(pl)
+    end
+    return nil
+end
+
+function UnwrittenChroniclesEconomy.resolveHUDPos(width, height)
+    local screenW = getCore():getScreenWidth()
+    local screenH = getCore():getScreenHeight()
+    local settings = UnwrittenChroniclesEconomy.getHudSettings()
+    if settings and settings.economyManual then
+        local x = math.floor(tonumber(settings.economyX) or (screenW - width - 20))
+        local y = math.floor(tonumber(settings.economyY) or 80)
+        x = math.min(math.max(0, x), math.max(0, screenW - width))
+        y = math.min(math.max(0, y), math.max(0, screenH - height))
+        return x, y
+    end
+    local clock = UIManager.getClock and UIManager.getClock() or nil
+    return UnwrittenChroniclesEconomy.getHUDPosition(
+        screenW, width, height,
+        clock and clock:isVisible() and clock:getX() or nil,
+        clock and clock:isVisible() and clock:getY() or nil,
+        screenH
+    )
+end
+
 function UnwrittenChroniclesEconomy.HUD:new(x, y)
     local obj = ISPanel.new(self, x, y, UnwrittenChroniclesEconomy.hudFullWidth, 46)
     local theme = UnwrittenChroniclesEconomy.Theme
@@ -7598,15 +7626,7 @@ end
 function UnwrittenChroniclesEconomy.HUD:prerender()
     local s = UnwrittenChroniclesEconomy.getHudScale()
     if s ~= self.hudScale then self:applyScale(s) end
-    local clock = UIManager.getClock and UIManager.getClock() or nil
-    local x, y = UnwrittenChroniclesEconomy.getHUDPosition(
-        getCore():getScreenWidth(),
-        self.width,
-        self.height,
-        clock and clock:isVisible() and clock:getX() or nil,
-        clock and clock:isVisible() and clock:getY() or nil,
-        getCore():getScreenHeight()
-    )
+    local x, y = UnwrittenChroniclesEconomy.resolveHUDPos(self.width, self.height)
     if self.x ~= x then self:setX(x) end
     if self.y ~= y then self:setY(y) end
     ISPanel.prerender(self)
@@ -7625,15 +7645,7 @@ end
 function UnwrittenChroniclesEconomy.createHUD()
     if not UnwrittenChroniclesEconomy.isEnabled() then return end
     if UnwrittenChroniclesEconomy.hud then return end
-    local clock = UIManager.getClock and UIManager.getClock() or nil
-    local x, y = UnwrittenChroniclesEconomy.getHUDPosition(
-        getCore():getScreenWidth(),
-        UnwrittenChroniclesEconomy.hudFullWidth,
-        46,
-        clock and clock:isVisible() and clock:getX() or nil,
-        clock and clock:isVisible() and clock:getY() or nil,
-        getCore():getScreenHeight()
-    )
+    local x, y = UnwrittenChroniclesEconomy.resolveHUDPos(UnwrittenChroniclesEconomy.hudFullWidth, 46)
     UnwrittenChroniclesEconomy.hud = UnwrittenChroniclesEconomy.HUD:new(x, y)
     UnwrittenChroniclesEconomy.hud:initialise()
     UnwrittenChroniclesEconomy.hud:addToUIManager()

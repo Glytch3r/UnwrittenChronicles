@@ -65,6 +65,9 @@ function UnwrittenChroniclesDev.ZoneHUD.getSettings(pl)
     if settings.hpVisible == nil then settings.hpVisible = true end
     if settings.economyVisible == nil then settings.economyVisible = true end
     if settings.economyHudSize == nil then settings.economyHudSize = "Clock" end
+    if settings.economyManual == nil then settings.economyManual = false end
+    settings.economyX = tonumber(settings.economyX) or 0
+    settings.economyY = tonumber(settings.economyY) or 0
     if settings.worldZoneVisuals == nil then settings.worldZoneVisuals = true end
     modData.HUDSettings = settings
     modData.UnwrittenChroniclesZHUDSettings = settings
@@ -208,7 +211,7 @@ end
 UnwrittenChroniclesDev.ZoneHUD.SettingsPanel = ISPanel:derive("UnwrittenChroniclesDev.ZoneHUD.SettingsPanel")
 
 function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:new(pl)
-    local width, height = 360, 470
+    local width, height = 360, 560
     local panel = ISPanel:new((getCore():getScreenWidth() - width) / 2, (getCore():getScreenHeight() - height) / 2, width, height)
     setmetatable(panel, self)
     self.__index = self
@@ -249,6 +252,34 @@ end
 
 function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:onHPYChanged(value)
     self:updatePosition("hpY", value)
+end
+
+function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:ensureEconomyManual(settings)
+    if settings.economyManual then return end
+    local hud = UnwrittenChroniclesEconomy and UnwrittenChroniclesEconomy.hud
+    if hud then
+        settings.economyX = hud:getX()
+        settings.economyY = hud:getY()
+    elseif UnwrittenChroniclesEconomy and UnwrittenChroniclesEconomy.resolveHUDPos then
+        settings.economyX, settings.economyY = UnwrittenChroniclesEconomy.resolveHUDPos(UnwrittenChroniclesEconomy.hudFullWidth, 46)
+    end
+    settings.economyManual = true
+end
+
+function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:onEconomyXChanged(value)
+    local settings = UnwrittenChroniclesDev.ZoneHUD.getSettings(self.player)
+    self:ensureEconomyManual(settings)
+    settings.economyX = math.floor(value)
+    UnwrittenChroniclesDev.ZoneHUD.saveSettings(self.player, settings)
+    if self.economyXValue then self.economyXValue:setName("Money X: " .. tostring(settings.economyX)) end
+end
+
+function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:onEconomyYChanged(value)
+    local settings = UnwrittenChroniclesDev.ZoneHUD.getSettings(self.player)
+    self:ensureEconomyManual(settings)
+    settings.economyY = math.floor(value)
+    UnwrittenChroniclesDev.ZoneHUD.saveSettings(self.player, settings)
+    if self.economyYValue then self.economyYValue:setName("Money Y: " .. tostring(settings.economyY)) end
 end
 
 function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:onFontSizeChanged(combo)
@@ -300,6 +331,7 @@ function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:onReset()
     settings.economyVisible = true
     settings.economyCollapsed = false
     settings.economyHudSize = "Clock"
+    settings.economyManual = false
     settings.worldZoneVisuals = true
     UnwrittenChroniclesDev.ZoneHUD.saveSettings(self.player, settings)
     if UnwrittenChroniclesEconomy and UnwrittenChroniclesEconomy.hud then UnwrittenChroniclesEconomy.hud:setVisible(true) end
@@ -320,6 +352,14 @@ function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:onReset()
     self.hpVisible.selected[1] = true
     if self.economyVisible then self.economyVisible.selected[1] = true end
     if self.economyHudSize then self.economyHudSize:setSelectedData("Clock") end
+    if self.economyXSlider and self.economyYSlider then
+        local ex, ey = UnwrittenChroniclesEconomy.resolveHUDPos(UnwrittenChroniclesEconomy.hudFullWidth, 46)
+        settings.economyX, settings.economyY = ex, ey
+        self.economyXSlider:setCurrentValue(ex, true)
+        self.economyYSlider:setCurrentValue(ey, true)
+        if self.economyXValue then self.economyXValue:setName("Money X: " .. tostring(ex)) end
+        if self.economyYValue then self.economyYValue:setName("Money Y: " .. tostring(ey)) end
+    end
     if self.worldZoneVisuals then self.worldZoneVisuals.selected[1] = true end
 end
 
@@ -425,24 +465,52 @@ function UnwrittenChroniclesDev.ZoneHUD.SettingsPanel:createChildren()
         self.economyHudSize:addOptionWithData("Extra Large", "Extra Large")
         self.economyHudSize:setSelectedData(settings.economyHudSize)
         self:addChild(self.economyHudSize)
+        local ex, ey
+        if settings.economyManual then
+            ex, ey = settings.economyX, settings.economyY
+        elseif UnwrittenChroniclesEconomy and UnwrittenChroniclesEconomy.resolveHUDPos then
+            ex, ey = UnwrittenChroniclesEconomy.resolveHUDPos(UnwrittenChroniclesEconomy.hudFullWidth, 46)
+        else
+            ex, ey = settings.economyX, settings.economyY
+        end
+        self.economyXValue = ISLabel:new(12, 348, 20, "Money X: " .. tostring(ex), 1, 1, 1, 1, UIFont.Small, true)
+        self.economyXValue:initialise()
+        self.economyXValue:instantiate()
+        self:addChild(self.economyXValue)
+        self.economyXSlider = ISSliderPanel:new(80, 343, self.width - 92, 20, self, UnwrittenChroniclesDev.ZoneHUD.SettingsPanel.onEconomyXChanged)
+        self.economyXSlider:initialise()
+        self.economyXSlider:instantiate()
+        self.economyXSlider:setValues(0, maxX, 1, 25, true)
+        self.economyXSlider:setCurrentValue(ex, true)
+        self:addChild(self.economyXSlider)
+        self.economyYValue = ISLabel:new(12, 388, 20, "Money Y: " .. tostring(ey), 1, 1, 1, 1, UIFont.Small, true)
+        self.economyYValue:initialise()
+        self.economyYValue:instantiate()
+        self:addChild(self.economyYValue)
+        self.economyYSlider = ISSliderPanel:new(80, 383, self.width - 92, 20, self, UnwrittenChroniclesDev.ZoneHUD.SettingsPanel.onEconomyYChanged)
+        self.economyYSlider:initialise()
+        self.economyYSlider:instantiate()
+        self.economyYSlider:setValues(0, maxY, 1, 25, true)
+        self.economyYSlider:setCurrentValue(ey, true)
+        self:addChild(self.economyYSlider)
     end
     if UnwrittenChroniclesRestore.isAdm(self.player) then
-        self.worldZoneVisuals = ISTickBox:new(12, 345, self.width - 24, 22, "", self, UnwrittenChroniclesDev.ZoneHUD.SettingsPanel.onWorldZoneVisualsChanged)
+        self.worldZoneVisuals = ISTickBox:new(12, 415, self.width - 24, 22, "", self, UnwrittenChroniclesDev.ZoneHUD.SettingsPanel.onWorldZoneVisualsChanged)
         self.worldZoneVisuals:initialise()
         self.worldZoneVisuals:instantiate()
         self.worldZoneVisuals:addOption("Show World Zone Visuals")
         self.worldZoneVisuals.selected[1] = UnwrittenChroniclesDev.Zones.Visualization.isEnabledForPlayer(self.player)
         self:addChild(self.worldZoneVisuals)
     end
-    self.statusLabel = ISLabel:new(12, 412, 18, "", 1, 1, 1, 1, UIFont.Small, true)
+    self.statusLabel = ISLabel:new(12, 482, 18, "", 1, 1, 1, 1, UIFont.Small, true)
     self.statusLabel:initialise()
     self.statusLabel:instantiate()
     self:addChild(self.statusLabel)
-    self.resetButton = ISButton:new(12, 430, 120, 26, "Reset", self, UnwrittenChroniclesDev.ZoneHUD.SettingsPanel.onReset)
+    self.resetButton = ISButton:new(12, 500, 120, 26, "Reset", self, UnwrittenChroniclesDev.ZoneHUD.SettingsPanel.onReset)
     self.resetButton:initialise()
     self.resetButton:instantiate()
     self:addChild(self.resetButton)
-    self.closeButton = ISButton:new(self.width - 132, 430, 120, 26, "Close", self, UnwrittenChroniclesDev.ZoneHUD.SettingsPanel.onClose)
+    self.closeButton = ISButton:new(self.width - 132, 500, 120, 26, "Close", self, UnwrittenChroniclesDev.ZoneHUD.SettingsPanel.onClose)
     self.closeButton:initialise()
     self.closeButton:instantiate()
     self:addChild(self.closeButton)

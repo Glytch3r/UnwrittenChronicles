@@ -770,6 +770,14 @@ function UnwrittenChroniclesDev.Context.context(plNum, context, worldobjects)
             "media/ui/UnwrittenChronicles/ZoneContextIcon.png"
         )
     end
+    if UnwrittenChroniclesAdminHub and UnwrittenChroniclesAdminHub.OpenPanel then
+        UnwrittenChroniclesDev.Context.addOption(
+            menu,
+            "Staff Hub",
+            UnwrittenChroniclesAdminHub.OpenPanel,
+            "media/ui/UnwrittenChronicles/ContextIcon.png"
+        )
+    end
     UnwrittenChroniclesDev.Context.addOption(
         menu,
         "See Drunk: " .. UnwrittenChroniclesDev.Context.onOrOff(UnwrittenChroniclesZ.seeDrunk),
