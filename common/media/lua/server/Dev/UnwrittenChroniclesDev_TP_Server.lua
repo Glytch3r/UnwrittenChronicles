@@ -438,6 +438,20 @@ function UnwrittenChroniclesDev.TP.onClientCommand(module, command, pl, args)
         UnwrittenChroniclesDev.TP.reboundPlayer(pl)
     elseif command == "die" then
         UnwrittenChroniclesDev.TP.selfDestruct(pl)
+    elseif command == "dieTarget" and UnwrittenChroniclesRestore.isAdm(pl) then
+        local target = UnwrittenChroniclesDev.TP.findPlayer(args and args.username, pl)
+        if target then
+            UnwrittenChroniclesDev.TP.selfDestruct(target)
+        else
+            UnwrittenChroniclesDev.TP.reply(pl, "Player not found.")
+        end
+    elseif command == "scare" and UnwrittenChroniclesRestore.isAdm(pl) then
+        local target = UnwrittenChroniclesDev.TP.findPlayer(args and args.username, pl)
+        if target then
+            getSoundManager():PlayWorldSound("ZombieSurprisedPlayer", target:getSquare(), 0, 5, 5, false)
+        else
+            UnwrittenChroniclesDev.TP.reply(pl, "Player not found.")
+        end
     elseif command == "adminRebound" and UnwrittenChroniclesRestore.isAdm(pl) then
         local target = UnwrittenChroniclesDev.TP.findPlayer(args and args.username, pl)
         if target then

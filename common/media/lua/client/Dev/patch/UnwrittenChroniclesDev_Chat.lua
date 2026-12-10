@@ -124,7 +124,15 @@ function UnwrittenChroniclesDev.chatCmd(cmd)
             UnwrittenChroniclesDev.Cage.requestSet(username, isCaged)
         end
     elseif command == "/die" then
-        if pl:isAlive() then
+        local target = (args ~= "") and args:gsub('^"(.*)"$', '%1') or nil
+        if target and isAdm then
+            if isClient() then
+                sendClientCommand("UnwrittenChroniclesDevTP", "dieTarget", { username = target })
+            else
+                local targ = getPlayerFromUsername(target)
+                if targ then UnwrittenChroniclesDev.TP.selfDestruct(targ) end
+            end
+        elseif pl:isAlive() then
             UnwrittenChroniclesZ.die()
         end
     elseif command == "/uncage" then
@@ -137,7 +145,12 @@ function UnwrittenChroniclesDev.chatCmd(cmd)
             end
         end
     elseif command == "/scare" and isAdm then
-        getSoundManager():PlayWorldSound("ZombieSurprisedPlayer", pl:getSquare(), 0, 5, 5, false)
+        local target = (args ~= "") and args:gsub('^"(.*)"$', '%1') or nil
+        if target and isClient() then
+            sendClientCommand("UnwrittenChroniclesDevTP", "scare", { username = target })
+        else
+            getSoundManager():PlayWorldSound("ZombieSurprisedPlayer", pl:getSquare(), 0, 5, 5, false)
+        end
     end
 end
 
