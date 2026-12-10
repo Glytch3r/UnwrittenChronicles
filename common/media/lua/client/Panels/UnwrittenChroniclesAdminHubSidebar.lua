@@ -67,12 +67,14 @@ local function addHubButton(sidebar)
 
     local clientButton = sidebar.clientBtn
     if not clientButton then
-        return
+        for _, child in pairs(sidebar:getChildren()) do
+            if child.Type == "ISButton" and child:getHeight() > 0 then clientButton = child end
+        end
     end
 
-    local buttonWidth = clientButton:getWidth()
-    local buttonHeight = clientButton:getHeight()
-    local button = ISButton:new(0, clientButton:getY(), buttonWidth, buttonHeight, "", sidebar, onHubButtonClick)
+    local buttonWidth = clientButton and clientButton:getWidth() or 32
+    local buttonHeight = clientButton and clientButton:getHeight() or 34
+    local button = ISButton:new(0, clientButton and clientButton:getY() or buttonHeight, buttonWidth, buttonHeight, "", sidebar, onHubButtonClick)
     button.unwrittenchroniclesHubIcon = getTexture(ICON_PATH)
     button.unwrittenchroniclesHubIconOn = getTexture(ICON_PATH_ON)
     button:setImage(button.unwrittenchroniclesHubIcon)
