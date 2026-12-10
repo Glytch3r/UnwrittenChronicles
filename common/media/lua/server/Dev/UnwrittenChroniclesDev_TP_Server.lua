@@ -81,19 +81,12 @@ end
 
 -- The paired Java bridge owns transfers while Steam is active. A no-Steam server
 -- runs without it, so the transfer falls back to this mod's own client-side move.
-function UnwrittenChroniclesDev.TP.nativeBridgeAvailable()
-    return type(UnwrittenChroniclesLifeBridge) == 'function'
-end
-
 function UnwrittenChroniclesDev.TP.useLuaTeleport()
-    return not UnwrittenChroniclesRestore.isSteamMode() and not UnwrittenChroniclesDev.TP.nativeBridgeAvailable()
+    return true
 end
 
 local function sendNative(pl, point)
-    if UnwrittenChroniclesDev.TP.useLuaTeleport() then return sendLua(pl, point) end
-    if not UnwrittenChroniclesDev.TP.nativeBridgeAvailable() then return false end
-    local ok, accepted = pcall(UnwrittenChroniclesLifeBridge, 'teleport', pl, point.x, point.y, point.z)
-    return ok and accepted == true
+    return sendLua(pl, point)
 end
 
 -- Only automatic recovery opts into redirection. Explicit authenticated admin

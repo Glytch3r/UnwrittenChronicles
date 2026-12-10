@@ -1,3 +1,4 @@
+--[[
 if not isClient() then return end
 
 UnwrittenChroniclesRestore = UnwrittenChroniclesRestore or {}
@@ -161,3 +162,4 @@ Events.OnCreatePlayer.Remove(Sentinel.onPlayerCreated)
 Events.OnCreatePlayer.Add(Sentinel.onPlayerCreated)
 Events.OnPlayerUpdate.Remove(Sentinel.handler)
 Events.OnPlayerUpdate.Add(Sentinel.handler)
+]]

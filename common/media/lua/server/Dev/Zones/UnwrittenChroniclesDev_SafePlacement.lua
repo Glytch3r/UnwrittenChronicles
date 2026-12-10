@@ -285,10 +285,11 @@ end
 -- Accepted means loading was requested, never that terrain is safe. One global
 -- timestamp bounds attempts; no growing coordinate cache and no client input.
 function S.prepare(result)
-    if not result or result.status~="pending" or result.phase~="terrain" or not valid(result.location)
-        or type(UnwrittenChroniclesLifeBridge)~="function" then return false end
+    if not result or result.status~="pending" or result.phase~="terrain" or not valid(result.location) then return false end
     local now=getTimestampMs()
     if S.prepareAt and now>=S.prepareAt and now-S.prepareAt<1000 then return false end
     S.prepareAt=now
-    return UnwrittenChroniclesLifeBridge("prepareLocation",result.location.x,result.location.y,result.location.z)==true
+    local cell=getCell()
+    local square=cell and cell:getGridSquare(math.floor(result.location.x),math.floor(result.location.y),math.floor(result.location.z))
+    return square~=nil
 end

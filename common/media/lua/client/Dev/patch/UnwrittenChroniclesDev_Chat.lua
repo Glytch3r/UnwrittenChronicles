@@ -216,10 +216,12 @@ function UnwrittenChroniclesDev.Chat.install()
     if ISChat.instance and ISChat.instance.textEntry then
         ISChat.instance.textEntry.onCommandEntered = ISChat.onCommandEntered
     end
+    --[[
     local sentinel = UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.Sentinel
     if sentinel and sentinel.installHooks then
         sentinel.installHooks()
     end
+]]
 end
 
 UnwrittenChroniclesDev.Chat.install()
