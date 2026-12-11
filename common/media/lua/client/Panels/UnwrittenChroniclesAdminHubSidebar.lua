@@ -27,6 +27,9 @@ local function getLastButtonBottom(sidebar, buttonWidth, button)
 end
 
 local function isHubVisible()
+    if UnwrittenChroniclesAdminHub.hasStaffAccess then
+        return UnwrittenChroniclesAdminHub.hasStaffAccess(getPlayer())
+    end
     return UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.isAdm and UnwrittenChroniclesRestore.isAdm(getPlayer()) or false
 end
 
@@ -39,7 +42,12 @@ local function updateHubButtonPosition(sidebar)
         button:setVisible(visible)
         sidebar:shrinkWrap()
     end
-    if not visible then return end
+    if not visible then
+        if UnwrittenChroniclesAdminHub.instance and UnwrittenChroniclesAdminHub.ClosePanel then
+            UnwrittenChroniclesAdminHub.ClosePanel()
+        end
+        return
+    end
 
     local on = UnwrittenChroniclesAdminHub.instance ~= nil
     if button.unwrittenchroniclesHubOn ~= on then
@@ -55,6 +63,9 @@ local function updateHubButtonPosition(sidebar)
 end
 
 local function onHubButtonClick(sidebar, button)
+    if UnwrittenChroniclesAdminHub.ensureInstalled then
+        UnwrittenChroniclesAdminHub.ensureInstalled()
+    end
     if UnwrittenChroniclesAdminHub.TogglePanel then
         UnwrittenChroniclesAdminHub.TogglePanel()
     end
@@ -108,6 +119,19 @@ if not UnwrittenChroniclesAdminHub.hook.ISEquippedItemPrerender then
 
     function ISEquippedItem:prerender()
         UnwrittenChroniclesAdminHub.hook.ISEquippedItemPrerender(self)
+        addHubButton(self)
         updateHubButtonPosition(self)
     end
+end
+
+function UnwrittenChroniclesAdminHub.refreshSidebarButton()
+    local sidebar = ISEquippedItem and ISEquippedItem.instance
+    if not sidebar then return end
+    addHubButton(sidebar)
+    updateHubButtonPosition(sidebar)
+end
+
+if Events and Events.OnRolesReceived then
+    Events.OnRolesReceived.Remove(UnwrittenChroniclesAdminHub.refreshSidebarButton)
+    Events.OnRolesReceived.Add(UnwrittenChroniclesAdminHub.refreshSidebarButton)
 end

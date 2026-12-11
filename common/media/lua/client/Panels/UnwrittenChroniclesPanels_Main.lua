@@ -17,8 +17,16 @@ local function isValidEntry(entry)
         and type(entry.create) == "function"
 end
 
+local function isEntryAllowed(entry)
+    if not entry.isAdmOnly then return true end
+    if type(entry.canOpen) == "function" then
+        return entry.canOpen() == true or (UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.isAdm and UnwrittenChroniclesRestore.isAdm() or false)
+    end
+    return UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.isAdm and UnwrittenChroniclesRestore.isAdm() or false
+end
+
 function UnwrittenChroniclesPanels.Open(entry, ...)
-    if entry.isAdmOnly and (not UnwrittenChroniclesRestore or not UnwrittenChroniclesRestore.isAdm or not UnwrittenChroniclesRestore.isAdm()) then
+    if not isEntryAllowed(entry) then
         return nil
     end
 

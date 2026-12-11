@@ -770,13 +770,20 @@ function UnwrittenChroniclesDev.Context.context(plNum, context, worldobjects)
             "media/ui/UnwrittenChronicles/ZoneContextIcon.png"
         )
     end
-    if UnwrittenChroniclesAdminHub and UnwrittenChroniclesAdminHub.OpenPanel then
-        UnwrittenChroniclesDev.Context.addOption(
-            menu,
-            "Staff Hub",
-            UnwrittenChroniclesAdminHub.OpenPanel,
-            "media/ui/UnwrittenChronicles/ContextIcon.png"
-        )
+    if UnwrittenChroniclesAdminHub then
+        if UnwrittenChroniclesAdminHub.ensureInstalled then UnwrittenChroniclesAdminHub.ensureInstalled() end
+        if UnwrittenChroniclesAdminHub.OpenPanel then
+            local staffHub = menu:addOptionOnTop(
+                "Staff Hub",
+                UnwrittenChroniclesAdminHub.OpenPanel,
+                UnwrittenChroniclesDev.Context.runOption,
+                menu,
+                pl
+            )
+            if staffHub then
+                staffHub.iconTexture = getTexture("media/ui/UnwrittenChronicles/ContextIcon.png")
+            end
+        end
     end
     UnwrittenChroniclesDev.Context.addOption(
         menu,

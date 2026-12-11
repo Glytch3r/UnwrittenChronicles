@@ -6,8 +6,37 @@ require "ISUI/ISLabel"
 
 UnwrittenChroniclesAdminHub = UnwrittenChroniclesAdminHub or {}
 
+function UnwrittenChroniclesAdminHub.hasStaffAccess(pl)
+    pl = pl or (getPlayer and getPlayer() or nil)
+    if not pl then return false end
+    if UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.isAdm and UnwrittenChroniclesRestore.isAdm(pl) then
+        return true
+    end
+    local role = pl.getRole and pl:getRole() or nil
+    if not role then return false end
+    local name = role.getName and string.lower(tostring(role:getName())) or ""
+    if name == "staff" then return true end
+    return role.hasAdminTool ~= nil and role:hasAdminTool() or false
+end
+
 function UnwrittenChroniclesAdminHub.canOpen()
-    return UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.isAdm and UnwrittenChroniclesRestore.isAdm(getPlayer()) or false
+    return UnwrittenChroniclesAdminHub.hasStaffAccess(getPlayer())
+end
+
+function UnwrittenChroniclesAdminHub.ensureInstalled()
+    if UnwrittenChroniclesAdminHub.OpenPanel then return true end
+    if not (UnwrittenChroniclesPanels and UnwrittenChroniclesPanels.table) then return false end
+    if UnwrittenChroniclesPanels.Install then
+        UnwrittenChroniclesPanels.Install()
+    elseif UnwrittenChroniclesPanels.InstallEntry then
+        for _, entry in ipairs(UnwrittenChroniclesPanels.table) do
+            if entry.key == "adminHub" then
+                UnwrittenChroniclesPanels.InstallEntry(entry)
+                break
+            end
+        end
+    end
+    return UnwrittenChroniclesAdminHub.OpenPanel ~= nil
 end
 
 function UnwrittenChroniclesAdminHub.getEntries()

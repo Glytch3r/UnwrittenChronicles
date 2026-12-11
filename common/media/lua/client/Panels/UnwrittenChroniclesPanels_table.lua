@@ -39,6 +39,9 @@ UnwrittenChroniclesPanels.table = {
     {
         key = "adminHub",
         isAdmOnly = true,
+        canOpen = function()
+            return UnwrittenChroniclesAdminHub.canOpen and UnwrittenChroniclesAdminHub.canOpen() or false
+        end,
         getModule = function() return UnwrittenChroniclesAdminHub end,
         getInstance = function() return UnwrittenChroniclesAdminHub.instance end,
         setInstance = function(instance) UnwrittenChroniclesAdminHub.instance = instance end,
