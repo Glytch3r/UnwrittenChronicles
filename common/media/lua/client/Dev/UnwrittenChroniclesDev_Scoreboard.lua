@@ -83,14 +83,18 @@ function UnwrittenChroniclesDev.Scoreboard.UI:initialise()
 end
 
 function UnwrittenChroniclesDev.Scoreboard.UI:prerender()
+    local posX = 60
+    local posY = 25
+    local titlePosX = 60
+    local titlePosY = 25
     self:drawRect(0, 0, self.width, self.height, self.backgroundColor.a, self.backgroundColor.r, self.backgroundColor.g, self.backgroundColor.b)
     self:drawRectBorder(0, 0, self.width, self.height, self.borderColor.a, self.borderColor.r, self.borderColor.g, self.borderColor.b)
     local fontHgt = getTextManager():getFontHeight(UIFont.Small)
-    local title = "UnwrittenChronicles Scoreboard"
-    self:drawText(title, self.width / 2 - (getTextManager():MeasureStringX(UIFont.Small, title) / 2), 10, 1, 1, 1, 1, UIFont.Small)
+    local title = "Unwritten Chronicles Scoreboard"
+    self:drawText(title, self.width / 2 - (getTextManager():MeasureStringX(UIFont.Small, title) / 2) + titlePosX, titlePosY, 1, 1, 1, 1, UIFont.Small)
     local total, adm = UnwrittenChroniclesDev.Scoreboard.getCounts(self.scoreboard)
-    self:drawText("Players online: " .. total, 10, 10 + fontHgt + 2, 1, 1, 1, 0.9, UIFont.Small)
-    self:drawText("Admins Online: " .. adm, 10, 10 + (fontHgt + 2) * 2, 1, 1, 1, 0.9, UIFont.Small)
+    self:drawText("Players online: " .. total, posX, posY + fontHgt + 2, 1, 1, 1, 0.9, UIFont.Small)
+    self:drawText("Admins Online: " .. adm, posX, posY + (fontHgt + 2) * 2, 1, 1, 1, 0.9, UIFont.Small)
     if self.resizeWidget then
         local rh = 16
         self:drawTextureScaled(getTexture("media/ui/ResizeIcon.png"), self.width - rh + 1, self.height - rh + 1, rh - 2, rh - 2, 1, 1, 1, 1)

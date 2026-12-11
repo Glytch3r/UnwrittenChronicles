@@ -220,6 +220,9 @@ function UnwrittenChroniclesAdminHub.Panel:onGlobalPowerChanged(option, enabled)
         return
     end
     self:setStatus(enabled and "Global power: ON" or "Global power: OFF")
+    if isClient and isClient() then
+        sendClientCommand("UnwrittenChroniclesRestore", "reParams", {})
+    end
 end
 
 function UnwrittenChroniclesAdminHub.Panel:onGlobalWaterChanged(option, enabled)
@@ -232,6 +235,9 @@ function UnwrittenChroniclesAdminHub.Panel:onGlobalWaterChanged(option, enabled)
         return
     end
     self:setStatus(enabled and "Global water: ON" or "Global water: OFF")
+    if isClient and isClient() then
+        sendClientCommand("UnwrittenChroniclesRestore", "reParams", {})
+    end
 end
 
 function UnwrittenChroniclesAdminHub.Panel:setStatus(text)

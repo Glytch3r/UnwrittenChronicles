@@ -273,7 +273,8 @@ end
 function C.refreshChatChain()
     local ucChat = UnwrittenChronicles and UnwrittenChronicles.Chat
     if not ucChat then return end
-    if SquadManager.isEnabled() and ISChat.instance then
+    local enabled = type(SquadManager.isEnabled) == "function" and SquadManager.isEnabled() or false
+    if enabled and ISChat.instance then
         C.hookActive = true
         if ucChat.registerChatHook then
             ucChat.registerChatHook("squad", C.handleSquadCommand, 20)

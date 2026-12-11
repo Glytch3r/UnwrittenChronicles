@@ -581,7 +581,7 @@ function UnwrittenChroniclesDev.Context.context(plNum, context, worldobjects)
         return
     end
     local diagnostics = UnwrittenChroniclesProductionDiagnostics.isEnabled()
-    local main = context:addOptionOnTop("UnwrittenChroniclesZ")
+    local main = context:addOptionOnTop("UnwrittenChronicles")
     main.iconTexture = getTexture("media/ui/UnwrittenChronicles/ContextIcon.png")
     local menu = ISContextMenu:getNew(context)
     context:addSubMenu(main, menu)
