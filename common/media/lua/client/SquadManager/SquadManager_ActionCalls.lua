@@ -377,6 +377,7 @@ function P:bringToTop()
 end
 
 function A.onGameStart()
+    if not SquadManager.isEnabled() then return end
     A.applyBind()
     A.installHotbarGuard()
 end
@@ -388,6 +389,10 @@ function A.onCreatePlayer(plNum, pl)
     A.hidePanel()
     A.announcements = {}
     A.pressCount = 0
+    if not SquadManager.isEnabled() then
+        A.uninstallHotbarGuard()
+        return
+    end
     A.applyBind()
     A.installHotbarGuard()
 end

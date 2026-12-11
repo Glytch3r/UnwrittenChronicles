@@ -5,6 +5,7 @@ if not SquadManager.isB41 then require "SquadManager/SquadManager_Shared" end
 if SquadManager.isB41() then return end
 
 require "Chat/ISChat"
+require "UnwrittenChroniclesChatEvents"
 
 SquadManager.Chat = SquadManager.Chat or {}
 local C = SquadManager.Chat
@@ -109,13 +110,14 @@ function C.addTab()
         C.uninstallStream()
         return
     end
+    C.registerHook()
     C.flushPending()
 end
 
 function C.removeTab()
     local chat = ISChat.instance
-    if not chat then C.tab = nil; C.pending = {}; return end
-    if not C.exists() then return end
+    if not chat then C.refreshChatChain(); C.tab = nil; C.pending = {}; return end
+    if not C.exists() then C.refreshChatChain(); return end
     if C.isSquadTab(chat.chatText) then
         local fallback = chat.defaultTab or chat.tabs[1]
         if fallback and chat.panel and fallback ~= C.tab and chat.panel.viewList then
@@ -123,6 +125,7 @@ function C.removeTab()
         end
     end
     ISChat.onTabRemoved(SquadManager.tabTitle, SquadManager.tabID)
+    C.refreshChatChain()
     C.tab = nil
     C.uninstallStream()
     C.pending = {}
@@ -183,35 +186,29 @@ function C.stripPrefix(command)
     return ""
 end
 
-function C.onCommandEntered(self)
+function C.handleSquadCommand(self)
     local chat = ISChat.instance
     local command = chat and chat.textEntry and chat.textEntry:getText() or nil
     local prefixed = C.squadPrefix(command)
-    if not prefixed and not C.isSquadTab(chat and chat.chatText) then
-        local base = C.commandHook
-        if not base or base == C.onCommandEntered or C.inCommand then return end
-        C.inCommand = true
-        local result = base(self)
-        C.inCommand = nil
-        return result
-    end
+    if not prefixed and not C.isSquadTab(chat and chat.chatText) then return false end
+    if not chat then return false end
     chat:unfocus()
     if prefixed then
         command = C.stripPrefix(prefixed)
     end
     command = command and command:gsub("[\n\r]", " ") or ""
     command = command:match("^%s*(.-)%s*$") or ""
-    if command == "" then return end
+    if command == "" then return true end
 
     local pl = getPlayer()
-    if not pl then return end
+    if not pl then return true end
     if not SquadManager.isActive() then
         pl:setHaloNote("No active squad. Commence the squad first.", 200, 60, 60, 255)
-        return
+        return true
     end
     if C.slowBlocked(chat, pl) then
         chat.showSlowModeFeedback = true
-        return
+        return true
     end
     if #command > 140 then
         command = command:sub(1, 140)
@@ -219,6 +216,7 @@ function C.onCommandEntered(self)
     chat:logChatCommand(prefixed or command)
     SquadManager.send(SquadManager.commands.chat, { text = command })
     C.armSlowMode(chat, pl)
+    return true
 end
 
 function C.activateSquadView(self)
@@ -261,6 +259,32 @@ function C.onActivateView(self)
     error(err)
 end
 
+function C.registerHook()
+    C.refreshChatChain()
+end
+
+function C.unregisterHook()
+    C.hookActive = false
+    local ucChat = UnwrittenChronicles and UnwrittenChronicles.Chat
+    if not ucChat or not ucChat.unregisterChatHook then return end
+    ucChat.unregisterChatHook("squad")
+end
+
+function C.refreshChatChain()
+    local ucChat = UnwrittenChronicles and UnwrittenChronicles.Chat
+    if not ucChat then return end
+    if SquadManager.isEnabled() and ISChat.instance then
+        C.hookActive = true
+        if ucChat.registerChatHook then
+            ucChat.registerChatHook("squad", C.handleSquadCommand, 20)
+        end
+    else
+        C.hookActive = false
+        if ucChat.unregisterChatHook then ucChat.unregisterChatHook("squad") end
+    end
+    if ucChat.installChatChain then ucChat.installChatChain() end
+end
+
 function C.refreshHooks()
     local view = ISChat.onActivateView
     if view ~= C.onActivateView then
@@ -271,18 +295,7 @@ function C.refreshHooks()
         ISChat.onActivateView = C.onActivateView
     end
 
-    local entered = ISChat.onCommandEntered
-    if entered ~= C.onCommandEntered then
-        if C.commandHook == nil or (entered ~= C.installedCommand and entered ~= C.commandHook) then
-            C.commandHook = entered
-        end
-        C.installedCommand = C.onCommandEntered
-        ISChat.onCommandEntered = C.onCommandEntered
-        local chat = ISChat.instance
-        if chat and chat.textEntry then
-            chat.textEntry.onCommandEntered = ISChat.onCommandEntered
-        end
-    end
+    C.refreshChatChain()
 end
 
 C.refreshHooks()
@@ -309,12 +322,14 @@ Events.OnCreatePlayer.Add(C.onCreatePlayer)
 
 function C.onMainMenuEnter()
     C.removeTab()
+    C.unregisterHook()
 end
 Events.OnMainMenuEnter.Remove(C.onMainMenuEnter)
 Events.OnMainMenuEnter.Add(C.onMainMenuEnter)
 
 function C.onDisconnect()
     C.removeTab()
+    C.unregisterHook()
 end
 Events.OnDisconnect.Remove(C.onDisconnect)
 Events.OnDisconnect.Add(C.onDisconnect)

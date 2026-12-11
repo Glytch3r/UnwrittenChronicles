@@ -163,7 +163,14 @@ function SquadManager.onServerCommand(module, command, args)
     if command == SquadManager.commands.config then
         SquadManager.config = SquadManager.sanitizeConfig(args)
         SquadManager.loaded = true
-        if not SquadManager.isEnabled() then SquadManager.clearAll(false) end
+        if not SquadManager.isEnabled() then
+            SquadManager.clearAll(false)
+            if SquadManager.ActionCalls then SquadManager.ActionCalls.uninstallHotbarGuard() end
+        elseif SquadManager.ActionCalls and getPlayer() then
+            SquadManager.ActionCalls.applyBind()
+            SquadManager.ActionCalls.installHotbarGuard()
+            if SquadManager.Chat then SquadManager.Chat.refreshChatChain() end
+        end
         if SquadManager.Panel and SquadManager.Panel.instance and SquadManager.Panel.instance.refresh then
             SquadManager.Panel.instance:refresh()
         end
