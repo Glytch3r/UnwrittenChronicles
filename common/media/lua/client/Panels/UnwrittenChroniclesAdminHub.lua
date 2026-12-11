@@ -169,7 +169,7 @@ end
 
 function UnwrittenChroniclesAdminHub.getSize()
     local rows = math.ceil(#UnwrittenChroniclesAdminHub.getEntries() / 2)
-    return 560, rows * 36 + 74 + 86
+    return 560, rows * 36 + 74 + 138
 end
 
 function UnwrittenChroniclesAdminHub.runEntry(entry)
@@ -240,6 +240,37 @@ function UnwrittenChroniclesAdminHub.Panel:onGlobalWaterChanged(option, enabled)
     end
 end
 
+function UnwrittenChroniclesAdminHub.Panel:onImmortalChanged(option, enabled)
+    local imm = UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.Immortality
+    if not imm or not imm.requestSelfToggle then
+        self:setStatus("Immortal: module unavailable")
+        return
+    end
+    local pl = getPlayer and getPlayer() or nil
+    if not pl then
+        self:setStatus("Immortal: no player")
+        return
+    end
+    local current = imm.getSelfState and imm.getSelfState() or false
+    if (enabled == true) == current then return end
+    imm.requestSelfToggle()
+    self:setStatus(enabled and "Immortal: ON" or "Immortal: OFF")
+end
+
+function UnwrittenChroniclesAdminHub.Panel:onZedIgnoreChanged(option, enabled)
+    local pl = getPlayer and getPlayer() or nil
+    if not pl then
+        self:setStatus("Zed ignore: no player")
+        return
+    end
+    if pl.setInvisible then
+        pl:setInvisible(enabled == true)
+        self:setStatus(enabled and "Zed ignore: ON" or "Zed ignore: OFF")
+    else
+        self:setStatus("Zed ignore: unavailable")
+    end
+end
+
 function UnwrittenChroniclesAdminHub.Panel:setStatus(text)
     if not self.statusLabel then return end
     self.statusLabel:setName(tostring(text or ""))
@@ -263,6 +294,26 @@ function UnwrittenChroniclesAdminHub.Panel:addGlobalSwitches(topY)
     self.globalWater.selected[1] = brand.getGlobalWater and brand.getGlobalWater() == 2147483647
     self:addChild(self.globalWater)
     y = y + 26
+
+    local pl = getPlayer and getPlayer() or nil
+
+    self.immortal = ISTickBox:new(12, y, self.width - 24, 22, "", self, UnwrittenChroniclesAdminHub.Panel.onImmortalChanged)
+    self.immortal:initialise()
+    self.immortal:instantiate()
+    self.immortal:addOption("Immortal (Self)")
+    local imm = UnwrittenChroniclesRestore and UnwrittenChroniclesRestore.Immortality
+    self.immortal.selected[1] = imm and imm.getSelfState and imm.getSelfState() == true
+    self:addChild(self.immortal)
+    y = y + 26
+
+    self.zedIgnore = ISTickBox:new(12, y, self.width - 24, 22, "", self, UnwrittenChroniclesAdminHub.Panel.onZedIgnoreChanged)
+    self.zedIgnore:initialise()
+    self.zedIgnore:instantiate()
+    self.zedIgnore:addOption("Zombie Ignore (Self)")
+    self.zedIgnore.selected[1] = pl and pl.isInvisible and pl:isInvisible() == true
+    self:addChild(self.zedIgnore)
+    y = y + 26
+
     self.statusLabel = ISLabel:new(12, y, 18, "", 1, 1, 1, 1, UIFont.Small, true)
     self.statusLabel:initialise()
     self.statusLabel:instantiate()
