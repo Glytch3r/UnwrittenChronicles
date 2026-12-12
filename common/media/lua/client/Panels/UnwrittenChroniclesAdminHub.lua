@@ -263,12 +263,31 @@ function UnwrittenChroniclesAdminHub.Panel:onZedIgnoreChanged(option, enabled)
         self:setStatus("Zed ignore: no player")
         return
     end
-    if pl.setZombiesDontAttack then
-        pl:setZombiesDontAttack(enabled == true)
-        self:setStatus(enabled and "Zed ignore: ON (no attack)" or "Zed ignore: OFF")
-    else
-        self:setStatus("Zed ignore: setZombiesDontAttack unavailable")
+    local cell = getCell()
+    if not cell then
+        self:setStatus("Zed ignore: no cell")
+        return
     end
+    local zedList = cell:getObjectList()
+    local count = 0
+    for i = 0, zedList:size() - 1 do
+        local zed = zedList:get(i)
+        if instanceof(zed, "IsoZombie") and zed:isAlive() then
+            local dist = pl:DistTo(zed)
+            if dist <= 30 then
+                zed:setVariable("isPrey", enabled == true)
+                if enabled == true then
+                    if zed.setTarget then zed:setTarget(nil) end
+                    if zed.setVariable then
+                        zed:setVariable("bMoving", false)
+                        zed:setVariable("bPathfind", false)
+                    end
+                end
+                count = count + 1
+            end
+        end
+    end
+    self:setStatus(enabled and ("Zed ignore: ON (" .. count .. " zeds idling)") or "Zed ignore: OFF")
 end
 
 function UnwrittenChroniclesAdminHub.Panel:setStatus(text)
@@ -310,7 +329,7 @@ function UnwrittenChroniclesAdminHub.Panel:addGlobalSwitches(topY)
     self.zedIgnore:initialise()
     self.zedIgnore:instantiate()
     self.zedIgnore:addOption("Zombie Ignore (Self)")
-    self.zedIgnore.selected[1] = pl and pl.isZombiesDontAttack and pl:isZombiesDontAttack() == true
+    self.zedIgnore.selected[1] = false
     self:addChild(self.zedIgnore)
     y = y + 26
 
