@@ -263,11 +263,11 @@ function UnwrittenChroniclesAdminHub.Panel:onZedIgnoreChanged(option, enabled)
         self:setStatus("Zed ignore: no player")
         return
     end
-    if pl.setInvisible then
-        pl:setInvisible(enabled == true)
-        self:setStatus(enabled and "Zed ignore: ON" or "Zed ignore: OFF")
+    if pl.setZombiesDontAttack then
+        pl:setZombiesDontAttack(enabled == true)
+        self:setStatus(enabled and "Zed ignore: ON (no attack)" or "Zed ignore: OFF")
     else
-        self:setStatus("Zed ignore: unavailable")
+        self:setStatus("Zed ignore: setZombiesDontAttack unavailable")
     end
 end
 
@@ -310,7 +310,7 @@ function UnwrittenChroniclesAdminHub.Panel:addGlobalSwitches(topY)
     self.zedIgnore:initialise()
     self.zedIgnore:instantiate()
     self.zedIgnore:addOption("Zombie Ignore (Self)")
-    self.zedIgnore.selected[1] = pl and pl.isInvisible and pl:isInvisible() == true
+    self.zedIgnore.selected[1] = pl and pl.isZombiesDontAttack and pl:isZombiesDontAttack() == true
     self:addChild(self.zedIgnore)
     y = y + 26
 
