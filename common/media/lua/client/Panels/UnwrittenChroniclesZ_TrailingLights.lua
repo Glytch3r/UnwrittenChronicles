@@ -1644,7 +1644,10 @@ function TL.install()
     end
     TL._installed = true
 
-    PZContext.install(function(playerNum) TL.OpenPanel(playerNum) end)
+    -- Context menu hook removed: "Trailing Lights" debug menu option removed
+    -- PZContext.install(function(playerNum) TL.OpenPanel(playerNum) end)
+    -- TL.OpenPanel function removed as context menu is no longer available
+
     TL.installRenderer()
 
     for playerNum = 0, getNumActivePlayers() - 1 do

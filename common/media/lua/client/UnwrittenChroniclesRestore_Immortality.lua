@@ -108,3 +108,12 @@ Events.OnServerCommand.Remove(Immortality.onServerCommand)
 Events.OnServerCommand.Add(Immortality.onServerCommand)
 Events.OnConnected.Remove(Immortality.requestState)
 Events.OnConnected.Add(Immortality.requestState)
+
+function Immortality.onLocalPlayerUpdate(pl)
+    if not pl then return end
+    local localPl = getPlayer and getPlayer() or nil
+    if not localPl or pl ~= localPl then return end
+    Immortality.enforceVitals(pl)
+end
+Events.OnPlayerUpdate.Remove(Immortality.onLocalPlayerUpdate)
+Events.OnPlayerUpdate.Add(Immortality.onLocalPlayerUpdate)

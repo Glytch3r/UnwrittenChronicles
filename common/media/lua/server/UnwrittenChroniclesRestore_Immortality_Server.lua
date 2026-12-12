@@ -324,6 +324,7 @@ end
 
 function Immortality.onPlayerUpdate(pl)
     if not pl then return end
+    Immortality.enforceVitals(pl)
     local key = Immortality.getKey(pl) or Immortality.getUsername(pl)
     if not key then return end
     local now = getTimestampMs()

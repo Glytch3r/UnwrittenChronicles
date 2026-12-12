@@ -105,3 +105,11 @@ end
 function Immortality.isActive(pl)
     return Immortality.isImmortal(pl) and Immortality.isAllowed(pl)
 end
+
+function Immortality.enforceVitals(pl)
+    if not pl then return end
+    if not Immortality.isActive(pl) then return end
+    local bd = pl:getBodyDamage()
+    if not bd then return end
+    bd:RestoreToFullHealth()
+end

@@ -44,8 +44,8 @@ function UnwrittenChroniclesDev.TrailerBrake.onTick()
     UnwrittenChroniclesDev.TrailerBrake.distanceByVehicle[carId] = { x = dx, y = dy, z = dz, distance = distance }
 end
 
-Events.OnTick.Remove(UnwrittenChroniclesDev.TrailerBrake.onTick)
-Events.OnTick.Add(UnwrittenChroniclesDev.TrailerBrake.onTick)
+--Events.OnTick.Remove(UnwrittenChroniclesDev.TrailerBrake.onTick)
+--Events.OnTick.Add(UnwrittenChroniclesDev.TrailerBrake.onTick)
 
 
 --[[ 
