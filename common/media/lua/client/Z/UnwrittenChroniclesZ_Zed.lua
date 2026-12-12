@@ -20,6 +20,7 @@
 ----------------------------------------------------------------
 UnwrittenChroniclesZ = UnwrittenChroniclesZ or {}
 if addVariableToSyncList then addVariableToSyncList("isScareCrow") end
+if addVariableToSyncList then addVariableToSyncList("isZedIgnored") end
 function UnwrittenChroniclesZ.ZedReactToScareCrow(zed)
     local targ = zed:getTarget()
     if targ then
@@ -65,6 +66,52 @@ Events.OnCreatePlayer.Remove(UnwrittenChroniclesZ.updateScareCrow)
 Events.OnCreatePlayer.Add(UnwrittenChroniclesZ.updateScareCrow)
 Events.OnClothingUpdated.Remove(UnwrittenChroniclesZ.updateScareCrow)
 Events.OnClothingUpdated.Add(UnwrittenChroniclesZ.updateScareCrow)
+
+function UnwrittenChroniclesZ.applyToPlayer(pl, isIgnored)
+    if not pl then return end
+    if pl:getVariableBoolean("isZedIgnored") ~= isIgnored then
+        pl:setVariable("isZedIgnored", isIgnored)
+    end
+    local md = pl:getModData()
+    if md and md.isZedIgnored ~= isIgnored then
+        md.isZedIgnored = isIgnored
+        if isClient() and pl.transmitModData then pl:transmitModData() end
+    end
+end
+
+function UnwrittenChroniclesZ.setActive(enabled)
+    UnwrittenChroniclesZ.active = enabled == true
+    UnwrittenChroniclesZ.applyToPlayer(getPlayer(), UnwrittenChroniclesZ.active)
+end
+
+function UnwrittenChroniclesZ.updateSelf(plNum, pl)
+    local localPl = getPlayer()
+    if not localPl then return end
+    if pl and pl ~= localPl then return end
+    UnwrittenChroniclesZ.applyToPlayer(localPl, UnwrittenChroniclesZ.active == true)
+end
+Events.OnCreatePlayer.Remove(UnwrittenChroniclesZ.updateSelf)
+Events.OnCreatePlayer.Add(UnwrittenChroniclesZ.updateSelf)
+
+function UnwrittenChroniclesZ.syncRemote()
+    local pl = getPlayer()
+    local players = getOnlinePlayers and getOnlinePlayers() or nil
+    if not pl or not players then return end
+    for i = 0, players:size() - 1 do
+        local targPl = players:get(i)
+        if targPl and targPl ~= pl then
+            local md = targPl:getModData()
+            local isIgnored = md and md.isZedIgnored == true or false
+            if targPl:getVariableBoolean("isZedIgnored") ~= isIgnored then
+                targPl:setVariable("isZedIgnored", isIgnored)
+            end
+        end
+    end
+end
+Events.OnTick.Remove(UnwrittenChroniclesZ.syncRemote)
+Events.OnTick.Add(UnwrittenChroniclesZ.syncRemote)
+
+if addVariableToSyncList then addVariableToSyncList("isZedIgnored") end
 
 function UnwrittenChroniclesZ.syncScareCrowRemote()
     local pl = getPlayer()
@@ -259,3 +306,82 @@ function UnwrittenChroniclesZ.sprinterHandler(zed)
 end
 Events.OnZombieUpdate.Remove(UnwrittenChroniclesZ.sprinterHandler)
 Events.OnZombieUpdate.Add(UnwrittenChroniclesZ.sprinterHandler)
+
+function UnwrittenChroniclesZ.setActive(enabled)
+    UnwrittenChroniclesZ.active = enabled == true
+    UnwrittenChroniclesZ.applyToPlayer(getPlayer(), UnwrittenChroniclesZ.active)
+end
+
+function UnwrittenChroniclesZ.applyToPlayer(pl, isIgnored)
+    if not pl then return end
+    if pl:getVariableBoolean("isZedIgnored") ~= isIgnored then
+        pl:setVariable("isZedIgnored", isIgnored)
+    end
+    local md = pl:getModData()
+    if md and md.isZedIgnored ~= isIgnored then
+        md.isZedIgnored = isIgnored
+        if isClient() and pl.transmitModData then pl:transmitModData() end
+    end
+end
+
+function UnwrittenChroniclesZ.updateSelf(plNum, pl)
+    local localPl = getPlayer()
+    if not localPl then return end
+    if pl and pl ~= localPl then return end
+    UnwrittenChroniclesZ.applyToPlayer(localPl, UnwrittenChroniclesZ.active == true)
+end
+Events.OnCreatePlayer.Remove(UnwrittenChroniclesZ.updateSelf)
+Events.OnCreatePlayer.Add(UnwrittenChroniclesZ.updateSelf)
+
+function UnwrittenChroniclesZ.syncRemote()
+    local pl = getPlayer()
+    local players = getOnlinePlayers and getOnlinePlayers() or nil
+    if not pl or not players then return end
+    for i = 0, players:size() - 1 do
+        local targPl = players:get(i)
+        if targPl and targPl ~= pl then
+            local md = targPl:getModData()
+            local isIgnored = md and md.isZedIgnored == true or false
+            if targPl:getVariableBoolean("isZedIgnored") ~= isIgnored then
+                targPl:setVariable("isZedIgnored", isIgnored)
+            end
+        end
+    end
+end
+Events.OnTick.Remove(UnwrittenChroniclesZ.syncRemote)
+Events.OnTick.Add(UnwrittenChroniclesZ.syncRemote)
+
+if addVariableToSyncList then addVariableToSyncList("isZedIgnored") end
+
+--[[ 
+    setImmortalTutorialZombie Link icon
+    dressInRandomOutfit Link icon
+    setUseless Link icon
+    ddRandomBloodDirtHolesEtc()
+    setKnifeDeath Link icon
+    addAggro(IsoMovingObject other,
+    float damage)
+    setOnlyJawStab 
+    spottedNew Link icon
+    setForceEatingAnimation 
+    setAlwaysKnockedDown 
+    setWalkType Link icon
+    setCanWalk 
+    setCanCrawlUnderVehicle 
+    setSitAgainstWall 
+    setSkeleton 
+    makeInactive 
+    setTurnDelta
+    setBecomeCrawler(boolean)
+ ]]
+
+function UnwrittenChroniclesZ.ignoreZedHandler(zed)
+    local targ = zed:getTarget()
+    if targ and targ:getVariableBoolean("isZedIgnored") == true then
+        zed:setTarget(nil)
+        zed:setVariable("bMoving", false)
+        zed:setVariable("bPathfind", false)
+    end
+end
+Events.OnZombieUpdate.Remove(UnwrittenChroniclesZ.ignoreZedHandler)
+Events.OnZombieUpdate.Add(UnwrittenChroniclesZ.ignoreZedHandler)

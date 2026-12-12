@@ -263,9 +263,9 @@ function UnwrittenChroniclesAdminHub.Panel:onZedIgnoreChanged(option, enabled)
         self:setStatus("Zed ignore: no player")
         return
     end
-    UnwrittenChroniclesDev = UnwrittenChroniclesDev or {}
-    UnwrittenChroniclesDev.ZedIgnore = UnwrittenChroniclesDev.ZedIgnore or {}
-    UnwrittenChroniclesDev.ZedIgnore.active = enabled == true
+    if UnwrittenChroniclesZ and UnwrittenChroniclesZ.setActive then
+        UnwrittenChroniclesZ.setActive(enabled == true)
+    end
     self:setStatus(enabled and "Zed ignore: ON" or "Zed ignore: OFF")
 end
 
