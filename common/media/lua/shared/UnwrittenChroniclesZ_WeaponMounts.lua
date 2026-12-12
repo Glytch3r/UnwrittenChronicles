@@ -2,8 +2,8 @@ UnwrittenChroniclesZ = UnwrittenChroniclesZ or {}
 UnwrittenChroniclesZ.WeaponMounts = UnwrittenChroniclesZ.WeaponMounts or {}
 
 UnwrittenChroniclesZ.WeaponMounts.silencerMounts = {
-    { silencer = "Base.ShotgunSilencer", gun = "Base.SPAS12" },
-    { silencer = "Base.45Silencer",      gun = "Base.Pistol3"  },
+    { silencer = "Base.ShotgunSilencer", gun = "Base.SPAS12"      },
+    { silencer = "Base.45Silencer",      gun = "Base.Pistol3_gold" },
 }
 
 function UnwrittenChroniclesZ.WeaponMounts.getItemScript(fullType)

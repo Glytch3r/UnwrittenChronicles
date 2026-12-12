@@ -10,6 +10,11 @@ module Base
             offset = 0.0 0.1466 -0.0236,
             rotate = -90.0 0.0 0.0,
         }
+        attachment silencer
+        {
+            offset = 0.0 0.1466 -0.0236,
+            rotate = -90.0 0.0 0.0,
+        }
         attachment reddot
         {
             offset = 0.001 0.044 -0.04,
@@ -42,6 +47,12 @@ module Base
             offset = -0.0338 0.0424 0.0,
             rotate = 90.0008 1.1964 -90.0396,
         }
+    }
+
+    model Silencer_Handgun_gold
+    {
+        mesh = weapons/firearms/attachments/Silencer_Handgun,
+        texture = weapons/firearm/Silencer_gold,
     }
 
     item Pistol3_gold
@@ -97,6 +108,7 @@ module Base
         MinimumSwingtime = 0.5,
         ModelWeaponPart = GunLight GunLight gunlight gunlight,
         ModelWeaponPart = Laser Laser laser laser,
+        ModelWeaponPart = Base.45Silencer Base.Silencer_Handgun_gold silencer silencer,
         MultipleHitConditionAffected = false,
         MuzzleFlashModelKey = muzzle_flash_handgun03,
         NPCSoundBoost = 1.5,

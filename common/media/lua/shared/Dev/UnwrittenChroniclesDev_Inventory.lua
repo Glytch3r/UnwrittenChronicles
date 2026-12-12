@@ -288,9 +288,9 @@ function UnwrittenChroniclesDev.Inventory.inventoryContext(plNum, context, items
             end
         end
         local armSelected = context:addOption(#guns > 1 and ("Arm All Selected Guns (" .. #guns .. ")") or "Arm All Guns", nil, function() UnwrittenChroniclesDev.Inventory.armAllGuns(gunIds) end)
-        armSelected.toolTip = "Reload every selected firearm to full (spawns magazines/ammo, no animation)"
+        -- armSelected.toolTip = "Reload every selected firearm to full (spawns magazines/ammo, no animation)"
         local armEverything = context:addOption("Arm All Inventory Guns", nil, function() UnwrittenChroniclesDev.Inventory.armAllGuns({}) end)
-        armEverything.toolTip = "Reload every firearm in your inventory to full (spawns magazines/ammo, no animation)"
+        -- armEverything.toolTip = "Reload every firearm in your inventory to full (spawns magazines/ammo, no animation)"
     end
     local root = context:addOption("UnwrittenChronicles Item Cloner: ")
     root.iconTexture = getTexture("media/ui/UnwrittenChronicles/cloner.png")
